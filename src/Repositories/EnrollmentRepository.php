@@ -124,6 +124,38 @@ final class EnrollmentRepository
         }
     }
 
+    public const MAX_FINALS = 4;
+
+    // Agrega una mesa de final sin nota en esa fecha a la inscripción del usuario en
+    // la materia (la usa el import de la agenda del invitado; la agenda del frontend
+    // manda los finales por PUT /results). No hace nada si no hay inscripción, si ya
+    // hay un final en esa fecha o si están las 4 mesas ocupadas. Devuelve si agregó.
+    public function addFinalDate(int $userId, int $subjectId, string $date): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT id FROM enrollments WHERE user_id = :uid AND subject_id = :sid');
+        $stmt->execute(['uid' => $userId, 'sid' => $subjectId]);
+        $enrollmentId = $stmt->fetchColumn();
+        if ($enrollmentId === false) {
+            return false;
+        }
+        $stmt = $this->pdo->prepare('SELECT attempt_number, exam_date FROM enrollment_finals WHERE enrollment_id = :eid');
+        $stmt->execute(['eid' => $enrollmentId]);
+        $used = [];
+        foreach ($stmt->fetchAll() as $row) {
+            if ($row['exam_date'] === $date) {
+                return false;
+            }
+            $used[(int) $row['attempt_number']] = true;
+        }
+        for ($attempt = 1; $attempt <= self::MAX_FINALS; $attempt++) {
+            if (!isset($used[$attempt])) {
+                $this->upsertFinal((int) $enrollmentId, $attempt, null, $date);
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function toClockHours(mixed $value): ?int
     {
         if ($value === null || $value === '' || !is_numeric($value)) {

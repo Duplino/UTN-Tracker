@@ -5,9 +5,12 @@
 // recuperatorios). Cualquier instancia se puede cargar aunque no haga falta
 // rendirla: las fechas de recuperatorios se suelen dar todas a principio de año.
 //
-// Las fechas viven en el store activo (GET/POST/DELETE /api/exam-dates con sesión,
-// localStorage como invitado) y se leen recién al abrir la agenda. Si la nota de
-// esa instancia ya está cargada en la materia, se muestra al lado de la fecha.
+// Las fechas de parciales viven en el store activo (GET/POST/DELETE /api/exam-dates
+// con sesión, localStorage como invitado) y se leen recién al abrir la agenda. Las
+// de finales NO: son las mismas mesas que se cargan en el modal de la materia (los
+// finales de la inscripción, con nota y fecha), así que hay una sola fuente de
+// verdad y cargar, mover o borrar una fecha en un lado se ve en el otro. Las notas
+// también salen de la inscripción: se muestran al lado de la fecha.
 //
 // Al elegir Final se sugieren las mesas publicadas en Guaraní para esa materia
 // (ver guaraniExamDates.js): un click completa la fecha, que se puede cambiar.
@@ -71,16 +74,92 @@ function examOrder(e) {
   return e.kind === 'final' ? 1000 : (e.partialNumber || 0) * 10 + (e.attemptNumber || 0);
 }
 
-// Nota ya cargada en la materia para esa instancia (o null).
+// Nota ya cargada en la materia para esa instancia (o null). Un final de la
+// agenda es una mesa de la inscripción (finalAttempt); si no lo trae, se busca la
+// mesa con esa fecha.
 export function gradeFor(entry, enrollment) {
   if (!entry || !enrollment) return null;
   if (entry.kind === 'final') {
-    const f = (Array.isArray(enrollment.finals) ? enrollment.finals : []).find(x => x && x.examDate === entry.date);
+    const f = findFinal(enrollment, entry);
     return f && f.grade !== null && f.grade !== undefined ? f.grade : null;
   }
   const attempts = (enrollment.partials || {})[entry.partialNumber] || {};
   const v = attempts[entry.attemptNumber];
   return v === null || v === undefined ? null : v;
+}
+
+function finalsOf(enrollment) {
+  return (enrollment && Array.isArray(enrollment.finals) ? enrollment.finals : []).filter(Boolean);
+}
+
+function findFinal(enrollment, entry) {
+  const finals = finalsOf(enrollment);
+  if (entry.finalAttempt) return finals.find(f => Number(f.attemptNumber) === Number(entry.finalAttempt)) || null;
+  return finals.find(f => f.examDate === entry.date) || null;
+}
+
+// Finales de la agenda: las mesas de cada inscripción que tienen fecha.
+export function finalEntries(enrollments) {
+  const out = [];
+  (Array.isArray(enrollments) ? enrollments : []).forEach(e => {
+    if (!e || !e.subjectCode) return;
+    finalsOf(e).forEach(f => {
+      if (!f.examDate) return;
+      out.push({
+        id: `final:${e.subjectCode}:${f.attemptNumber}`,
+        subjectCode: e.subjectCode,
+        kind: 'final',
+        partialNumber: null,
+        attemptNumber: null,
+        finalAttempt: Number(f.attemptNumber),
+        date: f.examDate,
+      });
+    });
+  });
+  return out;
+}
+
+export const MAX_FINALS = 4;
+
+function finalsMap(enrollment) {
+  const finals = {};
+  finalsOf(enrollment).forEach(f => {
+    finals[f.attemptNumber] = { grade: f.grade ?? null, examDate: f.examDate ?? null };
+  });
+  return finals;
+}
+
+function copyPartials(enrollment) {
+  const partials = {};
+  Object.entries(enrollment.partials || {}).forEach(([p, attempts]) => { partials[p] = { ...attempts }; });
+  return partials;
+}
+
+// Resultados (shape de PUT /results) con una mesa de final nueva en esa fecha: va
+// en la primera mesa sin nota ni fecha, o en la siguiente libre. Devuelve null si
+// la materia ya tiene un final en esa fecha o no le quedan mesas (son 4, como en
+// el modal). No toca el override del estado: solo se agrega una fecha.
+export function resultsWithFinalDate(enrollment, date) {
+  const finals = finalsMap(enrollment);
+  if (Object.values(finals).some(f => f.examDate === date)) return null;
+  let attempt = null;
+  for (let i = 1; i <= MAX_FINALS; i++) {
+    if (!finals[i] || (finals[i].examDate === null && (finals[i].grade === null || finals[i].grade === undefined))) { attempt = i; break; }
+  }
+  if (attempt === null) return null;
+  finals[attempt] = { grade: null, examDate: date };
+  return { partials: copyPartials(enrollment), finals, checklist: enrollment.checklist || {}, clearOverride: false };
+}
+
+// Resultados sin la fecha de esa mesa: si tiene nota la nota se queda (se borra
+// solo la fecha); si no, la mesa desaparece (se manda en null, ver upsertFinal).
+export function resultsWithoutFinalDate(enrollment, entry) {
+  const finals = finalsMap(enrollment);
+  const f = findFinal(enrollment, entry);
+  if (!f) return null;
+  const graded = f.grade !== null && f.grade !== undefined;
+  finals[f.attemptNumber] = graded ? { grade: f.grade, examDate: null } : { grade: null, examDate: null };
+  return { partials: copyPartials(enrollment), finals, checklist: enrollment.checklist || {}, clearOverride: false };
 }
 
 // Materias que se pueden elegir: las que tienen inscripción y todavía no están
@@ -111,18 +190,14 @@ export function needsGrade(entry, enrollment) {
 }
 
 // Resultados de la inscripción con la nota de esta fecha agregada, con el shape
-// del body de PUT /results. Un final va en la mesa con esa fecha o, si no hay
-// ninguna, en la siguiente libre.
+// del body de PUT /results. Un final va en su mesa (la de finalAttempt o la que
+// tiene esa fecha) o, si no hay ninguna, en la siguiente libre.
 export function resultsWithGrade(enrollment, entry, grade) {
-  const partials = {};
-  Object.entries(enrollment.partials || {}).forEach(([p, attempts]) => { partials[p] = { ...attempts }; });
-  const finals = {};
-  (Array.isArray(enrollment.finals) ? enrollment.finals : []).forEach(f => {
-    if (f) finals[f.attemptNumber] = { grade: f.grade ?? null, examDate: f.examDate ?? null };
-  });
+  const partials = copyPartials(enrollment);
+  const finals = finalsMap(enrollment);
   if (entry.kind === 'final') {
-    const same = Object.keys(finals).find(k => finals[k].examDate === entry.date);
-    const attempt = same || String(Object.keys(finals).reduce((max, k) => Math.max(max, Number(k)), 0) + 1);
+    const same = findFinal(enrollment, entry);
+    const attempt = same ? same.attemptNumber : String(Object.keys(finals).reduce((max, k) => Math.max(max, Number(k)), 0) + 1);
     finals[attempt] = { grade, examDate: entry.date };
   } else {
     partials[entry.partialNumber] = { ...(partials[entry.partialNumber] || {}), [entry.attemptNumber]: grade };
@@ -163,6 +238,9 @@ export function initAgenda(ctx) {
   const emptyFormEl = document.getElementById('agenda-no-subjects');
   const suggestionsEl = document.getElementById('agenda-suggestions');
 
+  // Parciales: los del store. Finales: se derivan de las inscripciones cada vez
+  // que se dibuja, así reflejan lo último que se guardó desde el modal.
+  let partialEntries = [];
   let entries = [];
   let options = [];
   let guaraniDates = [];
@@ -194,6 +272,7 @@ export function initAgenda(ctx) {
 
   function renderSuggestions() {
     if (!suggestionsEl) return;
+    refreshEntries();
     const subject = selectedSubject();
     const isFinal = examSel.value === 'final';
     const taken = entries.filter(e => e.kind === 'final' && subject && e.subjectCode === subject.code).map(e => e.date);
@@ -244,7 +323,12 @@ export function initAgenda(ctx) {
       </li>`;
   }
 
+  function refreshEntries() {
+    entries = partialEntries.concat(finalEntries(ctx.getEnrollments()));
+  }
+
   function renderList() {
+    refreshEntries();
     const pastOpen = !!listEl.querySelector('details[open]');
     const { upcoming, past } = splitAgenda(entries);
     if (!upcoming.length && !past.length) {
@@ -288,8 +372,21 @@ export function initAgenda(ctx) {
     };
     setBusy(submitBtn, true);
     try {
-      const saved = await ctx.getStore().saveExamDate(payload);
-      entries = entries.filter(e => e.id !== saved.id).concat(saved);
+      if (isFinal) {
+        // El final se guarda como una mesa de la materia (lo mismo que cargar la
+        // fecha en el modal).
+        const enrollment = ctx.getEnrollment(subject.code);
+        const results = enrollment ? resultsWithFinalDate(enrollment, payload.date) : null;
+        if (!results) {
+          const dup = finalEntries([enrollment]).some(e => e.date === payload.date);
+          toastError(dup ? 'Ya tenés ese final en la agenda' : `La materia ya tiene las ${MAX_FINALS} mesas de final cargadas`);
+          return;
+        }
+        await ctx.saveResults(subject.code, results);
+      } else {
+        const saved = await ctx.getStore().saveExamDate(payload);
+        partialEntries = partialEntries.filter(e => e.id !== saved.id).concat(saved);
+      }
       renderList();
       renderSuggestions();
       dateInput.value = '';
@@ -313,8 +410,14 @@ export function initAgenda(ctx) {
     if (!entry) return;
     btn.disabled = true;
     try {
-      await ctx.getStore().deleteExamDate(entry.id);
-      entries = entries.filter(e => e !== entry);
+      if (entry.kind === 'final') {
+        const enrollment = ctx.getEnrollment(entry.subjectCode);
+        const results = enrollment ? resultsWithoutFinalDate(enrollment, entry) : null;
+        if (results) await ctx.saveResults(entry.subjectCode, results);
+      } else {
+        await ctx.getStore().deleteExamDate(entry.id);
+        partialEntries = partialEntries.filter(e => e.id !== entry.id);
+      }
       renderList();
       renderSuggestions();
     } catch (err) {
@@ -360,9 +463,9 @@ export function initAgenda(ctx) {
     getGuaraniExamDates().then(list => { guaraniDates = list; renderSuggestions(); });
     listEl.innerHTML = '<div class="d-flex justify-content-center p-4"><div class="spinner-border text-secondary" role="status"><span class="visually-hidden">Cargando…</span></div></div>';
     try {
-      entries = await ctx.getStore().getExamDates();
+      partialEntries = (await ctx.getStore().getExamDates()).filter(e => e && e.kind !== 'final');
     } catch (err) {
-      entries = [];
+      partialEntries = [];
       toastError('No se pudo cargar tu agenda', err);
     }
     renderList();

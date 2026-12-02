@@ -15,7 +15,7 @@
 //  - `electives` -> array JSON [{careerCode, subjectCode, columnIndex}, ...]
 //  - `enrolledCareers` -> array JSON [{careerCode, showIntermediateTitle}, ...]
 //  - `preferences` -> objeto JSON (mismo shape que GET /api/preferences)
-//  - `examDates` -> array JSON con la agenda (mismo shape que GET /api/exam-dates)
+//  - `examDates` -> array JSON con las fechas de parciales de la agenda (mismo shape que GET /api/exam-dates)
 //  - `classSchedule` -> array JSON con el horario semanal (mismo shape que GET /api/class-schedule)
 
 import { computeStatus } from './statusEngine.js';
@@ -129,6 +129,25 @@ function normalizeFinalsInput(finals) {
     // Un intento sin nota ni fecha es uno que se borró en el modal.
     .filter((f) => !((f.grade === null || f.grade === undefined) && !f.examDate))
     .sort((a, b) => a.attemptNumber - b.attemptNumber);
+}
+
+// Pasa una fecha de final vieja de la agenda (examDates) a las mesas de la
+// inscripción. Devuelve true si la entrada ya no tiene que quedar en la agenda:
+// porque se pasó, porque la materia ya tenía esa fecha, o porque no hay dónde
+// ponerla (sin inscripción o con las 4 mesas ocupadas, igual que el servidor).
+function mergeLegacyFinalDate(entry) {
+  if (!entry || entry.kind !== 'final') return false;
+  const raw = readRawEnrollment(entry.subjectCode);
+  if (!raw) return false;
+  const finals = Array.isArray(raw.finals) ? raw.finals : [];
+  if (finals.some((f) => f && f.examDate === entry.date)) return true;
+  const used = new Set(finals.map((f) => f && Number(f.attemptNumber)));
+  const attempt = [1, 2, 3, 4].find((n) => !used.has(n));
+  if (!attempt) return false;
+  raw.finals = [...finals, { attemptNumber: attempt, grade: null, examDate: entry.date }]
+    .sort((a, b) => a.attemptNumber - b.attemptNumber);
+  writeRawEnrollment(entry.subjectCode, raw);
+  return true;
 }
 
 function guestSessionsFor(subjectCode, data) {
@@ -327,27 +346,28 @@ export const localGuestStore = {
     }
   },
 
-  // --- Agenda (fechas de parciales y finales). Mismas reglas que el backend (ver
+  // --- Agenda (fechas de parciales). Mismas reglas que el backend (ver
   // ExamDateRepository::save): un parcial tiene una sola fecha por instancia y se
-  // pisa; un final con la misma fecha que otro de la materia no se duplica. ---
+  // pisa. Las fechas de final son las mesas de la inscripción (finals), no van acá:
+  // las que quedaron de antes se pasan a la inscripción la primera vez que se leen
+  // (igual que la migración 0016 en el servidor). ---
   async getExamDates() {
     const arr = readJson(EXAM_DATES_KEY, []);
-    return Array.isArray(arr) ? arr : [];
+    if (!Array.isArray(arr)) return [];
+    if (arr.some((e) => e && e.kind === 'final')) {
+      const rest = arr.filter((e) => !mergeLegacyFinalDate(e));
+      writeJson(EXAM_DATES_KEY, rest);
+      return rest;
+    }
+    return arr;
   },
 
   async saveExamDate({ subjectCode, kind, partialNumber, attemptNumber, date }) {
+    if (kind !== 'parcial') throw new Error('Las fechas de final se guardan en la materia (saveResults)');
     const arr = await this.getExamDates();
-    const isFinal = kind === 'final';
-    const entry = {
-      subjectCode,
-      kind: isFinal ? 'final' : 'parcial',
-      partialNumber: isFinal ? null : partialNumber,
-      attemptNumber: isFinal ? null : attemptNumber,
-      date,
-    };
-    const existing = arr.find((e) => e.subjectCode === subjectCode && e.kind === entry.kind && (isFinal
-      ? e.date === date
-      : e.partialNumber === partialNumber && e.attemptNumber === attemptNumber));
+    const entry = { subjectCode, kind: 'parcial', partialNumber, attemptNumber, date };
+    const existing = arr.find((e) => e.subjectCode === subjectCode && e.kind === 'parcial'
+      && e.partialNumber === partialNumber && e.attemptNumber === attemptNumber);
     if (existing) {
       existing.date = date;
       writeJson(EXAM_DATES_KEY, arr);

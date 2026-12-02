@@ -1805,7 +1805,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const gEl = document.getElementById(`final_${f.attemptNumber}`);
       const dEl = document.getElementById(`final_${f.attemptNumber}_date`);
       if (gEl && f.grade !== null && f.grade !== undefined){ gEl.value = f.grade; maxFinal = Math.max(maxFinal, f.attemptNumber); }
-      if (dEl && f.examDate) dEl.value = f.examDate;
+      // Una mesa con fecha y sin nota (cargada desde la agenda) también se muestra.
+      if (dEl && f.examDate){ dEl.value = f.examDate; maxFinal = Math.max(maxFinal, f.attemptNumber); }
     });
     showFinalsUpTo(maxFinal);
     const checklist = stored.checklist || {};
@@ -1968,13 +1969,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (isLastExamBlocked(currentCard)){
         attemptsToShow = Object.keys(finalsRaw).filter(k => finalsRaw[k] && finalsRaw[k].grade !== null && finalsRaw[k].grade !== undefined).length;
       }
-      showFinalsUpTo(Math.min(attemptsToShow, 4));
+      showFinalsUpTo(Math.min(Math.max(attemptsToShow, lastFilledFinal(finalsRaw)), 4));
     } else {
-      showFinalsUpTo(0);
+      // Nunca esconder una mesa con nota o fecha (ej. una fecha cargada en la
+      // agenda antes de regularizar): se guardaría sin verse.
+      showFinalsUpTo(lastFilledFinal(finalsRaw));
     }
 
     setStatusBanner(status, promoCandidates.size > 0);
     return status;
+  }
+
+  function lastFilledFinal(finalsRaw){
+    return Object.keys(finalsRaw).reduce((max, k) => Math.max(max, Number(k)), 0);
   }
 
   function bindLiveInputs(schemeConfig){
@@ -3677,7 +3684,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     saveResults: async (code, results) => {
       let prevAvailable = [];
       try{ prevAvailable = getAvailableSubjectCodes(); }catch(e){}
-      const hydrated = await activeStore.saveResults(code, { ...results, clearOverride: true });
+      // Agregar o borrar la fecha de un final no toca el estado forzado (los
+      // results lo piden con clearOverride: false); cargar una nota sí, como el modal.
+      const hydrated = await activeStore.saveResults(code, { clearOverride: true, ...results });
       putSubjectDataInCache(code, hydrated);
       try{ updateAllCardCursarState(); animateNewlyUnlocked(prevAvailable, getAvailableSubjectCodes()); }catch(e){}
       try{ computeStats(displayedSubjects); }catch(e){}
