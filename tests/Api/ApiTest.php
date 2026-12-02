@@ -225,13 +225,14 @@ final class ApiTest extends TestCase
         $this->assertSame($first['body']['id'], $moved['body']['id']);
         $this->assertSame('2027-05-17', $moved['body']['date']);
 
+        // Las fechas de final son las mesas de la inscripción (PUT /results), no de
+        // la agenda: así el modal de la materia y la agenda ven lo mismo.
         $final = $this->request('POST', '/api/exam-dates', ['subjectCode' => 'AM2', 'kind' => 'final', 'date' => '2027-07-20']);
-        $this->assertSame(201, $final['status']);
-        $this->assertNull($final['body']['partialNumber']);
+        $this->assertSame(422, $final['status']);
 
         $list = $this->request('GET', '/api/exam-dates');
         $mine = array_values(array_filter($list['body']['examDates'], fn ($e) => $e['subjectCode'] === 'AM2'));
-        $this->assertSame(['2027-05-17', '2027-07-20'], array_column($mine, 'date'));
+        $this->assertSame(['2027-05-17'], array_column($mine, 'date'));
 
         $bad = $this->request('POST', '/api/exam-dates', ['subjectCode' => 'AM2', 'kind' => 'parcial', 'partialNumber' => 1, 'attemptNumber' => 4, 'date' => '2027-05-10']);
         $this->assertSame(422, $bad['status']);
@@ -239,8 +240,7 @@ final class ApiTest extends TestCase
         $this->assertSame(422, $bad['status']);
 
         $this->assertSame(204, $this->request('DELETE', '/api/exam-dates/' . $first['body']['id'])['status']);
-        $this->assertSame(204, $this->request('DELETE', '/api/exam-dates/' . $final['body']['id'])['status']);
-        $this->assertSame(404, $this->request('DELETE', '/api/exam-dates/' . $final['body']['id'])['status']);
+        $this->assertSame(404, $this->request('DELETE', '/api/exam-dates/' . $first['body']['id'])['status']);
         $this->assertSame(401, $this->request('GET', '/api/exam-dates', null, false)['status']);
     }
 
