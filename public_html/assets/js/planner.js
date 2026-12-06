@@ -241,38 +241,92 @@ export function simulate({ universe, plan, getEnrollment, start }) {
   };
 }
 
-// Egreso estimado al ritmo actual, contado en años lectivos enteros (marzo a
-// febrero): ritmo = materias aprobadas ÷ años lectivos desde el ingreso, contando
-// el año en curso como uno entero. La proyección arranca al terminar el año en curso.
+// --- Ritmo de egreso ---
+// No pesa lo mismo una materia de 3 horas que una de 8, ni una cuatrimestral que
+// una anual. Cada materia pesa sus "horas-cuatrimestre": horas semanales ×
+// cuatrimestres que dura (anual = 2). Así dos materias cuatrimestrales de 3 horas
+// pesan lo mismo que una de 6, y una anual de 5 lo mismo que una cuatrimestral de 10.
+//  - La PPS y el Proyecto Final no cuentan (ni en lo hecho ni en lo que falta).
+//  - Todas las electivas pesan lo mismo: el promedio de las electivas de la
+//    carrera que tienen horas cargadas, porque todavía no se sabe cuáles se van a
+//    cursar.
+//  - Una materia sin horas cargadas pesa el promedio de las obligatorias.
+//  - Las regularizadas cuentan la mitad (falta el final).
+
+const REGULAR_WEIGHT = 0.5;
+const EXCLUDED_KINDS = ['pps', 'proyecto_final'];
+
+function knownHours(subject) {
+  const h = Number(subject && subject.weekHours);
+  return Number.isFinite(h) && h > 0 ? h : null;
+}
+
+function average(values) {
+  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+}
+
+// Peso de cada materia que cuenta para el ritmo. Devuelve las obligatorias que
+// cuentan (sin PPS ni Proyecto Final), el peso de cada una y el de una electiva.
+export function paceWeights(universe) {
+  const counts = s => !EXCLUDED_KINDS.includes(s && s.kind);
+  const required = universe.required.filter(counts);
+  const electives = universe.electives.filter(counts);
+  const raw = s => { const h = knownHours(s); return h === null ? null : h * durationOf(s); };
+  const requiredAvg = average(required.map(raw).filter(w => w !== null));
+  const electiveAvg = average(electives.map(raw).filter(w => w !== null));
+  // Sin ningún dato de horas, cada materia pesa 1 (vuelve a contar materias).
+  const fallback = requiredAvg ?? electiveAvg ?? 1;
+  const weight = {};
+  required.forEach(s => { weight[s.code] = raw(s) ?? fallback; });
+  return { required, electives, weight, electiveWeight: electiveAvg ?? fallback };
+}
+
+// Cuatrimestre que se está cursando (o el último, en el receso de verano): en
+// enero y febrero todavía es el segundo del año anterior.
+function currentTerm(date) {
+  return nextTerm(date) - 1;
+}
+
+// Egreso estimado al ritmo actual. ritmo = horas-cuatrimestre hechas ÷
+// cuatrimestres desde el ingreso, contando el que está en curso como entero
+// (equivale a "cuántas horas semanales vengo aprobando por cuatrimestre"). Lo que
+// falta, a ese ritmo, a partir del cuatrimestre siguiente, redondeado para arriba.
 export function paceEstimate({ universe, getEnrollment, yearStarted, now = new Date() }) {
-  const approved = [...universe.required, ...universe.electives].filter(s => realState(getEnrollment(s.code)) === 'approved');
-  const isElective = s => !universe.required.includes(s);
-  const countCapped = list => list.filter(s => !isElective(s)).length
-    + Math.min(list.filter(isElective).length, universe.electiveSlots);
-  const total = universe.required.length + universe.electiveSlots;
-  const done = countCapped(approved);
+  const { required, electives, weight, electiveWeight } = paceWeights(universe);
+  const state = s => realState(getEnrollment(s.code));
+
+  const total = required.reduce((acc, s) => acc + weight[s.code], 0) + universe.electiveSlots * electiveWeight;
+  let done = 0;
+  required.forEach(s => {
+    const st = state(s);
+    if (st === 'approved') done += weight[s.code];
+    else if (st === 'regular') done += weight[s.code] * REGULAR_WEIGHT;
+  });
+  // Las electivas cuentan hasta completar las que pide la carrera, primero las aprobadas.
+  const approvedElectives = Math.min(electives.filter(s => state(s) === 'approved').length, universe.electiveSlots);
+  const regularElectives = Math.min(electives.filter(s => state(s) === 'regular').length, universe.electiveSlots - approvedElectives);
+  done += (approvedElectives + regularElectives * REGULAR_WEIGHT) * electiveWeight;
+
   const remaining = Math.max(0, total - done);
+  const progress = total > 0 ? Math.min(1, done / total) : 1;
 
   let from = Number.isInteger(yearStarted) ? yearStarted : null;
   if (from === null) {
-    const years = approved.map(s => getEnrollment(s.code)).map(e => e && Number(e.enrollmentYear)).filter(Number.isFinite);
+    const years = [...required, ...electives]
+      .filter(s => ['approved', 'regular'].includes(state(s)))
+      .map(s => getEnrollment(s.code)).map(e => e && Number(e.enrollmentYear)).filter(Number.isFinite);
     if (years.length) from = Math.min(...years);
   }
-  const base = { remaining, total, done, pace: null, term: null, years: 0 };
-  if (remaining === 0) return { ...base, reason: 'done' };
+  const base = { remaining, total, done, progress, pace: null, term: null, terms: 0 };
+  if (remaining < 1e-9) return { ...base, reason: 'done' };
   if (done === 0) return { ...base, reason: 'no-approved' };
   if (from === null) return { ...base, reason: 'no-year' };
 
-  // En enero y febrero todavía se está cerrando el año lectivo anterior.
-  const currentYear = now.getMonth() + 1 >= 3 ? now.getFullYear() : now.getFullYear() - 1;
-  const years = Math.max(1, currentYear - from + 1);
-  const pace = done / years;
-
-  // Lo que falta, a ese ritmo, a partir del año lectivo siguiente. La parte
-  // fraccionaria se pasa a cuatrimestre: primera mitad 1C, segunda 2C.
-  const finish = currentYear + 1 + remaining / pace - 1e-9;
-  const term = termNumber(Math.floor(finish), finish - Math.floor(finish) < 0.5 ? 1 : 2);
-  return { remaining, total, done, pace, term, years, reason: null };
+  const current = currentTerm(now);
+  const terms = Math.max(1, current - termNumber(from, 1) + 1);
+  const pace = done / terms;
+  const term = current + Math.max(1, Math.ceil(remaining / pace - 1e-9));
+  return { remaining, total, done, progress, pace, term, terms, reason: null };
 }
 
 // --- UI ---
@@ -351,10 +405,10 @@ export function initPlanner(ctx) {
     const nowCandidates = unplanned.candidatesAt(start).filter(c => !c.elective).length;
 
     let paceText;
-    if (pace.reason === 'done') paceText = 'Ya aprobaste todas las materias.';
-    else if (pace.reason === 'no-approved') paceText = 'Todavía no hay materias aprobadas para calcular tu ritmo.';
+    if (pace.reason === 'done') paceText = 'Ya aprobaste todas las materias (sin contar PPS ni Proyecto Final).';
+    else if (pace.reason === 'no-approved') paceText = 'Todavía no hay materias aprobadas ni regularizadas para calcular tu ritmo.';
     else if (pace.reason === 'no-year') paceText = 'Cargá tu año de ingreso en Perfil y carreras para estimarlo.';
-    else paceText = `A ${formatPace(pace.pace)} materias por año (en ${pace.years} ${pace.years === 1 ? 'año lectivo' : 'años lectivos'}), te faltan ${pace.remaining} de ${pace.total}.`;
+    else paceText = `Venís aprobando el equivalente a ${formatPace(pace.pace)} hs semanales por cuatrimestre (en ${pace.terms} ${pace.terms === 1 ? 'cuatrimestre' : 'cuatrimestres'}) y llevás el ${Math.floor(pace.progress * 100)} % de la carrera. Pesa cada materia por sus horas; las regularizadas cuentan la mitad y no se cuentan la PPS ni el Proyecto Final.`;
 
     let planValue;
     let planText;
