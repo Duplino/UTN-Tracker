@@ -20,11 +20,14 @@ import { initRouter } from './router.js';
 import {
   OFFICIAL_LAYOUT, PLAN_LAYOUT, applySubjectLayout, layoutOptions, layoutPrefFor, withLayoutPref,
 } from './subjectLayouts.js';
+// Wrapped del año (botón y popup de temporada). Se saca borrando esta línea y la de abajo.
+import { initWrappedPromo } from './wrapped/promo.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   initThemeToggle();
   initPwa();
   initVersion();
+  initWrappedPromo();
 
   // Carrera actualmente mostrada en el tablero. `userCareers` son las carreras en las
   // que el usuario está anotado (controla qué aparece en el dropdown); se puebla en

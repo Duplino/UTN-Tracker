@@ -95,3 +95,12 @@ test('escapa los nombres', () => {
   const s = computeWrapped({ enrollments: [], curriculum: demoCurriculum, userName: '<b>x</b>', now });
   assert.ok(!buildSlides(s)[0].html.includes('<b>x</b>'));
 });
+
+test('el botón y el popup solo aparecen en temporada (22/12 a febrero)', async () => {
+  const { isWrappedSeason } = await import('../../public_html/assets/js/wrapped/promo.js');
+  assert.equal(isWrappedSeason(new Date(2026, 11, 21)), false);
+  assert.equal(isWrappedSeason(new Date(2026, 11, 22)), true);
+  assert.equal(isWrappedSeason(new Date(2027, 1, 28)), true);
+  assert.equal(isWrappedSeason(new Date(2027, 2, 1)), false);
+  assert.equal(isWrappedSeason(new Date(2026, 5, 1), '?wrapped-preview'), true);
+});
