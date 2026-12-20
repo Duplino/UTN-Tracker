@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>UTN Tracker - Tu año en la UTN</title>
+		<meta name="robots" content="noindex">
+		<meta name="theme-color" content="#0f0f14">
+		<meta name="app-version" content="dev" data-commit="">
+		<link href="assets/css/wrapped.css" rel="stylesheet">
+		<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+		<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+		<!-- importmap: lo completa docker/version-assets.php en el build (ver index.html). -->
+		<link rel="modulepreload" href="assets/js/wrapped/wrapped.js">
+	</head>
+	<body>
+		<!-- Wrapped del año: todo vive en este archivo, assets/js/wrapped/ y assets/css/wrapped.css. -->
+		<main id="wrapped" class="w-stage loading" data-theme="intro" aria-live="polite">
+			<div class="w-bars" data-role="bars"></div>
+			<a class="w-close" href="index.html" aria-label="Cerrar">&times;</a>
+			<div class="w-slides" data-role="slides">
+				<div class="w-loading">Armando tu año…</div>
+			</div>
+		</main>
+		<script type="module" src="assets/js/wrapped/wrapped.js"></script>
+	</body>
+</html>
