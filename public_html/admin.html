@@ -111,6 +111,18 @@
 					</div>
 				</section>
 
+				<!-- Wrapped del año: cuántos caen en cada perfil (assets/js/wrapped/adminProfiles.js). Se saca junto con el wrapped. -->
+				<section class="card mb-3">
+					<div class="card-body">
+						<div class="d-flex align-items-center gap-2 mb-2">
+							<h2 class="h6 card-title mb-0 me-auto">Wrapped: perfiles del año</h2>
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-wrapped-load"><i class="bi bi-stars me-1" aria-hidden="true"></i>Calcular</button>
+						</div>
+						<p class="small text-body-secondary mb-2">Qué perfil le sale a cada usuario con cuenta, según lo que tiene cargado hoy. Compara el umbral de «Promoción serial» viejo (50% de las materias del año promocionadas) con el nuevo (75%). Los invitados no entran: sus datos están en su navegador.</p>
+						<div id="adm-wrapped"></div>
+					</div>
+				</section>
+
 				<!-- Mejoras y requests de los usuarios (POST /api/feedback, ver feedback.js). -->
 				<section class="card mb-3">
 					<div class="card-body">

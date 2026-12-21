@@ -1,0 +1,710 @@
+[
+ {
+  "name": "sin nada del año",
+  "enrollments": [
+   {
+    "subjectCode": "A",
+    "enrollmentYear": 2025,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   }
+  ],
+  "expected": null
+ },
+ {
+  "name": "solo un final del año cuenta como datos",
+  "enrollments": [
+   {
+    "subjectCode": "A",
+    "enrollmentYear": 2025,
+    "status": "Aprobada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [
+     {
+      "attemptNumber": 1,
+      "grade": 7,
+      "examDate": "2026-07-10"
+     }
+    ],
+    "checklist": {},
+    "recursedCount": 0
+   }
+  ],
+  "expected": "Constancia pura"
+ },
+ {
+  "name": "3 de 4 promocionadas",
+  "enrollments": [
+   {
+    "subjectCode": "A",
+    "enrollmentYear": 2026,
+    "status": "Promocionada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 9
+     },
+     "2": {
+      "1": 9
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "B",
+    "enrollmentYear": 2026,
+    "status": "Promocionada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 9
+     },
+     "2": {
+      "1": 9
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "C",
+    "enrollmentYear": 2026,
+    "status": "Promocionada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 9
+     },
+     "2": {
+      "1": 9
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "D",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   }
+  ],
+  "expected": "Promoción serial"
+ },
+ {
+  "name": "2 de 4 promocionadas ya no alcanza (promedio 9)",
+  "enrollments": [
+   {
+    "subjectCode": "A",
+    "enrollmentYear": 2026,
+    "status": "Promocionada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 9
+     },
+     "2": {
+      "1": 9
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "B",
+    "enrollmentYear": 2026,
+    "status": "Promocionada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 9
+     },
+     "2": {
+      "1": 9
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "C",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "D",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   }
+  ],
+  "expected": "Cuadro de honor"
+ },
+ {
+  "name": "una sola promocionada no es serial",
+  "enrollments": [
+   {
+    "subjectCode": "A",
+    "enrollmentYear": 2026,
+    "status": "Promocionada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 7
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   }
+  ],
+  "expected": "Constancia pura"
+ },
+ {
+  "name": "revancha cumplida",
+  "enrollments": [
+   {
+    "subjectCode": "A",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 2
+   },
+   {
+    "subjectCode": "B",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   }
+  ],
+  "expected": "Revancha cumplida"
+ },
+ {
+  "name": "revancha que no salió",
+  "enrollments": [
+   {
+    "subjectCode": "A",
+    "enrollmentYear": 2026,
+    "status": "Desaprobada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 2,
+      "2": 3,
+      "3": 4
+     },
+     "2": {
+      "1": 4,
+      "2": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 1
+   }
+  ],
+  "expected": "Especialista en remontadas"
+ },
+ {
+  "name": "tres finales aprobados en el año",
+  "enrollments": [
+   {
+    "subjectCode": "A",
+    "enrollmentYear": 2025,
+    "status": "Aprobada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [
+     {
+      "attemptNumber": 1,
+      "grade": 4,
+      "examDate": "2026-02-20"
+     },
+     {
+      "attemptNumber": 2,
+      "grade": 6,
+      "examDate": "2026-07-20"
+     }
+    ],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "B",
+    "enrollmentYear": 2025,
+    "status": "Aprobada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [
+     {
+      "attemptNumber": 1,
+      "grade": 4,
+      "examDate": "2026-02-20"
+     },
+     {
+      "attemptNumber": 2,
+      "grade": 6,
+      "examDate": "2026-07-20"
+     }
+    ],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "C",
+    "enrollmentYear": 2025,
+    "status": "Aprobada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [
+     {
+      "attemptNumber": 1,
+      "grade": 4,
+      "examDate": "2026-02-20"
+     },
+     {
+      "attemptNumber": 2,
+      "grade": 6,
+      "examDate": "2026-07-20"
+     }
+    ],
+    "checklist": {},
+    "recursedCount": 0
+   }
+  ],
+  "expected": "Máquina de rendir finales"
+ },
+ {
+  "name": "siete materias",
+  "enrollments": [
+   {
+    "subjectCode": "A",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "B",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "C",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "D",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "E",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "F",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "G",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   }
+  ],
+  "expected": "Modo maratón"
+ },
+ {
+  "name": "promedio redondeado a 8",
+  "enrollments": [
+   {
+    "subjectCode": "A",
+    "enrollmentYear": 2026,
+    "status": "Aprobada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [
+     {
+      "attemptNumber": 1,
+      "grade": 8,
+      "examDate": "2026-12-01"
+     }
+    ],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "B",
+    "enrollmentYear": 2026,
+    "status": "Aprobada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [
+     {
+      "attemptNumber": 1,
+      "grade": 8,
+      "examDate": null
+     }
+    ],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "C",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   }
+  ],
+  "expected": "Cuadro de honor"
+ }
+]

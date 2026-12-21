@@ -8,6 +8,8 @@
 import { api, ApiError } from './apiClient.js';
 import { REPO } from './version.js';
 import { initMailSection } from './adminMail.js';
+// Wrapped del año (se saca junto con el wrapped).
+import { initWrappedProfiles } from './wrapped/adminProfiles.js';
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -423,6 +425,7 @@ async function main() {
   if (!(await loadOverview())) return;
   await loadUsers().catch((err) => console.error(err));
   initFeedbackSection();
+  initWrappedProfiles();
   await loadFeedback().catch((err) => console.error(err));
   const mail = initMailSection({ escapeHtml, formatDateTime, parseDbDate });
   await mail.reload().catch((err) => console.error(err));

@@ -104,3 +104,22 @@ test('el botón y el popup solo aparecen en temporada (22/12 a febrero)', async 
   assert.equal(isWrappedSeason(new Date(2027, 2, 1)), false);
   assert.equal(isWrappedSeason(new Date(2026, 5, 1), '?wrapped-preview'), true);
 });
+
+test('promoción serial pide 3 de cada 4 materias del año promocionadas', () => {
+  const promo = { status: 'Promocionada', enrollmentYear: 2026, partials: { 1: { 1: 9 }, 2: { 1: 9 } }, schemeConfig: { partials: 2 } };
+  const reg = { status: 'Regularizada', enrollmentYear: 2026, partials: {}, schemeConfig: { partials: 2 } };
+  const run = list => computeWrapped({ enrollments: list.map((e, i) => ({ ...e, subjectCode: `S${i}` })), now }).personality.title;
+  assert.equal(run([promo, promo, promo, reg]), 'Promoción serial');
+  assert.notEqual(run([promo, promo, reg, reg]), 'Promoción serial');
+});
+
+// Mismos casos que tests/Unit/WrappedProfileTest.php (perfil calculado en el admin).
+test('perfiles: mismos casos que el cálculo del admin en PHP', async () => {
+  const { readFileSync } = await import('node:fs');
+  const cases = JSON.parse(readFileSync(new URL('../fixtures/wrapped-profile-cases.json', import.meta.url), 'utf8'));
+  for (const c of cases) {
+    const s = computeWrapped({ enrollments: c.enrollments, now: new Date(2026, 11, 22) });
+    const title = (s.subjects.count === 0 && s.finals.count === 0) ? null : s.personality.title;
+    assert.equal(title, c.expected, c.name);
+  }
+});
