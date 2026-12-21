@@ -1,0 +1,38 @@
+UTN-Tracker
+Copyright (C) 2025-2026 Federico Scalise Giussani
+https://github.com/Duplino/UTN-Tracker
+
+Este programa es software libre: podés redistribuirlo y/o modificarlo bajo los
+términos de la GNU Affero General Public License publicada por la Free Software
+Foundation, versión 3 (ver el archivo LICENSE).
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, version 3 (see the LICENSE file).
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+
+Término adicional (sección 7, inciso b, de la AGPL-3.0)
+-------------------------------------------------------
+
+Toda copia, versión modificada u obra derivada de este programa, incluida
+cualquier versión que se ofrezca a usuarios a través de una red, debe conservar
+en su interfaz de usuario un crédito visible y razonable al proyecto original,
+con el texto "Basado en UTN-Tracker de Federico Scalise Giussani" (o uno
+equivalente) y un enlace a https://github.com/Duplino/UTN-Tracker. En la
+versión original ese crédito es el pie de página "Hecho con amor por Federico
+Scalise Giussani" junto al enlace al repositorio.
+
+Additional term (AGPL-3.0, section 7(b))
+----------------------------------------
+
+Every copy, modified version or derivative work of this program, including any
+version offered to users over a network, must preserve in its user interface a
+visible and reasonable attribution to the original project, reading "Based on
+UTN-Tracker by Federico Scalise Giussani" (or equivalent wording) together with
+a link to https://github.com/Duplino/UTN-Tracker. In the original version this
+attribution is the footer "Hecho con amor por Federico Scalise Giussani" next to
+the repository link.
