@@ -69,6 +69,7 @@ services:
       MAIL_CONFIGURATION_SET: ${MAIL_CONFIGURATION_SET:-}
       MAIL_RATE_PER_SECOND: ${MAIL_RATE_PER_SECOND:-5}
       MAIL_UNSUBSCRIBE_SECRET: ${MAIL_UNSUBSCRIBE_SECRET:-}
+      MAIL_SNS_TOPIC_ARN: ${MAIL_SNS_TOPIC_ARN:-}
       APP_URL: ${APP_URL:-https://app.utntracker.com.ar}
     networks:
       - default

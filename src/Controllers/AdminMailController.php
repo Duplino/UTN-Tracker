@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Auth\Superadmin;
+use App\Config\Env;
 use App\Http\Request;
 use App\Http\Response;
 use App\Mail\CampaignSender;
@@ -26,6 +27,7 @@ use PDO;
 //   POST /api/admin/mail/preview       {subject, body, ctaLabel?, ctaUrl?, previewUserId?} -> {subject, html, text, previewUser}
 //   POST /api/admin/mail/test          {..., to, previewUserId?}: manda uno de prueba ya mismo
 //   POST /api/admin/mail/broadcast     {..., audience?, scheduledAt?}: envío a todos (ahora o programado)
+//   GET  /api/admin/mail/{id}          destinatarios de un envío y qué pasó con cada uno (avisos de SES)
 //   POST /api/admin/mail/{id}/cancel   cancela un envío a todos que no terminó
 // Las variables ({nombre}, {materias_aprobadas}...) salen de MailVariables. En la vista
 // previa y en la prueba se llenan con los datos de previewUserId, o del destinatario
@@ -51,6 +53,10 @@ final class AdminMailController
             'adminEmail' => $admin['email'] ?? null,
             'audience' => $repo->audienceCount(),
             'unsubscribed' => $repo->unsubscribedCount(),
+            'suppressed' => $repo->suppressedCount(),
+            // Los avisos de SES solo llegan si está configurado el tema de SNS.
+            'eventsEnabled' => trim((string) Env::get('MAIL_SNS_TOPIC_ARN', '')) !== '',
+            'stats' => $repo->stats(30),
             'variables' => array_map(
                 static fn (string $name, string $label): array => ['name' => $name, 'label' => $label],
                 array_keys(MailVariables::VARIABLES),
@@ -114,6 +120,9 @@ final class AdminMailController
         if ($user !== null && $repo->isUnsubscribed((int) $user['id'])) {
             Response::error('unsubscribed', 409);
         }
+        if ($repo->isSuppressed($to)) {
+            Response::error('suppressed', 409);
+        }
 
         $now = gmdate('Y-m-d H:i:s');
         $id = $repo->create('test', $data, 'sending', $now, (int) $admin['id']);
@@ -141,6 +150,18 @@ final class AdminMailController
         $filters = $data['audience'] === null ? 'todos' : json_encode($data['audience']);
         (new AdminMetricsRepository($this->pdo))->audit((int) $admin['id'], 'mail_broadcast', "campaign={$id} at={$scheduledAt} audience={$filters}");
         Response::json(['id' => $id, 'scheduledAt' => $scheduledAt, 'audience' => $repo->audienceCount($data['audience'])], 201);
+    }
+
+    /** Un envío con sus destinatarios y lo que pasó con cada uno. */
+    public function show(Request $request, array $params): void
+    {
+        Superadmin::require($this->pdo);
+        $id = (int) ($params['id'] ?? 0);
+        $repo = new EmailRepository($this->pdo);
+        if ($repo->find($id) === null) {
+            Response::error('not_found', 404);
+        }
+        Response::json(['deliveries' => $repo->deliveries($id)]);
     }
 
     public function cancel(Request $request, array $params): void
