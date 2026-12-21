@@ -117,7 +117,7 @@
                 },
                 {
                     "code": "SSRR",
-                    "siuCode": 951610,
+                    "siuCode": 951601,
                     "name": "Sistemas de Representación",
                     "weekHours": 3,
                     "duration": "anual",
@@ -927,7 +927,7 @@
         {
             "id": "g5",
             "name": "Quinto Nivel",
-            "electivas": 0,
+            "electivas": 3,
             "subjects": [
                 {
                     "code": "PF",
@@ -1187,7 +1187,7 @@
                 },
                 {
                     "code": "PPS",
-                    "siuCode": 2311699,
+                    "siuCode": 951699,
                     "name": "Práctica Profesional Supervisada",
                     "weekHours": 0,
                     "duration": "anual",
@@ -1239,7 +1239,188 @@
             "id": "electives",
             "name": "Electivas",
             "render": false,
-            "subjects": []
+            "subjects": [
+                {
+                    "code": "940884",
+                    "siuCode": 940884,
+                    "name": "Automatización Industrial",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230862",
+                    "siuCode": 230862,
+                    "name": "Automotores",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "940865",
+                    "siuCode": 940865,
+                    "name": "Cálculo por Elementos Finitos",
+                    "weekHours": 5,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230861",
+                    "siuCode": 230861,
+                    "name": "Ciencia y Tecnología de la Soldadura",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230866",
+                    "siuCode": 230866,
+                    "name": "Diseño en 3D",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "940869",
+                    "siuCode": 940869,
+                    "name": "Energías Renovables",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "940872",
+                    "siuCode": 940872,
+                    "name": "Evaluación y Gestión de Proyectos de Ingeniería Sustentable",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "940885",
+                    "siuCode": 940885,
+                    "name": "Industria 4.0",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "940871",
+                    "siuCode": 940871,
+                    "name": "Introducción a Tecnologías Ferroviarias",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230865",
+                    "siuCode": 230865,
+                    "name": "Proyecto de Instalaciones de Aire Acondicionado y Refrigeración",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "952571",
+                    "siuCode": 952571,
+                    "name": "Robótica Industrial",
+                    "weekHours": 5,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "940853",
+                    "siuCode": 940853,
+                    "name": "Transporte de Fluidos por Tuberías",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
         }
     ],
     "layouts": []

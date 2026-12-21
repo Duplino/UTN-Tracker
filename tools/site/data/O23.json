@@ -1,0 +1,2056 @@
+{
+    "metadata": {
+        "hasIntermediateTitle": false,
+        "intermediateTitle": null,
+        "baseLayoutName": "Franja Morada"
+    },
+    "modules": [
+        {
+            "id": "g1",
+            "name": "Primer Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "IC1",
+                    "siuCode": 950220,
+                    "name": "Ingeniería Civil I",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "AGA",
+                    "siuCode": 950701,
+                    "name": "Álgebra y Geometría Analítica",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "AM1",
+                    "siuCode": 950702,
+                    "name": "Análisis Matemático I",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "IyS",
+                    "siuCode": 951604,
+                    "name": "Ingeniería y Sociedad",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "F1",
+                    "siuCode": 950605,
+                    "name": "Física I",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "SSRR",
+                    "siuCode": 951601,
+                    "name": "Sistemas de Representación",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "QG",
+                    "siuCode": 951407,
+                    "name": "Química General",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "FI-CIV",
+                    "siuCode": 950299,
+                    "name": "Fundamentos de Informática",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "g2",
+            "name": "Segundo Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "IC2",
+                    "siuCode": 950222,
+                    "name": "Ingeniería Civil II",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "IyS",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IC1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "SSRR",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "FI-CIV",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "AM2",
+                    "siuCode": 950703,
+                    "name": "Análisis Matemático II",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "Est-CIV",
+                    "siuCode": 950221,
+                    "name": "Estabilidad",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AGA",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "SSRR",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "FI-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "TM",
+                    "siuCode": 950297,
+                    "name": "Tecnología de los Materiales",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "SSRR",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "F2",
+                    "siuCode": 950606,
+                    "name": "Física II",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "PyE",
+                    "siuCode": 950704,
+                    "name": "Probabilidad y Estadística",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "InglesI",
+                    "siuCode": 951602,
+                    "name": "Inglés Técnico Nivel I",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "IyS",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "InglesII",
+                    "siuCode": 951603,
+                    "name": "Inglés Técnico Nivel II",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "InglesI",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IyS",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IC1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "g3",
+            "name": "Tercer Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "TC-CIV",
+                    "siuCode": 950227,
+                    "name": "Tecnología de la Construcción",
+                    "weekHours": 6,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Est-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IC2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TM",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "InglesI",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IC1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "SSRR",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FI-CIV",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "RM",
+                    "siuCode": 950224,
+                    "name": "Resistencia de Materiales",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Est-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FI-CIV",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "TH",
+                    "siuCode": 950244,
+                    "name": "Tecnología del Hormigón",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "TM",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "InglesI",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "Ggrafia",
+                    "siuCode": 950228,
+                    "name": "Geotopografía",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IC2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IC1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "SSRR",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "HGA",
+                    "siuCode": 950225,
+                    "name": "Hidráulica General y Aplicada",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Est-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IC2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "SSRR",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FI-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "ITme",
+                    "siuCode": 950294,
+                    "name": "Instalaciones Termomecánicas",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "IC2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TM",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "SSRR",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IC1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "IEA",
+                    "siuCode": 950296,
+                    "name": "Instalaciones Eléctricas y Acústicas",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "IC2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TM",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "SSRR",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IC1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "IL",
+                    "siuCode": 950298,
+                    "name": "Ingeniería Legal",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IC2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "InglesI",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IyS",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IC1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FI-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "ECO",
+                    "siuCode": 950309,
+                    "name": "Economía",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "IC2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "InglesI",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IyS",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IC1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FI-CIV",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "g4",
+            "name": "Cuarto Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "DAPU",
+                    "siuCode": 950293,
+                    "name": "Diseño Arquitectónico, Planeamiento y Urbanismo",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "TC-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IEA",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ITme",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ECO",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Est-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IC2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesI",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TM",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "CA-CIV",
+                    "siuCode": 950295,
+                    "name": "Cálculo Avanzado",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Est-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TM",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "SSRR",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FI-CIV",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "Gtecnia",
+                    "siuCode": 950230,
+                    "name": "Geotecnia",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "RM",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TC-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "HGA",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Est-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IC2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TM",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "ISG",
+                    "siuCode": 950247,
+                    "name": "Instalaciones Sanitarias y de Gas",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "TC-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "HGA",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ECO",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "SSRR",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FI-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TM",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "AE1",
+                    "siuCode": 950226,
+                    "name": "Análisis Estructural I",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "RM",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Est-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IC2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "EH",
+                    "siuCode": 950229,
+                    "name": "Estructuras de Hormigón",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "RM",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TC-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Est-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IC2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TM",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "HOH",
+                    "siuCode": 950287,
+                    "name": "Hidrología y Obras Hidráulicas",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "RM",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TC-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "HGA",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ECO",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Est-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IC2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TM",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "VC1",
+                    "siuCode": 950290,
+                    "name": "Vías de Comunicación I",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "TH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TC-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Est-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IC2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TM",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesI",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "g5",
+            "name": "Quinto Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "OCO",
+                    "siuCode": 950234,
+                    "name": "Organización y Conducción de Obras",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Gtecnia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ISG",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "DAPU",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "HOH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TH",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TC-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "HGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IEA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ITme",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ECO",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "CMM",
+                    "siuCode": 950235,
+                    "name": "Construcciones Metálicas y de Madera",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "CA-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AE1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "RM",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TH",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TC-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "Cim",
+                    "siuCode": 950292,
+                    "name": "Cimentaciones",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "CA-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Gtecnia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AE1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "HOH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "RM",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TH",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TC-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "HGA",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "IS",
+                    "siuCode": 950291,
+                    "name": "Ingeniería Sanitaria",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Gtecnia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ISG",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "HOH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TH",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TC-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "HGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "AE2",
+                    "siuCode": 950231,
+                    "name": "Análisis Estructural II",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "CA-CIV",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Gtecnia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AE1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "HOH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "RM",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TH",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TC-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "VC2",
+                    "siuCode": 950288,
+                    "name": "Vías de Comunicación II",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Gtecnia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "HOH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IL",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "VC1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "RM",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TH",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TC-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "HGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ECO",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "GADS",
+                    "siuCode": 230250,
+                    "name": "Gestión Ambiental y Desarrollo Sustentable",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Gtecnia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "DAPU",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "HOH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IL",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "HGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ECO",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "PF-CIV",
+                    "siuCode": 950289,
+                    "name": "Proyecto Final",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "proyecto_final",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Gtecnia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ISG",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "DAPU",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AE1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "HOH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IL",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "InglesI",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "RM",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TH",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TC-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "HGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IEA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ITme",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ECO",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "g6",
+            "name": "Sexto Nivel",
+            "electivas": 4,
+            "subjects": [
+                {
+                    "code": "PPS-SI",
+                    "siuCode": 231699,
+                    "name": "Práctica Profesional Supervisada",
+                    "weekHours": 0,
+                    "duration": "anual",
+                    "kind": "pps",
+                    "clockHours": 150,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Gtecnia",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ISG",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "DAPU",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AE1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "HOH",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IL",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "InglesI",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "RM",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TH",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TC-CIV",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Ggrafia",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "HGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IEA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ITme",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ECO",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "electives",
+            "name": "Electivas",
+            "render": false,
+            "subjects": [
+                {
+                    "code": "950266",
+                    "siuCode": 950266,
+                    "name": "Aeropuertos",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950241",
+                    "siuCode": 950241,
+                    "name": "Construcción de Carreteras",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230260",
+                    "siuCode": 230260,
+                    "name": "Contaminación y Saneamiento Ambiental",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950272",
+                    "siuCode": 950272,
+                    "name": "Energías Renovables",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950271",
+                    "siuCode": 950271,
+                    "name": "Estructuras Antisísmicas",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950284",
+                    "siuCode": 950284,
+                    "name": "Estructuras Especiales",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950270",
+                    "siuCode": 950270,
+                    "name": "Ferrocarriles",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950276",
+                    "siuCode": 950276,
+                    "name": "Geología Aplicada",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950283",
+                    "siuCode": 950283,
+                    "name": "Gestión de Cuencas",
+                    "weekHours": 8,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230261",
+                    "siuCode": 230261,
+                    "name": "Gestión y Calidad del Agua",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950280",
+                    "siuCode": 950280,
+                    "name": "Planificación Urbana Sustentable",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950249",
+                    "siuCode": 950249,
+                    "name": "Prefabricación",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950277",
+                    "siuCode": 950277,
+                    "name": "Presas y Centrales Hidroeléctricas",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950258",
+                    "siuCode": 950258,
+                    "name": "Puertos y Vías Navegables",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950281",
+                    "siuCode": 950281,
+                    "name": "Túneles y Grandes Puentes",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        }
+    ],
+    "layouts": []
+}

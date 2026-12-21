@@ -13,6 +13,27 @@
             "name": "Ingeniería Mecánica - S23",
             "hasIntermediateTitle": true,
             "intermediateTitle": "Técnico Universitario en Mecánica"
+        },
+        {
+            "id": 3,
+            "code": "O23",
+            "name": "Ingeniería Civil - O23",
+            "hasIntermediateTitle": false,
+            "intermediateTitle": null
+        },
+        {
+            "id": 4,
+            "code": "Q23",
+            "name": "Ingeniería en Energía Eléctrica - Q23",
+            "hasIntermediateTitle": false,
+            "intermediateTitle": null
+        },
+        {
+            "id": 5,
+            "code": "R23",
+            "name": "Ingeniería Electrónica - R23",
+            "hasIntermediateTitle": true,
+            "intermediateTitle": "Técnico Universitario en Electrónica"
         }
     ]
 }

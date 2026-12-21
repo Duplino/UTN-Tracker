@@ -26,6 +26,8 @@ final class ExamDateScraper
     // Código de carrera de la app => ids de propuesta y plan en Guaraní (los values
     // de los desplegables "Propuesta" y "Plan" de la página). Para sumar una carrera,
     // buscarlos en la página o en /fecha_examen/buscar_planes?carrera=<id>.
+    // Usar siempre el plan vigente (el más nuevo, hoy los "23"): cada plan tiene sus
+    // propios códigos de materia, y los de planes viejos no matchean con el catálogo.
     public const CAREERS = [
         'sistemas' => [
             'carrera' => '33ceeec1ff44f3065fae35676500dae5756d57f4', // Ingeniería en Sistemas de Información
@@ -34,6 +36,18 @@ final class ExamDateScraper
         'S23' => [
             'carrera' => '3514773098e2d2dcc91d3909f25d8f3acc8f8f76', // Ingeniería Mecánica
             'plan' => 'cdf83bfc1e5e69b2edc4669bf3b2de42e5ea7486',    // S23
+        ],
+        'O23' => [
+            'carrera' => 'bbf8c306d3193391fdc372192c7a20b218916f35', // Ingeniería Civil
+            'plan' => 'e3bd6b3fcee382984e73e6a1a0eddcc2eabe8493',    // O23
+        ],
+        'Q23' => [
+            'carrera' => '8dcc241dbc57134d0915a3cae0b7bd3f80efce8b', // Ingeniería Eléctrica
+            'plan' => 'd4c5f3c59ea2dcd501bf29b1c3d51d60a1d1d6be',    // Q23 (Energía Eléctrica)
+        ],
+        'R23' => [
+            'carrera' => '74fc1130669c477e394f0fbe153f60695719f487', // Ingeniería Electrónica
+            'plan' => '323ab0d2d23a10a9351837c75586956cf1efb7f8',    // R23
         ],
     ];
 

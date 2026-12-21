@@ -1,0 +1,1461 @@
+{
+    "metadata": {
+        "hasIntermediateTitle": false,
+        "intermediateTitle": null,
+        "baseLayoutName": "Franja Morada"
+    },
+    "modules": [
+        {
+            "id": "g1",
+            "name": "Primer Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "Int1",
+                    "siuCode": 950520,
+                    "name": "Integración Eléctrica I",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "AGA",
+                    "siuCode": 950701,
+                    "name": "Álgebra y Geometría Analítica",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "AM1",
+                    "siuCode": 950702,
+                    "name": "Análisis Matemático I",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "F1",
+                    "siuCode": 950605,
+                    "name": "Física I",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "SSRR",
+                    "siuCode": 951601,
+                    "name": "Sistemas de Representación",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "QG",
+                    "siuCode": 951407,
+                    "name": "Química General",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "FI-EE",
+                    "siuCode": 950599,
+                    "name": "Fundamentos de Informática",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "IyS",
+                    "siuCode": 951604,
+                    "name": "Ingeniería y Sociedad",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "g2",
+            "name": "Segundo Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "Int2",
+                    "siuCode": 950523,
+                    "name": "Integración Eléctrica II",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Int1",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "AM2",
+                    "siuCode": 950703,
+                    "name": "Análisis Matemático II",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "PyE",
+                    "siuCode": 950704,
+                    "name": "Probabilidad y Estadística",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "Est-EE",
+                    "siuCode": 950524,
+                    "name": "Estabilidad",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "MT",
+                    "siuCode": 950527,
+                    "name": "Mecánica Técnica",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "F2",
+                    "siuCode": 950606,
+                    "name": "Física II",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "Etecnia1",
+                    "siuCode": 950521,
+                    "name": "Electrotecnia I",
+                    "weekHours": 6,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AGA",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "CN",
+                    "siuCode": 950598,
+                    "name": "Cálculo Numérico",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "FI-EE",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "InglesI",
+                    "siuCode": 951602,
+                    "name": "Inglés Técnico Nivel I",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "g3",
+            "name": "Tercer Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "ME1-EE",
+                    "siuCode": 950528,
+                    "name": "Máquinas Eléctricas I",
+                    "weekHours": 6,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Etecnia1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "CN",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "F3",
+                    "siuCode": 950531,
+                    "name": "Física III",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "Termo-EE",
+                    "siuCode": 950530,
+                    "name": "Termodinámica",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "TEME",
+                    "siuCode": 950538,
+                    "name": "Tecnología y Ensayos de Materiales Eléctricos",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "QG",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "Etecnia2",
+                    "siuCode": 950529,
+                    "name": "Electrotecnia II",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Etecnia1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "IME",
+                    "siuCode": 950525,
+                    "name": "Instrumentos y Mediciones Eléctricas",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "PyE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Etecnia1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "FAS",
+                    "siuCode": 230530,
+                    "name": "Fundamentos para Análisis de Señales",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "CN",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "TC-EE",
+                    "siuCode": 950526,
+                    "name": "Teoría de los Campos",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "TI",
+                    "siuCode": 230531,
+                    "name": "Taller Interdisciplinario",
+                    "weekHours": 0,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Etecnia1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "CN",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "g4",
+            "name": "Cuarto Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "IEL",
+                    "siuCode": 950535,
+                    "name": "Instalaciones Eléctricas y Luminotecnia",
+                    "weekHours": 6,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "TEME",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ME1-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Etecnia2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Etecnia1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Int2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesI",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "ME2-EE",
+                    "siuCode": 950533,
+                    "name": "Máquinas Eléctricas II",
+                    "weekHours": 6,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "TEME",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IME",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TC-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ME1-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Etecnia2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Etecnia1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "InglesII",
+                    "siuCode": 951603,
+                    "name": "Inglés Técnico Nivel II",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "InglesI",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "SREMA",
+                    "siuCode": 950534,
+                    "name": "Seguridad, Riesgo Eléctrico y Medio Ambiente",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "QG",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Etecnia1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TEME",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TC-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "E1-EE",
+                    "siuCode": 950597,
+                    "name": "Electrónica I",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Etecnia1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "ECO",
+                    "siuCode": 950309,
+                    "name": "Economía",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "IyS",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "CA-EE",
+                    "siuCode": 950536,
+                    "name": "Control Automático",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Etecnia2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "FAS",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Etecnia1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "MTHF",
+                    "siuCode": 950537,
+                    "name": "Máquinas Térmicas, Hidráulicas y de Fluidos",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Est-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "MT",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Termo-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "Leg",
+                    "siuCode": 950310,
+                    "name": "Legislación",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "IyS",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "g5",
+            "name": "Quinto Nivel",
+            "electivas": 3,
+            "subjects": [
+                {
+                    "code": "PF-EE",
+                    "siuCode": 950594,
+                    "name": "Proyecto Final",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "proyecto_final",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "ECO",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ME2-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IEL",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "CA-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TEME",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IME",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ME1-EE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Etecnia2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FAS",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TI",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "GTDEE",
+                    "siuCode": 950596,
+                    "name": "Generación, Transmisión y Distribución de la Energía Eléctrica",
+                    "weekHours": 6,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "F3",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ME2-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "MTHF",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Est-EE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "MT",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ME1-EE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TEME",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Etecnia2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Termo-EE",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "SP",
+                    "siuCode": 950541,
+                    "name": "Sistemas de Potencia",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "ME2-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "CA-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TEME",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ME1-EE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Etecnia2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TI",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "ACE",
+                    "siuCode": 950561,
+                    "name": "Accionamiento y Controles Eléctricos",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "E1-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "CA-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ME2-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Etecnia1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TEME",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ME1-EE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Etecnia2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FAS",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TI",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "OAE",
+                    "siuCode": 950595,
+                    "name": "Organización y Administración de las Empresas",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Leg",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ECO",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TI",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "E2-EE",
+                    "siuCode": 950539,
+                    "name": "Electrónica II",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Etecnia2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "E1-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Etecnia1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TI",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "PPS-SI",
+                    "siuCode": 231699,
+                    "name": "Práctica Profesional Supervisada",
+                    "weekHours": 0,
+                    "duration": "anual",
+                    "kind": "pps",
+                    "clockHours": 150,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "ECO",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ME2-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IEL",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "CA-EE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TEME",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "IME",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ME1-EE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "Etecnia2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FAS",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TI",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "electives",
+            "name": "Electivas",
+            "render": false,
+            "subjects": [
+                {
+                    "code": "230565",
+                    "siuCode": 230565,
+                    "name": "Calidad Aplicada a la Gestión Energética en Ingeniería Eléctrica I",
+                    "weekHours": 3,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230562",
+                    "siuCode": 230562,
+                    "name": "Energías Renovables I",
+                    "weekHours": 3,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230560",
+                    "siuCode": 230560,
+                    "name": "Instrumentación",
+                    "weekHours": 3,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230564",
+                    "siuCode": 230564,
+                    "name": "Mercado Eléctrico y Planificación Energética",
+                    "weekHours": 3,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950568",
+                    "siuCode": 950568,
+                    "name": "Protección y Control de Sistemas Eléctricos",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230567",
+                    "siuCode": 230567,
+                    "name": "Redes Inteligentes",
+                    "weekHours": 3,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        }
+    ],
+    "layouts": []
+}
