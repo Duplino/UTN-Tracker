@@ -6,9 +6,11 @@ import { getCareers, getCareerCurriculum } from './careers.js';
 import { applySubjectLayout, layoutPrefFor } from './subjectLayouts.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
-  // El share view no tiene selector de carrera ni toggle de título intermedio (a
-  // diferencia de index.js): siempre muestra la carrera activa del dueño del perfil
-  // (preferences.activeCareerCode) y nunca las materias onlyForIntermediate.
+  // El share view abre en la carrera activa del dueño del perfil
+  // (preferences.activeCareerCode), o en la de ?career= si viene en el link y el
+  // dueño está anotado en ella. Si está anotado en más de una, hay un selector para
+  // ver las otras. No hay toggle de título intermedio (a diferencia de index.js):
+  // nunca se muestran las materias onlyForIntermediate.
   let currentCareer = null;
   let planData = null;
   // Orden de materias que eligió el dueño del perfil (ver subjectLayouts.js).
@@ -688,21 +690,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // Cada carga se numera para que, si se cambia de carrera antes de que llegue el
+  // plan anterior, la respuesta vieja no pise a la nueva.
+  let planLoadSeq = 0;
+
   function loadPlanData() {
     if (!currentCareer) {
       if (columnsContainer) columnsContainer.innerHTML = '<div class="alert alert-info">Esta persona todavía no está anotada en ninguna carrera.</div>';
       return;
     }
-    getCareerCurriculum(currentCareer)
+    const seq = ++planLoadSeq;
+    const career = currentCareer;
+    getCareerCurriculum(career)
       .then(d => {
+        if (seq !== planLoadSeq) return;
         if (!d) throw new Error('curriculum_not_found');
-        planData = applySubjectLayout(d, layoutPrefFor(ownerSubjectLayouts, currentCareer, d, { withPlan: false }));
+        planData = applySubjectLayout(d, layoutPrefFor(ownerSubjectLayouts, career, d, { withPlan: false }));
         const modules = Array.isArray(d.modules) ? d.modules : [];
         const electModule = modules.find(m => m && m.id === 'electives') || modules.find(m => m && m.render === false && Array.isArray(m.subjects));
         electivasList = electModule && Array.isArray(electModule.subjects) ? electModule.subjects : [];
         try { renderGroups(planData); } catch (e) { console.error('Error renderizando grupos', e); }
       })
       .catch(err => {
+        if (seq !== planLoadSeq) return;
         console.error('Error cargando el curriculum de la carrera', err);
         if (columnsContainer) columnsContainer.innerHTML = '<div class="alert alert-danger">No se pudo cargar el plan de materias.</div>';
       });
@@ -726,13 +736,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     ownerSubjectLayouts = (layouts && typeof layouts === 'object' && !Array.isArray(layouts)) ? layouts : {};
 
     const userCareers = Array.isArray(data.userCareers) ? data.userCareers : [];
+    const enrolledIn = code => !!code && userCareers.some(c => c.code === code);
+    const requestedCareer = urlParams.get('career');
     const activeCareerCode = data.preferences && data.preferences.activeCareerCode;
-    currentCareer = (activeCareerCode && userCareers.some(c => c.code === activeCareerCode))
-      ? activeCareerCode
-      : (userCareers[0] ? userCareers[0].code : null);
+    if (enrolledIn(requestedCareer)) currentCareer = requestedCareer;
+    else if (enrolledIn(activeCareerCode)) currentCareer = activeCareerCode;
+    else currentCareer = userCareers[0] ? userCareers[0].code : null;
 
     const programBadge = document.getElementById('share-program');
-    if (programBadge && currentCareer) {
+    const careerSelect = document.getElementById('share-career-select');
+    if (careerSelect && userCareers.length > 1) {
+      careerSelect.innerHTML = userCareers
+        .map(c => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.name || c.code)}</option>`)
+        .join('');
+      careerSelect.value = currentCareer;
+      careerSelect.classList.remove('d-none');
+      careerSelect.addEventListener('change', () => {
+        currentCareer = careerSelect.value;
+        // La carrera queda en el link, para poder compartir directo esa vista.
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('career', currentCareer);
+          window.history.replaceState(null, '', url);
+        } catch (e) { /* ignore */ }
+        loadPlanData();
+      });
+    } else if (programBadge && currentCareer) {
       const careerEntry = userCareers.find(c => c.code === currentCareer);
       if (careerEntry) {
         programBadge.textContent = careerEntry.name;
@@ -741,8 +770,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const fallback = catalog.find(c => c.code === currentCareer);
         if (fallback) programBadge.textContent = fallback.name;
       }
+      if (programBadge.textContent) programBadge.classList.remove('d-none');
     }
-    if (programBadge && programBadge.textContent) programBadge.classList.remove('d-none');
 
     loadPlanData();
   } catch (err) {

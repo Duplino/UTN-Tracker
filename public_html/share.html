@@ -36,6 +36,9 @@
 				<div class="d-flex align-items-center" role="group" aria-label="Información">
 					<h5 class="mb-0 me-3" id="share-title">Perfil Público</h5>
 					<span class="badge bg-secondary d-none" id="share-program"></span>
+					<!-- Si el dueño del perfil está anotado en más de una carrera, el badge se
+					     reemplaza por este selector (abre en su carrera activa). -->
+					<select id="share-career-select" class="form-select form-select-sm program-select d-none" aria-label="Carrera"></select>
 				</div>
 				<!-- Toggle to enable/disable correlativas hover visualization -->
 				<div class="form-check form-switch ms-3" aria-label="Mostrar correlativas">
