@@ -81,7 +81,7 @@ La página es pública (no necesita sesión). `bin/fetch-exam-dates.php` la pide
 
 Se actualizan solas: el servicio `scheduler` de `docker-compose.yml` (misma imagen que la app, corriendo `bin/exam-dates-scheduler.php`) las trae los lunes a las 9 (hora de Buenos Aires) y también al arrancar si hace más de una semana que no se traen; si Guaraní no responde, reintenta a las 6 horas. Sus logs: `docker compose logs scheduler`. No hace falta cron en el host.
 
-Para traerlas a mano:
+Para traerlas a mano, el botón «Traer mesas ahora» del [panel de superadmin](#panel-de-superadmin) (con un mínimo de 5 minutos entre corridas), o en el servidor:
 
 ```
 docker compose exec -T app php bin/fetch-exam-dates.php --dry-run   # muestra lo que encuentra, sin guardar
@@ -89,6 +89,16 @@ docker compose exec -T app php bin/fetch-exam-dates.php             # guarda
 ```
 
 Para sumar una carrera, agregar sus ids de propuesta y plan (los `value` de los desplegables de la página) a `ExamDateScraper::CAREERS`.
+
+Cada corrida (automática, desde el panel o a mano) queda en `guarani_fetch_runs`, también las que fallan, y el panel muestra las últimas. Un lock de MySQL impide dos corridas a la vez. Ojo: `/api/guarani-exam-dates` se cachea una hora, así que las mesas nuevas pueden tardar eso en verse en la app.
+
+### Panel de superadmin
+
+`/admin.html` (con un acceso en el menú de usuario, visible solo para admins) muestra usuarios registrados y métricas de uso: altas y activos por semana, retención por mes de alta, usuarios por carrera, uso de cada función, eventos (importaciones del SIU, Wrapped, pasar de invitado a cuenta), materias más cursadas y más recursadas, dispositivos, el estado del scraper de Guaraní y la lista de usuarios con búsqueda. No muestra notas ni el detalle académico de nadie.
+
+- **Acceso**: solo los `sub` de Google listados en `SUPERADMIN_GOOGLE_SUBS` (ver [`.env.example`](.env.example)). La lista no está en la base, así que no hay forma de volverse admin desde la app. Para cualquier otro, `/api/admin/*` responde 404. El usuario del login de prueba nunca es admin, salvo en `docker-compose.dev.yml`.
+- **Qué se registra** (migración `0017_admin_metrics.sql`): `users.last_seen_at` y `user_activity_days` (un día de uso por fila, como mucho una escritura cada 10 minutos por sesión), `app_events` (nombre del evento y fecha, de una lista cerrada en `EventRepository`; sin usuario si es un invitado) y `admin_audit_log` (qué consultó cada admin y cuándo).
+- Los invitados (datos solo en el navegador) no aparecen en la lista ni en los activos: solo se cuentan, sin identificar, en los eventos.
 
 ### Versión
 

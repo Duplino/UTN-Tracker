@@ -348,4 +348,46 @@ final class ApiTest extends TestCase
 
         $this->request('PATCH', '/api/preferences', ['subjectLayouts' => []]);
     }
+    public function testEventsAcceptOnlyKnownNames(): void
+    {
+        $guest = $this->request('POST', '/api/events', ['name' => 'wrapped_view'], false);
+        $this->assertSame(204, $guest['status']);
+
+        $this->login();
+        $this->assertSame(204, $this->request('POST', '/api/events', ['name' => 'siu_import'])['status']);
+        $invalid = $this->request('POST', '/api/events', ['name' => 'cualquier_cosa']);
+        $this->assertSame(422, $invalid['status']);
+    }
+
+    public function testAdminPanelIsHiddenFromNonAdmins(): void
+    {
+        foreach (['/api/admin/overview', '/api/admin/users'] as $path) {
+            $this->assertSame(404, $this->request('GET', $path, null, false)['status'], $path);
+        }
+        $this->assertSame(404, $this->request('POST', '/api/admin/guarani-fetch', [], false)['status']);
+    }
+
+    // El usuario de prueba es admin solo si el servidor corre con
+    // SUPERADMIN_GOOGLE_SUBS=mock-dev-user y SUPERADMIN_ALLOW_MOCK=true (docker-compose.dev.yml).
+    public function testAdminOverviewAndUsers(): void
+    {
+        $user = $this->login();
+        $overview = $this->request('GET', '/api/admin/overview');
+        if (empty($user['isSuperadmin'])) {
+            $this->assertSame(404, $overview['status']);
+            return;
+        }
+        $this->assertSame(200, $overview['status']);
+        $this->assertSame('no-store', $overview['headers']['cache-control'] ?? null);
+        foreach (['totals', 'weekly', 'cohorts', 'careers', 'features', 'events', 'topSubjects', 'topRetakes', 'devices', 'guarani'] as $key) {
+            $this->assertArrayHasKey($key, $overview['body']);
+        }
+        $this->assertCount(26, $overview['body']['weekly']);
+        $this->assertGreaterThanOrEqual(1, $overview['body']['totals']['active1']);
+
+        $users = $this->request('GET', '/api/admin/users?q=' . urlencode($user['email']) . '&sort=last_seen');
+        $this->assertSame(200, $users['status']);
+        $this->assertSame($user['email'], $users['body']['users'][0]['email'] ?? null);
+        $this->assertArrayNotHasKey('google_sub', $users['body']['users'][0]);
+    }
 }

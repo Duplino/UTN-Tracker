@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../../vendor/autoload.php';
 
 use App\Auth\AuthController;
+use App\Controllers\AdminController;
 use App\Config\Database;
 use App\Config\Env;
 use App\Controllers\BootstrapController;
@@ -13,6 +14,7 @@ use App\Controllers\ClassScheduleController;
 use App\Controllers\ElectivesController;
 use App\Controllers\EnrollmentController;
 use App\Controllers\EvaluationSchemeController;
+use App\Controllers\EventController;
 use App\Controllers\ExamDateController;
 use App\Controllers\GuaraniExamDateController;
 use App\Controllers\PreferencesController;
@@ -91,5 +93,14 @@ $router->patch('/api/preferences', [$preferences, 'update']);
 $public = new PublicController($pdo);
 $router->get('/api/public/{identifier}', [$public, 'show']);
 $router->get('/api/public/{identifier}/progress/{careerCode}', [$public, 'progress']);
+
+$events = new EventController($pdo);
+$router->post('/api/events', [$events, 'record']);
+
+// Panel de superadmin: 404 para todos los que no están en SUPERADMIN_GOOGLE_SUBS.
+$admin = new AdminController($pdo);
+$router->get('/api/admin/overview', [$admin, 'overview']);
+$router->get('/api/admin/users', [$admin, 'users']);
+$router->post('/api/admin/guarani-fetch', [$admin, 'fetchGuarani']);
 
 $router->dispatch($request);

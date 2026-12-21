@@ -51,7 +51,7 @@ function lastFetchedAt(): ?int
 // En un proceso aparte, para que un error fatal no tire abajo el loop.
 function runFetch(): bool
 {
-    passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/fetch-exam-dates.php'), $code);
+    passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/fetch-exam-dates.php') . ' --scheduler', $code);
     return $code === 0;
 }
 

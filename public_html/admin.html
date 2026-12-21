@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>UTN Tracker - Panel de admin</title>
+		<meta name="robots" content="noindex">
+		<meta name="color-scheme" content="light dark">
+		<meta name="theme-color" content="#f8f9fa">
+		<!-- Mismo tema (claro/oscuro/automático) que eligió el usuario en el tablero. -->
+		<script>
+			(function(){try{var t=localStorage.getItem('utn.theme')||'auto';var d=t==='dark'||(t==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-bs-theme',d?'dark':'light');var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#16191d':'#f8f9fa';}catch(e){}})();
+		</script>
+		<link href="assets/lib/bootstrap/bootstrap.min.css" rel="stylesheet">
+		<link href="assets/lib/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+		<link href="assets/css/admin.css" rel="stylesheet">
+		<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+		<!-- importmap: lo completa docker/version-assets.php en el build (ver index.html). -->
+		<link rel="modulepreload" href="assets/js/admin.js">
+	</head>
+	<body>
+		<!-- Panel de superadmin. La página es estática y no tiene datos: todo sale de
+		     /api/admin/*, que responde 404 a quien no está en SUPERADMIN_GOOGLE_SUBS
+		     (ver src/Auth/Superadmin.php). -->
+		<main class="container-xl py-3 adm" id="admin">
+			<header class="d-flex flex-wrap align-items-center gap-2 mb-3">
+				<a href="index.html" class="btn btn-sm btn-outline-secondary" aria-label="Volver al tablero"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+				<h1 class="h4 mb-0 me-auto">Panel de admin</h1>
+				<span class="small text-body-secondary" id="adm-updated"></span>
+				<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-refresh"><i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Actualizar</button>
+			</header>
+
+			<div id="adm-loading" class="d-flex justify-content-center p-5">
+				<div class="spinner-border text-secondary" role="status"><span class="visually-hidden">Cargando…</span></div>
+			</div>
+
+			<div id="adm-denied" class="text-center p-5 d-none">
+				<h2 class="h5">No encontrado</h2>
+				<p class="text-body-secondary">Esta página no existe o no tenés acceso.</p>
+				<a class="btn btn-primary" href="index.html">Ir al tablero</a>
+			</div>
+
+			<div id="adm-content" class="d-none">
+				<section class="row g-3 mb-3" id="adm-kpis" aria-label="Números principales"></section>
+
+				<section class="row g-3 mb-3">
+					<div class="col-lg-6">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Altas por semana</h2>
+							<p class="small text-body-secondary mb-2">Cuentas nuevas, últimas 26 semanas.</p>
+							<div class="adm-columns" id="adm-chart-signups"></div>
+						</div></div>
+					</div>
+					<div class="col-lg-6">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Activos por semana</h2>
+							<p class="small text-body-secondary mb-2">Usuarios con sesión que usaron la app al menos un día de la semana.</p>
+							<div class="adm-columns" id="adm-chart-active"></div>
+						</div></div>
+					</div>
+				</section>
+
+				<section class="row g-3 mb-3">
+					<div class="col-lg-6">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Usuarios por carrera</h2>
+							<div id="adm-careers"></div>
+						</div></div>
+					</div>
+					<div class="col-lg-6">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Uso de funciones</h2>
+							<p class="small text-body-secondary mb-2">Usuarios con algo cargado en cada una, sobre el total.</p>
+							<div id="adm-features"></div>
+						</div></div>
+					</div>
+				</section>
+
+				<section class="row g-3 mb-3">
+					<div class="col-lg-7">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Eventos</h2>
+							<p class="small text-body-secondary mb-2">Últimos 30 días, salvo el total. Se registran desde que se instaló el panel; los invitados se cuentan sin saber quiénes son.</p>
+							<div class="table-responsive"><table class="table table-sm align-middle mb-0" id="adm-events"></table></div>
+						</div></div>
+					</div>
+					<div class="col-lg-5">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Retención por mes de alta</h2>
+							<p class="small text-body-secondary mb-2">«Volvieron»: usaron la app después de su primera semana.</p>
+							<div class="table-responsive"><table class="table table-sm align-middle mb-0" id="adm-cohorts"></table></div>
+							<h2 class="h6 mt-3">Dispositivos (últimos 30 días)</h2>
+							<div id="adm-devices" class="d-flex gap-4"></div>
+						</div></div>
+					</div>
+				</section>
+
+				<section class="row g-3 mb-3">
+					<div class="col-lg-6">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Materias más cursadas este año</h2>
+							<div id="adm-top-subjects"></div>
+						</div></div>
+					</div>
+					<div class="col-lg-6">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Materias más recursadas</h2>
+							<p class="small text-body-secondary mb-2">Usuarios que la recursaron al menos una vez.</p>
+							<div id="adm-top-retakes"></div>
+						</div></div>
+					</div>
+				</section>
+
+				<section class="card mb-3">
+					<div class="card-body">
+						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+							<h2 class="h6 card-title mb-0 me-auto">Mesas de Guaraní</h2>
+							<button type="button" class="btn btn-sm btn-primary" id="adm-guarani-fetch"><i class="bi bi-cloud-download me-1" aria-hidden="true"></i>Traer mesas ahora</button>
+						</div>
+						<div id="adm-guarani"></div>
+					</div>
+				</section>
+
+				<section class="card mb-3">
+					<div class="card-body">
+						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+							<h2 class="h6 card-title mb-0 me-auto">Usuarios <span class="text-body-secondary fw-normal" id="adm-users-total"></span></h2>
+							<input type="search" class="form-control form-control-sm adm-search" id="adm-users-q" placeholder="Buscar por nombre o email" aria-label="Buscar usuarios">
+							<select class="form-select form-select-sm w-auto" id="adm-users-sort" aria-label="Ordenar usuarios">
+								<option value="created">Más nuevos</option>
+								<option value="last_seen">Actividad reciente</option>
+								<option value="enrollments">Más materias</option>
+								<option value="name">Nombre</option>
+							</select>
+						</div>
+						<div class="table-responsive">
+							<table class="table table-sm table-hover align-middle mb-2">
+								<thead><tr>
+									<th scope="col">Usuario</th>
+									<th scope="col">Alta</th>
+									<th scope="col">Última actividad</th>
+									<th scope="col">Carreras</th>
+									<th scope="col" class="text-end">Materias</th>
+									<th scope="col" class="text-center">Perfil público</th>
+									<th scope="col" class="text-center">Dispositivo</th>
+								</tr></thead>
+								<tbody id="adm-users"></tbody>
+							</table>
+						</div>
+						<nav class="d-flex align-items-center gap-2" aria-label="Páginas">
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-users-prev">Anterior</button>
+							<span class="small text-body-secondary" id="adm-users-page"></span>
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-users-next">Siguiente</button>
+						</nav>
+					</div>
+				</section>
+
+				<p class="small text-body-secondary" id="adm-version"></p>
+			</div>
+		</main>
+		<div class="adm-tooltip d-none" id="adm-tooltip" role="tooltip"></div>
+		<script type="module" src="assets/js/admin.js"></script>
+	</body>
+</html>

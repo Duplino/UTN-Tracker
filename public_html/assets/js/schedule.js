@@ -11,6 +11,7 @@
 // bloque: la tabla de bloques es solo para dibujar y para los desplegables.
 
 import { toastError, setBusy } from './ui.js';
+import { track } from './track.js';
 
 export const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export const SHIFTS = { M: 'Mañana', T: 'Tarde', N: 'Noche' };
@@ -764,6 +765,7 @@ export function initSchedule(ctx) {
         for (const p of payload) await saveSubject(p.subjectCode, p);
       }
       if (toStart.length) await ctx.startCursada(toStart);
+      track('schedule_import');
       closeImport();
       renderAll();
       fillForm(null);
