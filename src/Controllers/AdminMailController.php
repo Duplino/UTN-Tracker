@@ -10,6 +10,7 @@ use App\Http\Response;
 use App\Mail\CampaignSender;
 use App\Mail\EmailTemplate;
 use App\Mail\Mailer;
+use App\Mail\MailVariables;
 use App\Mail\Unsubscribe;
 use App\Repositories\AdminMetricsRepository;
 use App\Repositories\EmailRepository;
@@ -19,11 +20,16 @@ use Exception;
 use PDO;
 
 // Mails desde el panel de superadmin.
-//   GET  /api/admin/mail               envíos recientes y a cuántos les llegaría uno a todos
-//   POST /api/admin/mail/preview       {subject, body, ctaLabel?, ctaUrl?} -> {html}
-//   POST /api/admin/mail/test          {..., to}: manda uno de prueba ya mismo
-//   POST /api/admin/mail/broadcast     {..., scheduledAt?}: envío a todos (ahora o programado)
+//   GET  /api/admin/mail               envíos recientes, variables y a cuántos les llegaría uno a todos
+//   GET  /api/admin/mail/audience      ?subjects=&activity= -> {count}: a cuántos les llega con esos filtros
+//   GET  /api/admin/mail/users         ?q= -> usuarios para "Ver como" en la vista previa
+//   POST /api/admin/mail/preview       {subject, body, ctaLabel?, ctaUrl?, previewUserId?} -> {subject, html, text, previewUser}
+//   POST /api/admin/mail/test          {..., to, previewUserId?}: manda uno de prueba ya mismo
+//   POST /api/admin/mail/broadcast     {..., audience?, scheduledAt?}: envío a todos (ahora o programado)
 //   POST /api/admin/mail/{id}/cancel   cancela un envío a todos que no terminó
+// Las variables ({nombre}, {materias_aprobadas}...) salen de MailVariables. En la vista
+// previa y en la prueba se llenan con los datos de previewUserId, o del destinatario
+// si es un usuario, o del admin.
 // Los envíos a todos los manda bin/mail-worker.php (servicio `mailer` del compose).
 final class AdminMailController
 {
@@ -45,23 +51,53 @@ final class AdminMailController
             'adminEmail' => $admin['email'] ?? null,
             'audience' => $repo->audienceCount(),
             'unsubscribed' => $repo->unsubscribedCount(),
+            'variables' => array_map(
+                static fn (string $name, string $label): array => ['name' => $name, 'label' => $label],
+                array_keys(MailVariables::VARIABLES),
+                array_values(MailVariables::VARIABLES),
+            ),
             'campaigns' => $repo->list(),
         ]);
+    }
+
+    public function audience(Request $request): void
+    {
+        Superadmin::require($this->pdo);
+        $audience = self::audienceInput([
+            'subjects' => $request->query('subjects', 'any'),
+            'activity' => $request->query('activity', 'any'),
+        ]);
+        Response::json(['count' => (new EmailRepository($this->pdo))->audienceCount($audience)]);
+    }
+
+    public function users(Request $request): void
+    {
+        Superadmin::require($this->pdo);
+        $q = trim((string) $request->query('q', ''));
+        Response::json(['users' => mb_strlen($q) < 2 ? [] : (new EmailRepository($this->pdo))->searchUsers(mb_substr($q, 0, 100))]);
     }
 
     public function preview(Request $request): void
     {
         $admin = Superadmin::require($this->pdo);
         $data = self::validated($request);
-        $content = EmailTemplate::render(
-            $data['subject'],
-            $data['body'],
-            $data['ctaLabel'],
-            $data['ctaUrl'],
-            $admin['display_name'] ?? null,
+        $repo = new EmailRepository($this->pdo);
+        $dataUser = $this->previewUser($request, $repo) ?? $repo->findUser((int) $admin['id']);
+        $content = $this->sender($repo)->content(
+            self::campaignRow($data),
+            $dataUser,
             Unsubscribe::baseUrl() . '/api/mail/unsubscribe',
         );
-        Response::json(['html' => $content['html'], 'text' => $content['text']]);
+        Response::json([
+            'subject' => $content['subject'],
+            'html' => $content['html'],
+            'text' => $content['text'],
+            'previewUser' => $dataUser === null ? null : [
+                'id' => (int) $dataUser['id'],
+                'email' => $dataUser['email'],
+                'name' => $dataUser['display_name'],
+            ],
+        ]);
     }
 
     public function test(Request $request): void
@@ -84,12 +120,8 @@ final class AdminMailController
         (new AdminMetricsRepository($this->pdo))->audit((int) $admin['id'], 'mail_test', "campaign={$id}");
 
         $campaign = $repo->find($id);
-        $error = (new CampaignSender($repo, Mailer::fromEnv()))->sendTo(
-            $campaign,
-            $user !== null ? (int) $user['id'] : null,
-            $to,
-            $user['display_name'] ?? null,
-        );
+        $dataUser = $this->previewUser($request, $repo) ?? $user ?? $repo->findUser((int) $admin['id']);
+        $error = $this->sender($repo)->sendTo($campaign, $user, $to, $dataUser);
         $repo->finish($id, $error === null ? 'sent' : 'failed');
         if ($error !== null) {
             Response::json(['id' => $id, 'error' => 'send_failed', 'detail' => $error], 502);
@@ -101,12 +133,14 @@ final class AdminMailController
     {
         $admin = Superadmin::require($this->pdo);
         $data = self::validated($request);
+        $data['audience'] = self::audienceInput($request->input('audience'));
         $scheduledAt = self::scheduledAt($request->input('scheduledAt'));
 
         $repo = new EmailRepository($this->pdo);
         $id = $repo->create('broadcast', $data, 'scheduled', $scheduledAt, (int) $admin['id']);
-        (new AdminMetricsRepository($this->pdo))->audit((int) $admin['id'], 'mail_broadcast', "campaign={$id} at={$scheduledAt}");
-        Response::json(['id' => $id, 'scheduledAt' => $scheduledAt, 'audience' => $repo->audienceCount()], 201);
+        $filters = $data['audience'] === null ? 'todos' : json_encode($data['audience']);
+        (new AdminMetricsRepository($this->pdo))->audit((int) $admin['id'], 'mail_broadcast', "campaign={$id} at={$scheduledAt} audience={$filters}");
+        Response::json(['id' => $id, 'scheduledAt' => $scheduledAt, 'audience' => $repo->audienceCount($data['audience'])], 201);
     }
 
     public function cancel(Request $request, array $params): void
@@ -147,12 +181,53 @@ final class AdminMailController
             Response::error('invalid_cta', 422);
         }
 
+        $unknown = MailVariables::unknown($subject, $body, $ctaLabel);
+        if ($unknown !== []) {
+            Response::json(['error' => 'unknown_variable', 'detail' => implode(', ', array_map(static fn ($v) => '{' . $v . '}', $unknown))], 422);
+        }
+
         return [
             'subject' => $subject,
             'body' => $body,
             'ctaLabel' => $ctaLabel !== '' ? $ctaLabel : null,
             'ctaUrl' => $ctaUrl !== '' ? $ctaUrl : null,
         ];
+    }
+
+    /** Filtros de a quién le llega: {subjects, activity}, con claves de EmailRepository::AUDIENCE_FILTERS. */
+    public static function audienceInput(mixed $value): ?array
+    {
+        if ($value === null || $value === '' || $value === []) {
+            return null;
+        }
+        if (!EmailRepository::isValidAudience($value)) {
+            Response::error('invalid_audience', 422);
+        }
+        return EmailRepository::normalizeAudience($value);
+    }
+
+    /** Lo validado, con la forma de una fila de email_campaigns (para CampaignSender::content). */
+    private static function campaignRow(array $data): array
+    {
+        return ['subject' => $data['subject'], 'body' => $data['body'], 'cta_label' => $data['ctaLabel'], 'cta_url' => $data['ctaUrl']];
+    }
+
+    private function sender(EmailRepository $repo): CampaignSender
+    {
+        return new CampaignSender($repo, Mailer::fromEnv(), new MailVariables($this->pdo));
+    }
+
+    private function previewUser(Request $request, EmailRepository $repo): ?array
+    {
+        $id = $request->input('previewUserId');
+        if ($id === null || $id === '') {
+            return null;
+        }
+        $user = is_numeric($id) ? $repo->findUser((int) $id) : null;
+        if ($user === null) {
+            Response::error('invalid_preview_user', 422);
+        }
+        return $user;
     }
 
     // ISO 8601 con zona (lo manda el navegador con toISOString) -> "Y-m-d H:i:s" en UTC.

@@ -19,6 +19,7 @@ use App\Config\Database;
 use App\Config\Env;
 use App\Mail\CampaignSender;
 use App\Mail\Mailer;
+use App\Mail\MailVariables;
 use App\Repositories\EmailRepository;
 
 const POLL_SECONDS = 30;
@@ -35,8 +36,9 @@ $log($mailer->isEnabled()
 
 while (true) {
     try {
-        $repo = new EmailRepository(Database::connection());
-        $sender = new CampaignSender($repo, $mailer);
+        $pdo = Database::connection();
+        $repo = new EmailRepository($pdo);
+        $sender = new CampaignSender($repo, $mailer, new MailVariables($pdo));
         while (($campaign = $repo->claimDue()) !== null) {
             $sender->runBroadcast($campaign, $log);
         }

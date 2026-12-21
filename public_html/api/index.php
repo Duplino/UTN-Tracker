@@ -113,6 +113,8 @@ $router->get('/api/admin/feedback', [$feedback, 'adminIndex']);
 $router->patch('/api/admin/feedback/{id}', [$feedback, 'adminUpdate']);
 $adminMail = new AdminMailController($pdo);
 $router->get('/api/admin/mail', [$adminMail, 'index']);
+$router->get('/api/admin/mail/audience', [$adminMail, 'audience']);
+$router->get('/api/admin/mail/users', [$adminMail, 'users']);
 $router->post('/api/admin/mail/preview', [$adminMail, 'preview']);
 $router->post('/api/admin/mail/test', [$adminMail, 'test']);
 $router->post('/api/admin/mail/broadcast', [$adminMail, 'broadcast']);

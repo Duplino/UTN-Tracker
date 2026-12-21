@@ -17,6 +17,9 @@ final class EmailRepository
     public const CTA_URL_MAX = 500;
     public const LIST_LIMIT = 30;
 
+    // Lo que hace falta de cada destinatario para mandarle y para las variables.
+    private const USER_COLUMNS = 'u.id, u.email, u.display_name, u.given_name, u.family_name, u.created_at';
+
     public function __construct(private PDO $pdo)
     {
     }
@@ -27,9 +30,74 @@ final class EmailRepository
         AND u.email LIKE '%_@_%'
         AND NOT EXISTS (SELECT 1 FROM email_unsubscribes eu WHERE eu.user_id = u.id)";
 
-    public function audienceCount(): int
+    // Filtros del panel para achicar un envío a todos. Cada opción es un pedazo de SQL
+    // fijo: lo que manda el navegador solo elige la clave, nunca entra al SQL.
+    // "Última vez que entró" usa last_seen_at (ver 0017_admin_metrics.sql).
+    public const AUDIENCE_FILTERS = [
+        'subjects' => [
+            'any' => null,
+            'none' => 'NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = u.id)',
+            'some' => 'EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = u.id)',
+        ],
+        'activity' => [
+            'any' => null,
+            'active_30' => 'COALESCE(u.last_seen_at, u.created_at) >= UTC_TIMESTAMP() - INTERVAL 30 DAY',
+            'inactive_30' => 'COALESCE(u.last_seen_at, u.created_at) < UTC_TIMESTAMP() - INTERVAL 30 DAY',
+            'inactive_90' => 'COALESCE(u.last_seen_at, u.created_at) < UTC_TIMESTAMP() - INTERVAL 90 DAY',
+        ],
+    ];
+
+    /**
+     * Deja solo filtros conocidos (y sin los "any"). null si no filtra nada.
+     *
+     * @return array<string,string>|null
+     */
+    public static function normalizeAudience(mixed $audience): ?array
     {
-        return (int) $this->pdo->query('SELECT COUNT(*) FROM users u WHERE ' . self::AUDIENCE_WHERE)->fetchColumn();
+        if (is_string($audience)) {
+            $audience = json_decode($audience, true);
+        }
+        if (!is_array($audience)) {
+            return null;
+        }
+        $out = [];
+        foreach (self::AUDIENCE_FILTERS as $key => $options) {
+            $value = $audience[$key] ?? 'any';
+            if (is_string($value) && isset($options[$value]) && $options[$value] !== null) {
+                $out[$key] = $value;
+            }
+        }
+        return $out === [] ? null : $out;
+    }
+
+    public static function isValidAudience(mixed $audience): bool
+    {
+        if ($audience === null) {
+            return true;
+        }
+        if (!is_array($audience)) {
+            return false;
+        }
+        foreach ($audience as $key => $value) {
+            if (!isset(self::AUDIENCE_FILTERS[$key]) || !is_string($value) || !array_key_exists($value, self::AUDIENCE_FILTERS[$key])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static function audienceWhere(?array $audience): string
+    {
+        $where = self::AUDIENCE_WHERE;
+        foreach (self::normalizeAudience($audience) ?? [] as $key => $value) {
+            $where .= ' AND ' . self::AUDIENCE_FILTERS[$key][$value];
+        }
+        return $where;
+    }
+
+    public function audienceCount(?array $audience = null): int
+    {
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM users u WHERE ' . self::audienceWhere($audience))->fetchColumn();
     }
 
     public function unsubscribedCount(): int
@@ -41,29 +109,50 @@ final class EmailRepository
      * Próximos destinatarios de un envío a todos: los que todavía no tienen renglón en
      * email_deliveries para ese envío (así, si el worker se corta, retoma donde quedó).
      *
-     * @return list<array{id:int, email:string, display_name:?string}>
+     * @return list<array<string, mixed>> filas de users (USER_COLUMNS)
      */
-    public function pendingRecipients(int $campaignId, int $limit): array
+    public function pendingRecipients(int $campaignId, int $limit, ?array $audience = null): array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT u.id, u.email, u.display_name FROM users u
-             WHERE ' . self::AUDIENCE_WHERE . '
+            'SELECT ' . self::USER_COLUMNS . ' FROM users u
+             WHERE ' . self::audienceWhere($audience) . '
                AND NOT EXISTS (SELECT 1 FROM email_deliveries d WHERE d.campaign_id = :campaign AND d.email = u.email)
              ORDER BY u.id
              LIMIT ' . max(1, $limit)
         );
         $stmt->execute(['campaign' => $campaignId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** Usuarios para elegir en "Ver como" de la vista previa. */
+    public function searchUsers(string $q, int $limit = 8): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT id, email, display_name FROM users
+             WHERE google_sub <> '" . Superadmin::MOCK_SUB . "' AND (email LIKE :q1 OR display_name LIKE :q2)
+             ORDER BY COALESCE(last_seen_at, created_at) DESC LIMIT " . max(1, $limit)
+        );
+        $like = '%' . addcslashes($q, '%_\\') . '%';
+        $stmt->execute(['q1' => $like, 'q2' => $like]);
         return array_map(static fn (array $r): array => [
             'id' => (int) $r['id'],
             'email' => (string) $r['email'],
-            'display_name' => $r['display_name'],
+            'name' => $r['display_name'],
         ], $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
     public function findUserByEmail(string $email): ?array
     {
-        $stmt = $this->pdo->prepare('SELECT id, email, display_name FROM users WHERE email = :email ORDER BY id LIMIT 1');
+        $stmt = $this->pdo->prepare('SELECT ' . self::USER_COLUMNS . ' FROM users u WHERE u.email = :email ORDER BY u.id LIMIT 1');
         $stmt->execute(['email' => $email]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    public function findUser(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT ' . self::USER_COLUMNS . ' FROM users u WHERE u.id = :id');
+        $stmt->execute(['id' => $id]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ?: null;
     }
@@ -71,10 +160,11 @@ final class EmailRepository
     public function create(string $kind, array $data, string $status, string $scheduledAtUtc, int $adminId): int
     {
         $this->pdo->prepare(
-            'INSERT INTO email_campaigns (kind, subject, body, cta_label, cta_url, status, scheduled_at, created_by)
-             VALUES (:kind, :subject, :body, :cta_label, :cta_url, :status, :scheduled_at, :created_by)'
+            'INSERT INTO email_campaigns (kind, subject, body, cta_label, cta_url, audience, status, scheduled_at, created_by)
+             VALUES (:kind, :subject, :body, :cta_label, :cta_url, :audience, :status, :scheduled_at, :created_by)'
         )->execute([
             'kind' => $kind,
+            'audience' => ($a = self::normalizeAudience($data['audience'] ?? null)) === null ? null : json_encode($a),
             'subject' => $data['subject'],
             'body' => $data['body'],
             'cta_label' => $data['ctaLabel'],
@@ -108,6 +198,7 @@ final class EmailRepository
             'body' => $r['body'],
             'ctaLabel' => $r['cta_label'],
             'ctaUrl' => $r['cta_url'],
+            'audience' => self::normalizeAudience($r['audience'] ?? null),
             'status' => $r['status'],
             'scheduledAt' => $r['scheduled_at'],
             'startedAt' => $r['started_at'],
@@ -160,17 +251,19 @@ final class EmailRepository
                  recipients_total = sent_count + failed_count + :pending
              WHERE id = :id AND status IN ('scheduled', 'sending')"
         );
-        $stmt->execute(['id' => $id, 'pending' => $this->pendingCount((int) $id)]);
+        $campaign = $this->find((int) $id);
+        $audience = self::normalizeAudience($campaign['audience'] ?? null);
+        $stmt->execute(['id' => $id, 'pending' => $this->pendingCount((int) $id, $audience)]);
         if ($stmt->rowCount() === 0 && $this->status((int) $id) !== 'sending') {
             return null; // lo cancelaron justo
         }
         return $this->find((int) $id);
     }
 
-    private function pendingCount(int $campaignId): int
+    private function pendingCount(int $campaignId, ?array $audience): int
     {
         $stmt = $this->pdo->prepare(
-            'SELECT COUNT(*) FROM users u WHERE ' . self::AUDIENCE_WHERE . '
+            'SELECT COUNT(*) FROM users u WHERE ' . self::audienceWhere($audience) . '
                AND NOT EXISTS (SELECT 1 FROM email_deliveries d WHERE d.campaign_id = :campaign AND d.email = u.email)'
         );
         $stmt->execute(['campaign' => $campaignId]);

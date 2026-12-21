@@ -370,6 +370,8 @@ final class ApiTest extends TestCase
         $this->assertSame(404, $this->request('GET', '/api/admin/mail', null, false)['status']);
         $this->assertSame(404, $this->request('POST', '/api/admin/mail/test', ['to' => 'a@b.c'], false)['status']);
         $this->assertSame(404, $this->request('POST', '/api/admin/mail/broadcast', [], false)['status']);
+        $this->assertSame(404, $this->request('GET', '/api/admin/mail/audience', null, false)['status']);
+        $this->assertSame(404, $this->request('GET', '/api/admin/mail/users?q=ab', null, false)['status']);
     }
 
     public function testEmailNewsPreferenceAndUnsubscribeLink(): void
@@ -406,6 +408,26 @@ final class ApiTest extends TestCase
         $this->assertStringContainsString('<strong>prueba</strong>', $preview['body']['html']);
         $this->assertSame(422, $this->request('POST', '/api/admin/mail/preview', ['subject' => '', 'body' => 'x'])['status']);
         $this->assertSame(422, $this->request('POST', '/api/admin/mail/preview', array_merge($content, ['ctaUrl' => 'javascript:1']))['status']);
+        $unknown = $this->request('POST', '/api/admin/mail/preview', array_merge($content, ['subject' => 'Hola {nombres}']));
+        $this->assertSame(422, $unknown['status']);
+        $this->assertSame('{nombres}', $unknown['body']['detail'] ?? null);
+        $this->assertNotEmpty($index['body']['variables']);
+
+        // Variables con los datos de otro usuario ("Ver como").
+        $vars = array_merge($content, ['subject' => '{nombre}: {materias_aprobadas|0} de {materias_totales|?} ({anio})', 'previewUserId' => $user['id']]);
+        $withVars = $this->request('POST', '/api/admin/mail/preview', $vars);
+        $this->assertSame(200, $withVars['status']);
+        $this->assertMatchesRegularExpression('/^\\S+: \\d+ de (\\d+|\\?) \\(\\d{4}\\)$/u', $withVars['body']['subject']);
+        $this->assertSame($user['id'], $withVars['body']['previewUser']['id']);
+        $this->assertSame(422, $this->request('POST', '/api/admin/mail/preview', array_merge($content, ['previewUserId' => 999999999]))['status']);
+        $this->assertSame(200, $this->request('GET', '/api/admin/mail/users?q=example')['status']);
+
+        // Filtros de a quién le llega.
+        $all = $this->request('GET', '/api/admin/mail/audience')['body']['count'];
+        $none = $this->request('GET', '/api/admin/mail/audience?subjects=none')['body']['count'];
+        $some = $this->request('GET', '/api/admin/mail/audience?subjects=some')['body']['count'];
+        $this->assertSame($all, $none + $some);
+        $this->assertSame(422, $this->request('GET', '/api/admin/mail/audience?subjects=drop')['status']);
 
         // Con MAIL_ENABLED apagado (CI) el mail se anota en el log y cuenta como enviado.
         $this->assertSame(422, $this->request('POST', '/api/admin/mail/test', $content + ['to' => 'no-es-mail'])['status']);
@@ -414,13 +436,16 @@ final class ApiTest extends TestCase
 
         $future = gmdate('Y-m-d\TH:i:s\Z', time() + 86400 * 30);
         $this->assertSame(422, $this->request('POST', '/api/admin/mail/broadcast', $content + ['scheduledAt' => '2099-01-01T00:00:00Z'])['status']);
-        $broadcast = $this->request('POST', '/api/admin/mail/broadcast', $content + ['scheduledAt' => $future]);
+        $this->assertSame(422, $this->request('POST', '/api/admin/mail/broadcast', $content + ['scheduledAt' => $future, 'audience' => ['subjects' => 'x']])['status']);
+        $broadcast = $this->request('POST', '/api/admin/mail/broadcast', $content + ['scheduledAt' => $future, 'audience' => ['subjects' => 'none', 'activity' => 'any']]);
         $this->assertSame(201, $broadcast['status']);
+        $this->assertSame($none, $broadcast['body']['audience']);
         $id = $broadcast['body']['id'];
 
         $list = $this->request('GET', '/api/admin/mail')['body']['campaigns'];
         $found = array_values(array_filter($list, fn ($c) => $c['id'] === $id))[0] ?? null;
         $this->assertSame('scheduled', $found['status'] ?? null);
+        $this->assertSame(['subjects' => 'none'], $found['audience'] ?? null);
 
         $this->assertSame(204, $this->request('POST', "/api/admin/mail/{$id}/cancel")['status']);
         $this->assertSame(409, $this->request('POST', "/api/admin/mail/{$id}/cancel")['status']);
