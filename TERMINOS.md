@@ -32,9 +32,9 @@ UTN Tracker puede mandarte correos a la dirección de tu cuenta de Google, desde
 
 Son los correos informativos: novedades de la aplicación, recordatorios, resúmenes (como el Wrapped de fin de año) y otros avisos que no son imprescindibles para usar la cuenta.
 
-- **Solo te los mandamos si estás suscripto** a ese tipo de correo.
-- **Por defecto estás suscripto a todos.** Al crear tu cuenta quedan todas las suscripciones activadas.
-- Podés desuscribirte cuando quieras, de cada tipo por separado o de todos, desde el link de baja que viene en cada correo opcional o desde tus preferencias en la aplicación. La baja corre desde ese momento y podés volver a suscribirte cuando quieras.
+- **Solo te los mandamos si estás suscripto** a los correos opcionales.
+- **Por defecto estás suscripto a todos.** Al crear tu cuenta queda activada la suscripción.
+- Podés desuscribirte cuando quieras desde el link «Dejar de recibir estos mails» que viene en cada correo opcional, o desde la opción «Recibir mails de novedades» en Configuración dentro de la aplicación. La baja aplica a todos los correos opcionales juntos. La baja corre desde ese momento y podés volver a suscribirte cuando quieras.
 
 ### 4.2 Correos críticos
 
