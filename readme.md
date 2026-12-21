@@ -162,3 +162,5 @@ Este proyecto usó fuertemente inteligencia artificial en su desarrollo, con int
 ## Licencia
 
 UTN-Tracker es software libre bajo la [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Podés usarlo, estudiarlo, modificarlo y redistribuirlo, pero si publicás una versión modificada, incluso como servicio web, tenés que compartir su código fuente bajo la misma licencia.
+
+Copyright © 2025-2026 Federico Scalise Giussani. Como término adicional de la licencia (sección 7b), toda versión derivada tiene que conservar en su interfaz un crédito visible al proyecto original con enlace a este repositorio. El detalle está en [NOTICE](NOTICE).
