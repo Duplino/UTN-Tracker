@@ -4,7 +4,7 @@ Aplicación para planificar y seguir el avance de la cursada en carreras de la U
 
 ## Acceso
 
-La aplicación está disponible en **[utntracker.com.ar](https://utntracker.com.ar)**. Se ingresa con cuenta de Google; no hace falta instalar nada.
+La aplicación está disponible en **[utntracker.com.ar](https://utntracker.com.ar)**. Se ingresa con cuenta de Google; no hace falta instalar nada. El uso del servicio se rige por los [términos y condiciones](TERMINOS.md) (también publicados en [utntracker.com.ar/terminos](https://utntracker.com.ar/terminos/)).
 
 ## Funcionalidades
 
