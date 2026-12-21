@@ -18,6 +18,7 @@ import { initTogether } from './together.js';
 import { initFeedback } from './feedback.js';
 import { initSiuImport } from './siuImport.js';
 import { initRouter } from './router.js';
+import { initSettings } from './settings.js';
 import {
   OFFICIAL_LAYOUT, PLAN_LAYOUT, applySubjectLayout, layoutOptions, layoutPrefFor, withLayoutPref,
 } from './subjectLayouts.js';
@@ -3534,9 +3535,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  const profileModalEl = document.getElementById('profileModal');
-  if (profileModalEl){
-    profileModalEl.addEventListener('show.bs.modal', () => {
+  // Mis carreras vive en Configuración > Carrera.
+  const settingsModalEl = document.getElementById('settingsModal');
+  if (settingsModalEl){
+    settingsModalEl.addEventListener('show.bs.modal', () => {
       populateCareersModalTable();
     });
   }
@@ -3844,5 +3846,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Rutas con hash para los modales grandes (assets/js/router.js). El modal de un
   // link directo (`/#agenda`) se abre después de cargar el tablero.
   const router = initRouter();
+  initSettings({ router });
   initApp().catch(e => console.error('Error iniciando la app', e)).finally(() => router.openFromUrl());
 });
