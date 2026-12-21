@@ -1067,7 +1067,7 @@
         {
             "id": "g6",
             "name": "Sexto Nivel",
-            "electivas": 0,
+            "electivas": 4,
             "subjects": [
                 {
                     "code": "PF-ELN",
@@ -1163,7 +1163,248 @@
             "id": "electives",
             "name": "Electivas",
             "render": false,
-            "subjects": []
+            "subjects": [
+                {
+                    "code": "950401",
+                    "siuCode": 950401,
+                    "name": "Aprendizaje Automático",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "960404",
+                    "siuCode": 960404,
+                    "name": "Automatización Industrial",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950403",
+                    "siuCode": 950403,
+                    "name": "Aviónica Digital para la Navegación Aérea",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950405",
+                    "siuCode": 950405,
+                    "name": "Desarrollo de Aplicaciones para Dispositivos Móviles",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "960406",
+                    "siuCode": 960406,
+                    "name": "Diseño y Simulación de Antenas",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950406",
+                    "siuCode": 950406,
+                    "name": "Electrónica Aplicada al Automotor",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950488",
+                    "siuCode": 950488,
+                    "name": "Introducción a la Inteligencia Artificial",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950486",
+                    "siuCode": 950486,
+                    "name": "Introducción al Diseño de Circuitos Impresos",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950415",
+                    "siuCode": 950415,
+                    "name": "Introducción al Diseño de VLSI",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950416",
+                    "siuCode": 950416,
+                    "name": "Procesamiento Digital de Señales",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950460",
+                    "siuCode": 950460,
+                    "name": "Protocolo de Redes WAN",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "960403",
+                    "siuCode": 960403,
+                    "name": "Redes Convergentes",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950471",
+                    "siuCode": 950471,
+                    "name": "Redes LAN",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950482",
+                    "siuCode": 950482,
+                    "name": "Robótica",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950497",
+                    "siuCode": 950497,
+                    "name": "Sistemas Avanzados de TV y Técnicas Audiovisuales",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "960405",
+                    "siuCode": 960405,
+                    "name": "Software-Defined Radio",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
         }
     ],
     "layouts": []

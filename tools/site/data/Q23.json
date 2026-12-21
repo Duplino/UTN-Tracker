@@ -1031,7 +1031,7 @@
         {
             "id": "g5",
             "name": "Quinto Nivel",
-            "electivas": 0,
+            "electivas": 3,
             "subjects": [
                 {
                     "code": "PF-EE",
@@ -1363,7 +1363,98 @@
             "id": "electives",
             "name": "Electivas",
             "render": false,
-            "subjects": []
+            "subjects": [
+                {
+                    "code": "230565",
+                    "siuCode": 230565,
+                    "name": "Calidad Aplicada a la Gestión Energética en Ingeniería Eléctrica I",
+                    "weekHours": 3,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230562",
+                    "siuCode": 230562,
+                    "name": "Energías Renovables I",
+                    "weekHours": 3,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230560",
+                    "siuCode": 230560,
+                    "name": "Instrumentación",
+                    "weekHours": 3,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230564",
+                    "siuCode": 230564,
+                    "name": "Mercado Eléctrico y Planificación Energética",
+                    "weekHours": 3,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "950568",
+                    "siuCode": 950568,
+                    "name": "Protección y Control de Sistemas Eléctricos",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "230567",
+                    "siuCode": 230567,
+                    "name": "Redes Inteligentes",
+                    "weekHours": 3,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
         }
     ],
     "layouts": []
