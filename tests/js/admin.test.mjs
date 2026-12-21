@@ -1,7 +1,7 @@
 // Helpers del panel de superadmin (assets/js/admin.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { escapeHtml, parseDbDate, relativeTime, weekLabel, percent, formatDate } from '../../public_html/assets/js/admin.js';
+import { escapeHtml, parseDbDate, relativeTime, weekLabel, percent, formatDate, githubIssueUrl } from '../../public_html/assets/js/admin.js';
 
 test('escapeHtml escapa lo que viene de los usuarios', () => {
   assert.equal(escapeHtml('<img src=x onerror="a">'), '&lt;img src=x onerror=&quot;a&quot;&gt;');
@@ -29,4 +29,31 @@ test('weekLabel, formatDate y percent', () => {
   assert.equal(formatDate(new Date(2026, 2, 5)), '5 mar 2026');
   assert.equal(percent(1, 3), 33);
   assert.equal(percent(5, 0), 0);
+});
+
+test('githubIssueUrl arma el issue sin datos personales', () => {
+  const url = new URL(githubIssueUrl({
+    id: 7,
+    kind: 'bug',
+    message: 'No se actualiza el estado al cargar el final\nde Física I',
+    appVersion: '89',
+    device: 'mobile',
+    careerCode: 'sistemas',
+    userName: 'Ana Pérez',
+    userEmail: 'ana@example.com',
+  }, 'Duplino/UTN-Tracker'));
+  assert.equal(url.origin + url.pathname, 'https://github.com/Duplino/UTN-Tracker/issues/new');
+  assert.equal(url.searchParams.get('title'), '[Error] No se actualiza el estado al cargar el final');
+  assert.equal(url.searchParams.get('labels'), 'bug');
+  const body = url.searchParams.get('body');
+  assert.match(body, /> No se actualiza el estado al cargar el final\n> de Física I/);
+  assert.match(body, /Versión: 89 · Dispositivo: celular · Carrera: sistemas/);
+  assert.match(body, /#7/);
+  assert.doesNotMatch(body + url.searchParams.get('title'), /Ana|ana@example/);
+});
+
+test('githubIssueUrl recorta títulos largos y no pone label a "otra cosa"', () => {
+  const url = new URL(githubIssueUrl({ id: 1, kind: 'other', message: 'x'.repeat(200) }, 'a/b'));
+  assert.equal(url.searchParams.get('title').length, '[Otra cosa] '.length + 70);
+  assert.equal(url.searchParams.get('labels'), null);
 });

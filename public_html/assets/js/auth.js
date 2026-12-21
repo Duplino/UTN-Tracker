@@ -51,6 +51,7 @@ function renderUserMenu(user) {
   if (email) email.textContent = user ? (user.email || '') : 'Tu progreso se guarda solo en este navegador.';
   if (signin) signin.closest('li').classList.toggle('d-none', !!user);
   document.querySelectorAll('.menu-signed-in').forEach((el) => el.classList.toggle('d-none', !user));
+  document.querySelectorAll('.menu-signed-out').forEach((el) => el.classList.toggle('d-none', !!user));
   const adminItem = document.getElementById('menu-admin-item');
   if (adminItem) adminItem.classList.toggle('d-none', !(user && user.isSuperadmin));
 }

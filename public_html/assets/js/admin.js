@@ -6,6 +6,7 @@
 // zona de MySQL en el contenedor): se muestran en la hora local del navegador.
 
 import { api, ApiError } from './apiClient.js';
+import { REPO } from './version.js';
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -244,6 +245,147 @@ async function loadUsers() {
   document.getElementById('adm-users-next').disabled = data.page >= pages;
 }
 
+// --- Mejoras y requests ---
+
+export const FEEDBACK_KINDS = {
+  idea: { label: 'Idea', icon: 'bi-lightbulb', badge: 'text-bg-primary', githubLabel: 'enhancement' },
+  bug: { label: 'Error', icon: 'bi-bug', badge: 'text-bg-danger', githubLabel: 'bug' },
+  other: { label: 'Otra cosa', icon: 'bi-chat-dots', badge: 'text-bg-secondary', githubLabel: null },
+};
+export const FEEDBACK_STATUSES = { new: 'Nuevo', planned: 'Planeado', done: 'Hecho', dismissed: 'Descartado' };
+
+// Link a "New issue" de GitHub con el pedido ya escrito. El repo es público: no lleva
+// el nombre ni el email de quien lo mandó, solo el texto y el contexto técnico.
+export function githubIssueUrl(item, repo = REPO) {
+  const kind = FEEDBACK_KINDS[item.kind] || FEEDBACK_KINDS.other;
+  const firstLine = String(item.message || '').trim().split('\n', 1)[0].replace(/\s+/g, ' ');
+  const summary = firstLine.length > 70 ? `${firstLine.slice(0, 69).trimEnd()}…` : firstLine;
+  const context = [
+    `Tipo: ${kind.label}`,
+    item.appVersion ? `Versión: ${item.appVersion}` : null,
+    item.device ? `Dispositivo: ${item.device === 'mobile' ? 'celular' : 'computadora'}` : null,
+    item.careerCode ? `Carrera: ${item.careerCode}` : null,
+  ].filter(Boolean).join(' · ');
+  const quoted = String(item.message || '').trim().split('\n').map((l) => `> ${l}`).join('\n');
+  const body = `Pedido de un usuario desde la app (#${item.id} en el panel de admin):\n\n${quoted}\n\n${context}\n`;
+  const params = new URLSearchParams({ title: `[${kind.label}] ${summary}`, body });
+  if (kind.githubLabel) params.set('labels', kind.githubLabel);
+  return `https://github.com/${repo}/issues/new?${params}`;
+}
+
+const feedbackState = { status: 'new', page: 1 };
+
+function feedbackItemHtml(f) {
+  const kind = FEEDBACK_KINDS[f.kind] || FEEDBACK_KINDS.other;
+  const meta = [
+    f.device ? (f.device === 'mobile' ? 'Celular' : 'Computadora') : null,
+    f.appVersion ? `v${f.appVersion}` : null,
+    f.careerCode,
+  ].filter(Boolean).map(escapeHtml).join(' · ');
+  const statusOptions = Object.entries(FEEDBACK_STATUSES)
+    .map(([value, label]) => `<option value="${value}"${value === f.status ? ' selected' : ''}>${label}</option>`).join('');
+  const github = f.githubIssueUrl
+    ? `<a class="btn btn-sm btn-outline-secondary" href="${escapeHtml(f.githubIssueUrl)}" target="_blank" rel="noopener"><i class="bi bi-github me-1" aria-hidden="true"></i>${escapeHtml(f.githubIssueUrl.replace(/^https:\/\/github\.com\//, ''))}</a>
+       <button type="button" class="btn btn-sm btn-link text-body-secondary" data-fb-unlink="${f.id}">Quitar link</button>`
+    : `<a class="btn btn-sm btn-outline-secondary" href="${escapeHtml(githubIssueUrl(f))}" target="_blank" rel="noopener"><i class="bi bi-github me-1" aria-hidden="true"></i>Crear issue</a>
+       <form class="d-flex gap-1" data-fb-link="${f.id}">
+         <input type="url" class="form-control form-control-sm adm-fb-url" placeholder="https://github.com/${escapeHtml(REPO)}/issues/…" aria-label="Link del issue" required>
+         <button type="submit" class="btn btn-sm btn-outline-primary">Guardar</button>
+       </form>`;
+  return `<article class="border rounded p-2 mb-2" data-fb-id="${f.id}">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+      ${f.userAvatar ? `<img class="adm-avatar" src="${escapeHtml(f.userAvatar)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : ''}
+      <div class="lh-sm me-auto"><div>${escapeHtml(f.userName || '(sin nombre)')}</div><div class="small text-body-secondary">${escapeHtml(f.userEmail)}</div></div>
+      <span class="badge ${kind.badge}"><i class="bi ${kind.icon} me-1" aria-hidden="true"></i>${kind.label}</span>
+      <span class="small text-body-secondary text-nowrap" title="${escapeHtml(formatDateTime(f.createdAt))}">${escapeHtml(relativeTime(f.createdAt))}</span>
+    </div>
+    <div class="adm-fb-message mb-2">${escapeHtml(f.message)}</div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <select class="form-select form-select-sm w-auto" data-fb-status="${f.id}" aria-label="Estado">${statusOptions}</select>
+      ${github}
+      ${meta ? `<span class="small text-body-secondary ms-auto">${meta}</span>` : ''}
+    </div>
+  </article>`;
+}
+
+async function loadFeedback() {
+  const params = new URLSearchParams({ status: feedbackState.status, page: String(feedbackState.page) });
+  const data = await api.get(`/admin/feedback?${params}`);
+  const box = document.getElementById('adm-feedback');
+  box.innerHTML = data.items.length
+    ? data.items.map(feedbackItemHtml).join('')
+    : '<p class="small text-body-secondary mb-0">No hay pedidos con este estado.</p>';
+  const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
+  document.getElementById('adm-feedback-total').textContent = data.counts.new ? `(${fmt(data.counts.new)} nuevos)` : '';
+  document.getElementById('adm-feedback-page').textContent = `Página ${data.page} de ${pages}`;
+  document.getElementById('adm-feedback-prev').disabled = data.page <= 1;
+  document.getElementById('adm-feedback-next').disabled = data.page >= pages;
+}
+
+function feedbackNote(target, message, variant = 'danger') {
+  const note = document.createElement('div');
+  note.className = `alert alert-${variant} py-1 px-2 small mt-2 mb-0`;
+  note.textContent = message;
+  target.closest('article')?.append(note);
+}
+
+function initFeedbackSection() {
+  const box = document.getElementById('adm-feedback');
+  const reload = () => loadFeedback().catch((err) => console.error(err));
+
+  document.getElementById('adm-feedback-status').addEventListener('change', (ev) => {
+    feedbackState.status = ev.target.value;
+    feedbackState.page = 1;
+    reload();
+  });
+  document.getElementById('adm-feedback-prev').addEventListener('click', () => { feedbackState.page--; reload(); });
+  document.getElementById('adm-feedback-next').addEventListener('click', () => { feedbackState.page++; reload(); });
+
+  box.addEventListener('change', async (ev) => {
+    const select = ev.target.closest('[data-fb-status]');
+    if (!select) return;
+    select.disabled = true;
+    try {
+      await api.patch(`/admin/feedback/${select.dataset.fbStatus}`, { status: select.value });
+      await loadFeedback();
+    } catch (err) {
+      console.error(err);
+      select.disabled = false;
+      feedbackNote(select, 'No se pudo cambiar el estado.');
+    }
+  });
+
+  box.addEventListener('submit', async (ev) => {
+    const form = ev.target.closest('[data-fb-link]');
+    if (!form) return;
+    ev.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    try {
+      await api.patch(`/admin/feedback/${form.dataset.fbLink}`, { githubIssueUrl: form.querySelector('input').value.trim() });
+      await loadFeedback();
+    } catch (err) {
+      button.disabled = false;
+      feedbackNote(form, err instanceof ApiError && err.status === 422
+        ? 'Tiene que ser el link de un issue o PR de github.com.'
+        : 'No se pudo guardar el link.');
+    }
+  });
+
+  box.addEventListener('click', async (ev) => {
+    const unlink = ev.target.closest('[data-fb-unlink]');
+    if (!unlink) return;
+    unlink.disabled = true;
+    try {
+      await api.patch(`/admin/feedback/${unlink.dataset.fbUnlink}`, { githubIssueUrl: null });
+      await loadFeedback();
+    } catch (err) {
+      unlink.disabled = false;
+      feedbackNote(unlink, 'No se pudo quitar el link.');
+    }
+  });
+}
+
 // --- Arranque ---
 
 function show(id) {
@@ -279,6 +421,8 @@ async function loadOverview() {
 async function main() {
   if (!(await loadOverview())) return;
   await loadUsers().catch((err) => console.error(err));
+  initFeedbackSection();
+  await loadFeedback().catch((err) => console.error(err));
 
   let searchTimer = null;
   document.getElementById('adm-users-q').addEventListener('input', (ev) => {
@@ -302,6 +446,7 @@ async function main() {
     refresh.disabled = true;
     await loadOverview();
     await loadUsers().catch((err) => console.error(err));
+    await loadFeedback().catch((err) => console.error(err));
     refresh.disabled = false;
   });
 
