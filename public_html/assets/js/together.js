@@ -228,7 +228,7 @@ export function initTogether(ctx) {
       const byCode = {};
       (Array.isArray(data && data.enrollments) ? data.enrollments : []).forEach(e => { if (e && e.subjectCode) byCode[e.subjectCode] = e; });
       const career = ctx.getCareerCode();
-      const theirCareers = (Array.isArray(data && data.userCareers) ? data.userCareers : []).map(c => c.careerCode);
+      const theirCareers = (Array.isArray(data && data.userCareers) ? data.userCareers : []).map(c => c.code);
       const careerName = ctx.getCareerName() || career;
       const careerNote = theirCareers.includes(career)
         ? `Los dos en ${careerName}`
