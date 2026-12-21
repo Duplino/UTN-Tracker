@@ -56,8 +56,9 @@ export function slugify(text) {
 }
 
 // "Ingeniería en Sistemas de Información - K23" -> { title: "Ingeniería en Sistemas de Información", plan: "K23" }
+// Las carreras sin código de plan cargado van con el año: "Ingeniería Civil - 2023".
 export function splitName(name) {
-	const m = name.match(/^(.*?)\s*-\s*([A-Z]\d{2})$/);
+	const m = name.match(/^(.*?)\s*-\s*([A-Z]\d{2}|\d{4})$/);
 	return m ? { title: m[1], plan: m[2] } : { title: name, plan: '' };
 }
 

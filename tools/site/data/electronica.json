@@ -1,0 +1,1170 @@
+{
+    "metadata": {
+        "hasIntermediateTitle": true,
+        "intermediateTitle": "Técnico Universitario en Electrónica",
+        "baseLayoutName": "Franja Morada"
+    },
+    "modules": [
+        {
+            "id": "g1",
+            "name": "Primer Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "Info1",
+                    "siuCode": 950452,
+                    "name": "Informática I",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "AGA",
+                    "siuCode": 950701,
+                    "name": "Álgebra y Geometría Analítica",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "AM1",
+                    "siuCode": 950702,
+                    "name": "Análisis Matemático I",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "IyS",
+                    "siuCode": 951604,
+                    "name": "Ingeniería y Sociedad",
+                    "weekHours": 8,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "F1",
+                    "siuCode": 950605,
+                    "name": "Física I",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "QG",
+                    "siuCode": 951407,
+                    "name": "Química General",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "DAC",
+                    "siuCode": 230410,
+                    "name": "Diseño Asistido por Computadora",
+                    "weekHours": 3,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                }
+            ]
+        },
+        {
+            "id": "g2",
+            "name": "Segundo Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "Info2",
+                    "siuCode": 950453,
+                    "name": "Informática II",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Info1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "F2",
+                    "siuCode": 950606,
+                    "name": "Física II",
+                    "weekHours": 10,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "AM2",
+                    "siuCode": 950703,
+                    "name": "Análisis Matemático II",
+                    "weekHours": 10,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "InglesI",
+                    "siuCode": 951602,
+                    "name": "Inglés Técnico Nivel I",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "PyE",
+                    "siuCode": 950704,
+                    "name": "Probabilidad y Estadística",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "FE",
+                    "siuCode": 950447,
+                    "name": "Física Electrónica",
+                    "weekHours": 10,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "ASyS",
+                    "siuCode": 950454,
+                    "name": "Análisis de Señales y Sistemas",
+                    "weekHours": 6,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                }
+            ]
+        },
+        {
+            "id": "g3",
+            "name": "Tercer Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "TdC1",
+                    "siuCode": 950424,
+                    "name": "Teoría de los Circuitos I",
+                    "weekHours": 6,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "TD1",
+                    "siuCode": 950455,
+                    "name": "Técnicas Digitales I",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Info1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "MdE",
+                    "siuCode": 950456,
+                    "name": "Medios de Enlace",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "AM2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AGA",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "DE",
+                    "siuCode": 950426,
+                    "name": "Dispositivos Electrónicos",
+                    "weekHours": 10,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Info1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "EA1",
+                    "siuCode": 950427,
+                    "name": "Electrónica Aplicada I",
+                    "weekHours": 10,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "QG",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Info1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "InglesII",
+                    "siuCode": 951603,
+                    "name": "Inglés Técnico Nivel II",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "InglesI",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                },
+                {
+                    "code": "Leg",
+                    "siuCode": 950310,
+                    "name": "Legislación",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Info2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IyS",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": true
+                }
+            ]
+        },
+        {
+            "id": "g4",
+            "name": "Cuarto Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "EA2",
+                    "siuCode": 940434,
+                    "name": "Electrónica Aplicada II",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "ASyS",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "FE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TdC1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "DE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EA1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesI",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "TdC2",
+                    "siuCode": 950431,
+                    "name": "Teoría de los Circuitos II",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "ASyS",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TdC1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "MIE",
+                    "siuCode": 950432,
+                    "name": "Máquinas e Instalaciones Eléctricas",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "ASyS",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TdC1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "TD2",
+                    "siuCode": 950429,
+                    "name": "Técnicas Digitales II",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Info2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TD1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EA1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "ME1-ELN",
+                    "siuCode": 950457,
+                    "name": "Medidas Electrónicas I",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "ASyS",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TdC1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TD1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EA1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "SdC",
+                    "siuCode": 950433,
+                    "name": "Sistemas de Comunicaciones",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "ASyS",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "PyE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EA1",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "MdE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "AM2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "F2",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "SHMA",
+                    "siuCode": 950448,
+                    "name": "Seguridad, Higiene y Medio Ambiente",
+                    "weekHours": 2,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "IyS",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "QG",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "g5",
+            "name": "Quinto Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "ME2-ELN",
+                    "siuCode": 950458,
+                    "name": "Medidas Electrónicas II",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "TD2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ME1-ELN",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "SdC",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EA2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "DAC",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TdC1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TD1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "EA1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "EA3",
+                    "siuCode": 950438,
+                    "name": "Electrónica Aplicada III",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "TdC2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "SdC",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EA2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "FE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TdC1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "EA1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "TD3",
+                    "siuCode": 950435,
+                    "name": "Técnicas Digitales III",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "TD2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "Info2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TD1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "EA1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "SC",
+                    "siuCode": 950496,
+                    "name": "Sistemas de Control",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "MIE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TdC2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TdC1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FE",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "EdP",
+                    "siuCode": 950440,
+                    "name": "Electrónica de Potencia",
+                    "weekHours": 4,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "MIE",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ME1-ELN",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EA2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "FE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TD1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "EA1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "TE",
+                    "siuCode": 950439,
+                    "name": "Tecnología Electrónica",
+                    "weekHours": 5,
+                    "duration": "anual",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "ME1-ELN",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "FE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TD1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "EA1",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "PPS-SI",
+                    "siuCode": 231699,
+                    "name": "Práctica Profesional Supervisada",
+                    "weekHours": 0,
+                    "duration": "anual",
+                    "kind": "pps",
+                    "clockHours": 200,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "TD2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ME2-ELN",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "SdC",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EA2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "DAC",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "FE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TdC1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "TD1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "EA1",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "InglesII",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "g6",
+            "name": "Sexto Nivel",
+            "electivas": 0,
+            "subjects": [
+                {
+                    "code": "PF-ELN",
+                    "siuCode": 950459,
+                    "name": "Proyecto Final",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "proyecto_final",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "TD3",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "EA3",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "ME2-ELN",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "TD2",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "ME1-ELN",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "MIE",
+                                "type": "aprobada"
+                            },
+                            {
+                                "id": "EA2",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "OI-ELN",
+                    "siuCode": 950449,
+                    "name": "Organización Industrial",
+                    "weekHours": 4,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Leg",
+                                "type": "regularizada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "ECO",
+                    "siuCode": 950309,
+                    "name": "Economía",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [
+                            {
+                                "id": "Info2",
+                                "type": "regularizada"
+                            },
+                            {
+                                "id": "IyS",
+                                "type": "aprobada"
+                            }
+                        ],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                }
+            ]
+        },
+        {
+            "id": "electives",
+            "name": "Electivas",
+            "render": false,
+            "subjects": []
+        }
+    ],
+    "layouts": []
+}

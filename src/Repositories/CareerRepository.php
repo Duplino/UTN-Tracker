@@ -69,7 +69,7 @@ final class CareerRepository
                     s.id AS subject_id, s.code, s.name,
                     COALESCE(cs.week_hours, s.week_hours) AS week_hours,
                     COALESCE(cs.duration, s.duration) AS duration,
-                    s.kind, s.clock_hours
+                    s.kind, COALESCE(cs.clock_hours, s.clock_hours) AS clock_hours
              FROM career_subjects cs
              JOIN subjects s ON s.id = cs.subject_id
              WHERE cs.career_id = :cid

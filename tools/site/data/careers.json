@@ -13,6 +13,27 @@
             "name": "Ingeniería Mecánica - S23",
             "hasIntermediateTitle": true,
             "intermediateTitle": "Técnico Universitario en Mecánica"
+        },
+        {
+            "id": 3,
+            "code": "civil",
+            "name": "Ingeniería Civil - 2023",
+            "hasIntermediateTitle": false,
+            "intermediateTitle": null
+        },
+        {
+            "id": 4,
+            "code": "electrica",
+            "name": "Ingeniería en Energía Eléctrica - 2023",
+            "hasIntermediateTitle": false,
+            "intermediateTitle": null
+        },
+        {
+            "id": 5,
+            "code": "electronica",
+            "name": "Ingeniería Electrónica - 2023",
+            "hasIntermediateTitle": true,
+            "intermediateTitle": "Técnico Universitario en Electrónica"
         }
     ]
 }
