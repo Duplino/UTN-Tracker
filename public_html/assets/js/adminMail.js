@@ -45,7 +45,8 @@ export function audienceLabel(audience) {
 }
 
 const WRAPPED_URL = 'https://app.utntracker.com.ar/wrapped';
-const APP_URL = 'https://app.utntracker.com.ar/';
+// Abre Configuración > Carrera, donde está «Importar del SIU».
+const SIU_IMPORT_URL = 'https://app.utntracker.com.ar/index.html#configuracion/carrera';
 
 // Borradores que se cargan desde «Plantillas» y se editan antes de mandar.
 // audience: filtros que se ponen solos con la plantilla.
@@ -66,7 +67,7 @@ export const TEMPLATES = {
       subject: '{nombre|Hola}, cargá tus materias en un minuto',
       body: 'Hola {nombre},\n\nVimos que todavía no cargaste materias en UTN Tracker. No hace falta hacerlo una por una: podés importar tu historia académica del SIU Guaraní y se cargan solas tus materias, notas y recursadas.\n\n- Entrá a Historia académica en el SIU: https://guarani.frba.utn.edu.ar/autogestion/grado/historia_academica\n- En **Filtros**, marcá **Todos** y descargá el PDF.\n- En UTN Tracker, tocá **Importar del SIU** y subí el PDF. Se lee en tu navegador y no se sube a ningún lado.\n\nDespués vas a ver qué materias tenés habilitadas, tus correlativas y cuánto te falta para recibirte.',
       ctaLabel: 'Cargar mis materias',
-      ctaUrl: APP_URL,
+      ctaUrl: SIU_IMPORT_URL,
       audience: { subjects: 'none', activity: 'any' },
     }),
   },
