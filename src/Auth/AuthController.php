@@ -13,6 +13,7 @@ use App\Http\Session;
 use App\Repositories\CareerRepository;
 use App\Repositories\EnrollmentRepository;
 use App\Repositories\EvaluationSchemeRepository;
+use App\Repositories\EventRepository;
 use App\Repositories\ClassScheduleRepository;
 use App\Repositories\ExamDateRepository;
 use App\Repositories\UserCareerRepository;
@@ -175,7 +176,9 @@ final class AuthController
         }
 
         // Agenda del invitado: se suma a la del usuario (los parciales con fecha ya
-        // cargada en la cuenta se pisan con la del navegador, los finales se agregan).
+        // cargada en la cuenta se pisan con la del navegador). Las fechas de final
+        // viejas (hoy viven en los finales de la inscripción, que ya vinieron en el
+        // snapshot) se agregan como mesas de la materia.
         $examDates = new ExamDateRepository($this->pdo);
         $importedDates = 0;
         foreach ((array) $request->input('examDates', []) as $entry) {
@@ -187,7 +190,13 @@ final class AuthController
             if ($subjectId === null || is_string($parsed)) {
                 continue;
             }
-            $examDates->save((int) $user['id'], $subjectId, $parsed['kind'], $parsed['partialNumber'], $parsed['attemptNumber'], $parsed['date']);
+            if ($parsed['kind'] === 'final') {
+                if ($repo->addFinalDate((int) $user['id'], $subjectId, $parsed['date'])) {
+                    $importedDates++;
+                }
+                continue;
+            }
+            $examDates->save((int) $user['id'], $subjectId, $parsed['partialNumber'], $parsed['attemptNumber'], $parsed['date']);
             $importedDates++;
         }
 
@@ -214,6 +223,10 @@ final class AuthController
             $importedSchedule++;
         }
 
+        if ($imported + $importedDates + $importedSchedule > 0) {
+            (new EventRepository($this->pdo))->record((int) $user['id'], 'guest_converted');
+        }
+
         Response::json(['imported' => $imported, 'skipped' => $skipped, 'importedExamDates' => $importedDates, 'importedScheduleSubjects' => $importedSchedule]);
     }
 
@@ -224,6 +237,6 @@ final class AuthController
             'email' => $user['email'],
             'name' => $user['display_name'],
             'avatar' => $user['avatar_url'],
-        ];
+        ] + (Superadmin::isSuperadmin($user) ? ['isSuperadmin' => true] : []);
     }
 }

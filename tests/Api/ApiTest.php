@@ -116,6 +116,17 @@ final class ApiTest extends TestCase
         $this->assertSame('Franja Morada', $curriculum['body']['metadata']['baseLayoutName']);
     }
 
+    public function testGuaraniExamDatesArePublic(): void
+    {
+        // Sin sesión (sirve en modo invitado). En CI la tabla está vacía: no se le
+        // pega a Guaraní desde los tests.
+        $res = $this->request('GET', '/api/guarani-exam-dates', null, false);
+        $this->assertSame(200, $res['status']);
+        $this->assertIsArray($res['body']['examDates']);
+        $this->assertArrayHasKey('fetchedAt', $res['body']);
+        $this->assertStringContainsString('public', $res['headers']['cache-control'] ?? '');
+    }
+
     public function testPrivateEndpointsRequireSession(): void
     {
         $res = $this->request('GET', '/api/enrollments', null, false);
@@ -148,6 +159,19 @@ final class ApiTest extends TestCase
         $byCode = array_column($boot['body']['enrollments'], null, 'subjectCode');
         $this->assertSame('Promocionada', $byCode['AM2']['status'] ?? null);
         $this->assertSame(['1' => ['1' => 8], '2' => ['1' => 9]], $byCode['AM2']['partials']);
+
+        // Un final guardado y después borrado en el modal llega en null y se elimina.
+        $this->request('PUT', '/api/enrollments/AM2/results', [
+            'partials' => ['1' => ['1' => 6], '2' => ['1' => 6]],
+            'finals' => ['1' => ['grade' => 4, 'examDate' => '2026-07-10']],
+            'checklist' => [],
+        ]);
+        $cleared = $this->request('PUT', '/api/enrollments/AM2/results', [
+            'partials' => ['1' => ['1' => 6], '2' => ['1' => 6]],
+            'finals' => ['1' => ['grade' => null, 'examDate' => null]],
+            'checklist' => [],
+        ]);
+        $this->assertSame([], $cleared['body']['finals']);
 
         $override = $this->request('PATCH', '/api/enrollments/AM2/override', ['status' => 'Regularizada']);
         $this->assertSame('Regularizada', $override['body']['status']);
@@ -201,13 +225,14 @@ final class ApiTest extends TestCase
         $this->assertSame($first['body']['id'], $moved['body']['id']);
         $this->assertSame('2027-05-17', $moved['body']['date']);
 
+        // Las fechas de final son las mesas de la inscripción (PUT /results), no de
+        // la agenda: así el modal de la materia y la agenda ven lo mismo.
         $final = $this->request('POST', '/api/exam-dates', ['subjectCode' => 'AM2', 'kind' => 'final', 'date' => '2027-07-20']);
-        $this->assertSame(201, $final['status']);
-        $this->assertNull($final['body']['partialNumber']);
+        $this->assertSame(422, $final['status']);
 
         $list = $this->request('GET', '/api/exam-dates');
         $mine = array_values(array_filter($list['body']['examDates'], fn ($e) => $e['subjectCode'] === 'AM2'));
-        $this->assertSame(['2027-05-17', '2027-07-20'], array_column($mine, 'date'));
+        $this->assertSame(['2027-05-17'], array_column($mine, 'date'));
 
         $bad = $this->request('POST', '/api/exam-dates', ['subjectCode' => 'AM2', 'kind' => 'parcial', 'partialNumber' => 1, 'attemptNumber' => 4, 'date' => '2027-05-10']);
         $this->assertSame(422, $bad['status']);
@@ -215,8 +240,7 @@ final class ApiTest extends TestCase
         $this->assertSame(422, $bad['status']);
 
         $this->assertSame(204, $this->request('DELETE', '/api/exam-dates/' . $first['body']['id'])['status']);
-        $this->assertSame(204, $this->request('DELETE', '/api/exam-dates/' . $final['body']['id'])['status']);
-        $this->assertSame(404, $this->request('DELETE', '/api/exam-dates/' . $final['body']['id'])['status']);
+        $this->assertSame(404, $this->request('DELETE', '/api/exam-dates/' . $first['body']['id'])['status']);
         $this->assertSame(401, $this->request('GET', '/api/exam-dates', null, false)['status']);
     }
 
@@ -323,5 +347,150 @@ final class ApiTest extends TestCase
         $this->assertSame(422, $invalid['status']);
 
         $this->request('PATCH', '/api/preferences', ['subjectLayouts' => []]);
+    }
+    public function testEventsAcceptOnlyKnownNames(): void
+    {
+        $guest = $this->request('POST', '/api/events', ['name' => 'wrapped_view'], false);
+        $this->assertSame(204, $guest['status']);
+
+        $this->login();
+        $this->assertSame(204, $this->request('POST', '/api/events', ['name' => 'siu_import'])['status']);
+        $invalid = $this->request('POST', '/api/events', ['name' => 'cualquier_cosa']);
+        $this->assertSame(422, $invalid['status']);
+    }
+
+    public function testAdminPanelIsHiddenFromNonAdmins(): void
+    {
+        foreach (['/api/admin/overview', '/api/admin/users'] as $path) {
+            $this->assertSame(404, $this->request('GET', $path, null, false)['status'], $path);
+        }
+        $this->assertSame(404, $this->request('POST', '/api/admin/guarani-fetch', [], false)['status']);
+        $this->assertSame(404, $this->request('GET', '/api/admin/feedback', null, false)['status']);
+        $this->assertSame(404, $this->request('PATCH', '/api/admin/feedback/1', ['status' => 'done'], false)['status']);
+        $this->assertSame(404, $this->request('GET', '/api/admin/mail', null, false)['status']);
+        $this->assertSame(404, $this->request('POST', '/api/admin/mail/test', ['to' => 'a@b.c'], false)['status']);
+        $this->assertSame(404, $this->request('POST', '/api/admin/mail/broadcast', [], false)['status']);
+    }
+
+    public function testEmailNewsPreferenceAndUnsubscribeLink(): void
+    {
+        $this->login();
+        $this->assertTrue($this->request('GET', '/api/preferences')['body']['emailNews']);
+        $off = $this->request('PATCH', '/api/preferences', ['emailNews' => false]);
+        $this->assertSame(200, $off['status']);
+        $this->assertFalse($off['body']['emailNews']);
+        $this->assertSame(422, $this->request('PATCH', '/api/preferences', ['emailNews' => 'no'])['status']);
+        $this->assertTrue($this->request('PATCH', '/api/preferences', ['emailNews' => true])['body']['emailNews']);
+
+        // Un link de baja adulterado no da de baja a nadie.
+        $this->assertSame(400, $this->request('GET', '/api/mail/unsubscribe?u=1&t=nada', null, false)['status']);
+        $this->assertSame(400, $this->request('POST', '/api/mail/unsubscribe?u=1&t=nada', [], false)['status']);
+    }
+
+    public function testAdminMail(): void
+    {
+        $user = $this->login();
+        $index = $this->request('GET', '/api/admin/mail');
+        if (empty($user['isSuperadmin'])) {
+            $this->assertSame(404, $index['status']);
+            return;
+        }
+        $this->assertSame(200, $index['status']);
+        foreach (['enabled', 'from', 'audience', 'unsubscribed', 'campaigns'] as $key) {
+            $this->assertArrayHasKey($key, $index['body']);
+        }
+
+        $content = ['subject' => 'Prueba del test', 'body' => "Hola {nombre},\n\nEsto es una **prueba**.", 'ctaLabel' => 'Abrir', 'ctaUrl' => 'https://app.utntracker.com.ar/'];
+        $preview = $this->request('POST', '/api/admin/mail/preview', $content);
+        $this->assertSame(200, $preview['status']);
+        $this->assertStringContainsString('<strong>prueba</strong>', $preview['body']['html']);
+        $this->assertSame(422, $this->request('POST', '/api/admin/mail/preview', ['subject' => '', 'body' => 'x'])['status']);
+        $this->assertSame(422, $this->request('POST', '/api/admin/mail/preview', array_merge($content, ['ctaUrl' => 'javascript:1']))['status']);
+
+        // Con MAIL_ENABLED apagado (CI) el mail se anota en el log y cuenta como enviado.
+        $this->assertSame(422, $this->request('POST', '/api/admin/mail/test', $content + ['to' => 'no-es-mail'])['status']);
+        $test = $this->request('POST', '/api/admin/mail/test', $content + ['to' => 'prueba@example.com']);
+        $this->assertSame(201, $test['status']);
+
+        $future = gmdate('Y-m-d\TH:i:s\Z', time() + 86400 * 30);
+        $this->assertSame(422, $this->request('POST', '/api/admin/mail/broadcast', $content + ['scheduledAt' => '2099-01-01T00:00:00Z'])['status']);
+        $broadcast = $this->request('POST', '/api/admin/mail/broadcast', $content + ['scheduledAt' => $future]);
+        $this->assertSame(201, $broadcast['status']);
+        $id = $broadcast['body']['id'];
+
+        $list = $this->request('GET', '/api/admin/mail')['body']['campaigns'];
+        $found = array_values(array_filter($list, fn ($c) => $c['id'] === $id))[0] ?? null;
+        $this->assertSame('scheduled', $found['status'] ?? null);
+
+        $this->assertSame(204, $this->request('POST', "/api/admin/mail/{$id}/cancel")['status']);
+        $this->assertSame(409, $this->request('POST', "/api/admin/mail/{$id}/cancel")['status']);
+        $this->assertSame(404, $this->request('POST', '/api/admin/mail/999999999/cancel')['status']);
+    }
+
+    public function testFeedbackRequiresSessionAndValidates(): void
+    {
+        $guest = $this->request('POST', '/api/feedback', ['kind' => 'idea', 'message' => 'Una idea para la app'], false);
+        $this->assertSame(401, $guest['status']);
+
+        $this->login();
+        $this->assertSame(422, $this->request('POST', '/api/feedback', ['kind' => 'spam', 'message' => 'Una idea para la app'])['status']);
+        $this->assertSame(422, $this->request('POST', '/api/feedback', ['kind' => 'idea', 'message' => 'corto'])['status']);
+        $this->assertSame(422, $this->request('POST', '/api/feedback', ['kind' => 'idea', 'message' => str_repeat('x', 2001)])['status']);
+
+        $ok = $this->request('POST', '/api/feedback', [
+            'kind' => 'bug',
+            'message' => "No se actualiza el estado\nal cargar el final",
+            'appVersion' => '89',
+            'device' => 'mobile',
+            'careerCode' => 'sistemas',
+        ]);
+        // 429 si este usuario de prueba ya mandó 5 en las últimas 24 h (corridas repetidas).
+        $this->assertContains($ok['status'], [201, 429]);
+        if ($ok['status'] === 201) {
+            $this->assertIsInt($ok['body']['id']);
+        }
+    }
+
+    // El usuario de prueba es admin solo si el servidor corre con
+    // SUPERADMIN_GOOGLE_SUBS=mock-dev-user y SUPERADMIN_ALLOW_MOCK=true (docker-compose.dev.yml).
+    public function testAdminOverviewAndUsers(): void
+    {
+        $user = $this->login();
+        $overview = $this->request('GET', '/api/admin/overview');
+        if (empty($user['isSuperadmin'])) {
+            $this->assertSame(404, $overview['status']);
+            return;
+        }
+        $this->assertSame(200, $overview['status']);
+        $this->assertSame('no-store', $overview['headers']['cache-control'] ?? null);
+        foreach (['totals', 'weekly', 'cohorts', 'careers', 'features', 'events', 'topSubjects', 'topRetakes', 'devices', 'guarani'] as $key) {
+            $this->assertArrayHasKey($key, $overview['body']);
+        }
+        $this->assertCount(26, $overview['body']['weekly']);
+        $this->assertGreaterThanOrEqual(1, $overview['body']['totals']['active1']);
+
+        $users = $this->request('GET', '/api/admin/users?q=' . urlencode($user['email']) . '&sort=last_seen');
+        $this->assertSame(200, $users['status']);
+        $this->assertSame($user['email'], $users['body']['users'][0]['email'] ?? null);
+        $this->assertArrayNotHasKey('google_sub', $users['body']['users'][0]);
+
+        $this->request('POST', '/api/feedback', ['kind' => 'idea', 'message' => 'Idea desde el test del panel']);
+        $feedback = $this->request('GET', '/api/admin/feedback?status=');
+        $this->assertSame(200, $feedback['status']);
+        $item = $feedback['body']['items'][0] ?? null;
+        $this->assertNotNull($item);
+        $this->assertSame($user['email'], $item['userEmail']);
+        $this->assertArrayHasKey('new', $feedback['body']['counts']);
+        $this->assertSame(1, $feedback['body']['page']);
+
+        $path = '/api/admin/feedback/' . $item['id'];
+        $this->assertSame(422, $this->request('PATCH', $path, ['status' => 'cualquiera'])['status']);
+        $this->assertSame(422, $this->request('PATCH', $path, ['githubIssueUrl' => 'https://evil.com/x'])['status']);
+        $url = 'https://github.com/Duplino/UTN-Tracker/issues/1';
+        $this->assertSame(204, $this->request('PATCH', $path, ['status' => 'planned', 'githubIssueUrl' => $url])['status']);
+        $planned = $this->request('GET', '/api/admin/feedback?status=planned');
+        $found = array_values(array_filter($planned['body']['items'], fn ($f) => $f['id'] === $item['id']))[0] ?? null;
+        $this->assertSame($url, $found['githubIssueUrl'] ?? null);
+        $this->assertSame(404, $this->request('PATCH', '/api/admin/feedback/999999999', ['status' => 'done'])['status']);
     }
 }

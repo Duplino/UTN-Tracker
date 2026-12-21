@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>UTN Tracker - Panel de admin</title>
+		<meta name="robots" content="noindex">
+		<meta name="color-scheme" content="light dark">
+		<meta name="theme-color" content="#f8f9fa">
+		<!-- Mismo tema (claro/oscuro/automático) que eligió el usuario en el tablero. -->
+		<script>
+			(function(){try{var t=localStorage.getItem('utn.theme')||'auto';var d=t==='dark'||(t==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-bs-theme',d?'dark':'light');var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#16191d':'#f8f9fa';}catch(e){}})();
+		</script>
+		<link href="assets/lib/bootstrap/bootstrap.min.css" rel="stylesheet">
+		<link href="assets/lib/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+		<link href="assets/css/admin.css" rel="stylesheet">
+		<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+		<!-- importmap: lo completa docker/version-assets.php en el build (ver index.html). -->
+		<link rel="modulepreload" href="assets/js/admin.js">
+	</head>
+	<body>
+		<!-- Panel de superadmin. La página es estática y no tiene datos: todo sale de
+		     /api/admin/*, que responde 404 a quien no está en SUPERADMIN_GOOGLE_SUBS
+		     (ver src/Auth/Superadmin.php). -->
+		<main class="container-xl py-3 adm" id="admin">
+			<header class="d-flex flex-wrap align-items-center gap-2 mb-3">
+				<a href="index.html" class="btn btn-sm btn-outline-secondary" aria-label="Volver al tablero"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+				<h1 class="h4 mb-0 me-auto">Panel de admin</h1>
+				<span class="small text-body-secondary" id="adm-updated"></span>
+				<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-refresh"><i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Actualizar</button>
+			</header>
+
+			<div id="adm-loading" class="d-flex justify-content-center p-5">
+				<div class="spinner-border text-secondary" role="status"><span class="visually-hidden">Cargando…</span></div>
+			</div>
+
+			<div id="adm-denied" class="text-center p-5 d-none">
+				<h2 class="h5">No encontrado</h2>
+				<p class="text-body-secondary">Esta página no existe o no tenés acceso.</p>
+				<a class="btn btn-primary" href="index.html">Ir al tablero</a>
+			</div>
+
+			<div id="adm-content" class="d-none">
+				<section class="row g-3 mb-3" id="adm-kpis" aria-label="Números principales"></section>
+
+				<section class="row g-3 mb-3">
+					<div class="col-lg-6">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Altas por semana</h2>
+							<p class="small text-body-secondary mb-2">Cuentas nuevas, últimas 26 semanas.</p>
+							<div class="adm-columns" id="adm-chart-signups"></div>
+						</div></div>
+					</div>
+					<div class="col-lg-6">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Activos por semana</h2>
+							<p class="small text-body-secondary mb-2">Usuarios con sesión que usaron la app al menos un día de la semana.</p>
+							<div class="adm-columns" id="adm-chart-active"></div>
+						</div></div>
+					</div>
+				</section>
+
+				<section class="row g-3 mb-3">
+					<div class="col-lg-6">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Usuarios por carrera</h2>
+							<div id="adm-careers"></div>
+						</div></div>
+					</div>
+					<div class="col-lg-6">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Uso de funciones</h2>
+							<p class="small text-body-secondary mb-2">Usuarios con algo cargado en cada una, sobre el total.</p>
+							<div id="adm-features"></div>
+						</div></div>
+					</div>
+				</section>
+
+				<section class="row g-3 mb-3">
+					<div class="col-lg-7">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Eventos</h2>
+							<p class="small text-body-secondary mb-2">Últimos 30 días, salvo el total. Se registran desde que se instaló el panel; los invitados se cuentan sin saber quiénes son.</p>
+							<div class="table-responsive"><table class="table table-sm align-middle mb-0" id="adm-events"></table></div>
+						</div></div>
+					</div>
+					<div class="col-lg-5">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Retención por mes de alta</h2>
+							<p class="small text-body-secondary mb-2">«Volvieron»: usaron la app después de su primera semana.</p>
+							<div class="table-responsive"><table class="table table-sm align-middle mb-0" id="adm-cohorts"></table></div>
+							<h2 class="h6 mt-3">Dispositivos (últimos 30 días)</h2>
+							<div id="adm-devices" class="d-flex gap-4"></div>
+						</div></div>
+					</div>
+				</section>
+
+				<section class="row g-3 mb-3">
+					<div class="col-lg-6">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Materias más cursadas este año</h2>
+							<div id="adm-top-subjects"></div>
+						</div></div>
+					</div>
+					<div class="col-lg-6">
+						<div class="card h-100"><div class="card-body">
+							<h2 class="h6 card-title">Materias más recursadas</h2>
+							<p class="small text-body-secondary mb-2">Usuarios que la recursaron al menos una vez.</p>
+							<div id="adm-top-retakes"></div>
+						</div></div>
+					</div>
+				</section>
+
+				<!-- Mejoras y requests de los usuarios (POST /api/feedback, ver feedback.js). -->
+				<section class="card mb-3">
+					<div class="card-body">
+						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+							<h2 class="h6 card-title mb-0 me-auto">Mejoras y requests <span class="text-body-secondary fw-normal" id="adm-feedback-total"></span></h2>
+							<select class="form-select form-select-sm w-auto" id="adm-feedback-status" aria-label="Filtrar por estado">
+								<option value="new">Nuevos</option>
+								<option value="planned">Planeados</option>
+								<option value="done">Hechos</option>
+								<option value="dismissed">Descartados</option>
+								<option value="">Todos</option>
+							</select>
+						</div>
+						<p class="small text-body-secondary mb-2">«Crear issue» abre GitHub con el pedido ya escrito (sin el nombre ni el email de quien lo mandó, porque el repo es público). Después pegá acá el link del issue.</p>
+						<div id="adm-feedback"></div>
+						<nav class="d-flex align-items-center gap-2 mt-2" aria-label="Páginas de pedidos">
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-feedback-prev">Anterior</button>
+							<span class="small text-body-secondary" id="adm-feedback-page"></span>
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-feedback-next">Siguiente</button>
+						</nav>
+					</div>
+				</section>
+
+				<!-- Mails: prueba a una persona y envío a todos, ahora o programado (ver adminMail.js). -->
+				<section class="card mb-3">
+					<div class="card-body">
+						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+							<h2 class="h6 card-title mb-0 me-auto">Mails</h2>
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-mail-wrapped"><i class="bi bi-stars me-1" aria-hidden="true"></i>Cargar borrador del Wrapped</button>
+						</div>
+						<p class="small text-body-secondary mb-2" id="adm-mail-status">Cargando…</p>
+						<div id="adm-mail-note" class="d-none" role="status"></div>
+						<form id="adm-mail-form" class="row g-2 mb-3" novalidate>
+							<div class="col-12">
+								<label class="form-label small mb-1" for="adm-mail-subject">Asunto</label>
+								<input type="text" class="form-control form-control-sm" id="adm-mail-subject" name="subject" maxlength="200" required>
+							</div>
+							<div class="col-12">
+								<label class="form-label small mb-1" for="adm-mail-body">Mensaje</label>
+								<textarea class="form-control form-control-sm" id="adm-mail-body" name="body" rows="7" required></textarea>
+								<div class="form-text">Texto plano. Una línea en blanco separa párrafos, <code>**así**</code> va en negrita, los links se arman solos y <code>{nombre}</code> se cambia por el nombre de cada uno. El link de baja se agrega solo al pie.</div>
+							</div>
+							<div class="col-sm-5">
+								<label class="form-label small mb-1" for="adm-mail-cta-label">Botón (opcional)</label>
+								<input type="text" class="form-control form-control-sm" id="adm-mail-cta-label" name="ctaLabel" maxlength="80" placeholder="Ver mi Wrapped">
+							</div>
+							<div class="col-sm-7">
+								<label class="form-label small mb-1" for="adm-mail-cta-url">Link del botón</label>
+								<input type="url" class="form-control form-control-sm" id="adm-mail-cta-url" name="ctaUrl" maxlength="500" placeholder="https://app.utntracker.com.ar/…">
+							</div>
+							<div class="col-12 d-flex flex-wrap align-items-end gap-2 border-top pt-2 mt-2">
+								<div>
+									<label class="form-label small mb-1" for="adm-mail-to">Prueba a</label>
+									<input type="email" class="form-control form-control-sm" id="adm-mail-to" name="to">
+								</div>
+								<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-mail-preview-btn"><i class="bi bi-eye me-1" aria-hidden="true"></i>Vista previa</button>
+								<button type="button" class="btn btn-sm btn-outline-primary" id="adm-mail-test"><i class="bi bi-send me-1" aria-hidden="true"></i>Mandar prueba</button>
+								<div class="ms-sm-auto">
+									<label class="form-label small mb-1" for="adm-mail-when">Programar (vacío = ahora)</label>
+									<input type="datetime-local" class="form-control form-control-sm" id="adm-mail-when" name="scheduledAt">
+								</div>
+								<button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-people me-1" aria-hidden="true"></i>Mandar a todos</button>
+							</div>
+						</form>
+						<iframe class="adm-mail-preview d-none mb-3" id="adm-mail-preview" title="Vista previa del mail" sandbox></iframe>
+						<div class="table-responsive">
+							<table class="table table-sm align-middle mb-0">
+								<thead><tr><th>Cuándo</th><th>Asunto</th><th>A quién</th><th>Estado</th><th></th></tr></thead>
+								<tbody id="adm-mail-campaigns"></tbody>
+							</table>
+						</div>
+					</div>
+				</section>
+
+				<section class="card mb-3">
+					<div class="card-body">
+						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+							<h2 class="h6 card-title mb-0 me-auto">Mesas de Guaraní</h2>
+							<button type="button" class="btn btn-sm btn-primary" id="adm-guarani-fetch"><i class="bi bi-cloud-download me-1" aria-hidden="true"></i>Traer mesas ahora</button>
+						</div>
+						<div id="adm-guarani"></div>
+					</div>
+				</section>
+
+				<section class="card mb-3">
+					<div class="card-body">
+						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+							<h2 class="h6 card-title mb-0 me-auto">Usuarios <span class="text-body-secondary fw-normal" id="adm-users-total"></span></h2>
+							<input type="search" class="form-control form-control-sm adm-search" id="adm-users-q" placeholder="Buscar por nombre o email" aria-label="Buscar usuarios">
+							<select class="form-select form-select-sm w-auto" id="adm-users-sort" aria-label="Ordenar usuarios">
+								<option value="created">Más nuevos</option>
+								<option value="last_seen">Actividad reciente</option>
+								<option value="enrollments">Más materias</option>
+								<option value="name">Nombre</option>
+							</select>
+						</div>
+						<div class="table-responsive">
+							<table class="table table-sm table-hover align-middle mb-2">
+								<thead><tr>
+									<th scope="col">Usuario</th>
+									<th scope="col">Alta</th>
+									<th scope="col">Última actividad</th>
+									<th scope="col">Carreras</th>
+									<th scope="col" class="text-end">Materias</th>
+									<th scope="col" class="text-center">Perfil público</th>
+									<th scope="col" class="text-center">Dispositivo</th>
+								</tr></thead>
+								<tbody id="adm-users"></tbody>
+							</table>
+						</div>
+						<nav class="d-flex align-items-center gap-2" aria-label="Páginas">
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-users-prev">Anterior</button>
+							<span class="small text-body-secondary" id="adm-users-page"></span>
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-users-next">Siguiente</button>
+						</nav>
+					</div>
+				</section>
+
+				<p class="small text-body-secondary" id="adm-version"></p>
+			</div>
+		</main>
+		<div class="adm-tooltip d-none" id="adm-tooltip" role="tooltip"></div>
+		<script type="module" src="assets/js/admin.js"></script>
+	</body>
+</html>

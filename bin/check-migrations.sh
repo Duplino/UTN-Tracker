@@ -44,7 +44,7 @@ mapfile -t added < <(git diff --name-only --diff-filter=A "$base" "$head" -- "$d
 for path in "${added[@]}"; do
   name="$(basename "$path")"
   if ! [[ "$name" =~ ^([0-9]{4})_[A-Za-z0-9_-]+\.sql$ ]]; then
-    err "$path" "Nombre inválido: tiene que ser NNNN_nombre.sql (ej. 0015_agrega_columna.sql)."
+    err "$path" "Nombre inválido: tiene que ser NNNN_nombre.sql (ej. 0025_agrega_columna.sql)."
     continue
   fi
   num="${BASH_REMATCH[1]}"

@@ -6,8 +6,12 @@ namespace App\Repositories;
 
 use PDO;
 
-// Fechas de la agenda (parciales y finales) por (usuario, materia). Ver
+// Fechas de parciales de la agenda por (usuario, materia). Ver
 // database/migrations/0009_exam_dates.sql para el significado de cada columna.
+// Las fechas de final no van acá: son las mesas de la inscripción
+// (enrollment_finals.exam_date), las mismas que se cargan en el modal de la
+// materia (ver 0016_final_dates_in_enrollments.sql). Las filas 'final' que quedan
+// son de materias sin inscripción y no se muestran.
 final class ExamDateRepository
 {
     public const MAX_PARTIALS = 10;
@@ -23,7 +27,7 @@ final class ExamDateRepository
             'SELECT ed.id, s.code AS subject_code, ed.kind, ed.partial_number, ed.attempt_number, ed.exam_date
              FROM exam_dates ed
              JOIN subjects s ON s.id = ed.subject_id
-             WHERE ed.user_id = :uid
+             WHERE ed.user_id = :uid AND ed.kind = \'parcial\'
              ORDER BY ed.exam_date, ed.id'
         );
         $stmt->execute(['uid' => $userId]);
@@ -36,7 +40,7 @@ final class ExamDateRepository
             'SELECT ed.id, s.code AS subject_code, ed.kind, ed.partial_number, ed.attempt_number, ed.exam_date
              FROM exam_dates ed
              JOIN subjects s ON s.id = ed.subject_id
-             WHERE ed.user_id = :uid AND ed.id = :id'
+             WHERE ed.user_id = :uid AND ed.id = :id AND ed.kind = \'parcial\''
         );
         $stmt->execute(['uid' => $userId, 'id' => $id]);
         $row = $stmt->fetch();
@@ -44,25 +48,8 @@ final class ExamDateRepository
     }
 
     // Un parcial tiene una sola fecha por instancia: si ya existe se pisa la fecha.
-    // Un final con la misma fecha que otro de la misma materia devuelve el existente.
-    public function save(int $userId, int $subjectId, string $kind, ?int $partialNumber, ?int $attemptNumber, string $date): int
+    public function save(int $userId, int $subjectId, int $partialNumber, int $attemptNumber, string $date): int
     {
-        if ($kind === 'final') {
-            $stmt = $this->pdo->prepare(
-                "SELECT id FROM exam_dates
-                 WHERE user_id = :uid AND subject_id = :sid AND kind = 'final' AND exam_date = :date"
-            );
-            $stmt->execute(['uid' => $userId, 'sid' => $subjectId, 'date' => $date]);
-            $existing = $stmt->fetchColumn();
-            if ($existing !== false) {
-                return (int) $existing;
-            }
-            $this->pdo->prepare(
-                "INSERT INTO exam_dates (user_id, subject_id, kind, exam_date) VALUES (:uid, :sid, 'final', :date)"
-            )->execute(['uid' => $userId, 'sid' => $subjectId, 'date' => $date]);
-            return (int) $this->pdo->lastInsertId();
-        }
-
         $this->pdo->prepare(
             "INSERT INTO exam_dates (user_id, subject_id, kind, partial_number, attempt_number, exam_date)
              VALUES (:uid, :sid, 'parcial', :p, :a, :date)
@@ -73,7 +60,7 @@ final class ExamDateRepository
 
     public function delete(int $userId, int $id): bool
     {
-        $stmt = $this->pdo->prepare('DELETE FROM exam_dates WHERE user_id = :uid AND id = :id');
+        $stmt = $this->pdo->prepare("DELETE FROM exam_dates WHERE user_id = :uid AND id = :id AND kind = 'parcial'");
         $stmt->execute(['uid' => $userId, 'id' => $id]);
         return $stmt->rowCount() > 0;
     }

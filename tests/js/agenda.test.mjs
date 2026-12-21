@@ -1,7 +1,7 @@
 // Tests de los helpers de la agenda de parciales y finales (assets/js/agenda.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { daysUntil, examLabel, gradeFor, needsGrade, nextInstance, resultsWithGrade, relativeLabel, splitAgenda, subjectOptions } from '../../public_html/assets/js/agenda.js';
+import { daysUntil, examLabel, finalEntries, gradeFor, needsGrade, nextInstance, resultsWithFinalDate, resultsWithGrade, resultsWithoutFinalDate, relativeLabel, splitAgenda, subjectOptions } from '../../public_html/assets/js/agenda.js';
 
 const today = new Date(2026, 9, 30); // 30/10/2026
 
@@ -99,4 +99,68 @@ test('la PPS no aparece para cargar fechas (no tiene parciales ni finales)', () 
     { subjectCode: 'PPS', status: 'Faltan notas', schemeConfig: { kind: 'pps', partials: 0 } },
   ]);
   assert.deepEqual(opts.map(o => o.code), ['AM2']);
+});
+
+// --- Finales: una sola fuente de verdad (las mesas de la inscripción) ---
+
+test('los finales de la agenda son las mesas con fecha de cada inscripción', () => {
+  const entries = finalEntries([
+    { subjectCode: 'AM2', finals: [
+      { attemptNumber: 1, grade: 2, examDate: '2026-07-10' },
+      { attemptNumber: 2, grade: null, examDate: '2026-12-10' },
+      { attemptNumber: 3, grade: 4, examDate: null },
+    ] },
+    { subjectCode: 'PDP', finals: [] },
+    null,
+  ]);
+  assert.deepEqual(entries.map(e => [e.id, e.subjectCode, e.kind, e.finalAttempt, e.date]), [
+    ['final:AM2:1', 'AM2', 'final', 1, '2026-07-10'],
+    ['final:AM2:2', 'AM2', 'final', 2, '2026-12-10'],
+  ]);
+});
+
+test('una fecha de final cambiada en el modal sigue mostrando su nota en la agenda', () => {
+  // Antes la agenda buscaba la nota por fecha: si la mesa se movía en el modal,
+  // la agenda la volvía a pedir y guardarla creaba un segundo final.
+  const enrollment = { status: 'Regularizada', partials: {}, finals: [{ attemptNumber: 1, grade: 7, examDate: '2026-07-17' }] };
+  const [entry] = finalEntries([{ subjectCode: 'AM2', ...enrollment }]);
+  assert.equal(entry.date, '2026-07-17');
+  assert.equal(gradeFor(entry, enrollment), 7);
+  assert.equal(needsGrade(entry, enrollment), false);
+});
+
+test('la nota cargada desde la agenda va en la misma mesa', () => {
+  const enrollment = { partials: {}, finals: [
+    { attemptNumber: 1, grade: 2, examDate: '2026-07-10' },
+    { attemptNumber: 2, grade: null, examDate: '2026-12-10' },
+  ] };
+  const entry = finalEntries([{ subjectCode: 'AM2', ...enrollment }])[1];
+  const res = resultsWithGrade(enrollment, entry, 8);
+  assert.deepEqual(res.finals, { 1: { grade: 2, examDate: '2026-07-10' }, 2: { grade: 8, examDate: '2026-12-10' } });
+});
+
+test('agregar un final en la agenda lo agrega como mesa de la materia', () => {
+  const enrollment = { partials: { 1: { 1: 7 } }, finals: [{ attemptNumber: 1, grade: 2, examDate: '2026-07-10' }], checklist: {} };
+  const res = resultsWithFinalDate(enrollment, '2026-12-10');
+  assert.deepEqual(res.finals, { 1: { grade: 2, examDate: '2026-07-10' }, 2: { grade: null, examDate: '2026-12-10' } });
+  assert.deepEqual(res.partials, { 1: { 1: 7 } });
+  assert.equal(res.clearOverride, false, 'agregar una fecha no borra el estado forzado');
+  assert.equal(resultsWithFinalDate(enrollment, '2026-07-10'), null, 'misma fecha: no se duplica');
+  const llena = { finals: [1, 2, 3, 4].map(n => ({ attemptNumber: n, grade: 2, examDate: `2026-0${n}-10` })) };
+  assert.equal(resultsWithFinalDate(llena, '2026-12-10'), null, 'no hay más de 4 mesas');
+  assert.deepEqual(resultsWithFinalDate({ finals: [] }, '2026-12-10').finals, { 1: { grade: null, examDate: '2026-12-10' } });
+});
+
+test('borrar un final de la agenda borra la mesa, o solo la fecha si ya tiene nota', () => {
+  const enrollment = { partials: {}, finals: [
+    { attemptNumber: 1, grade: 2, examDate: '2026-07-10' },
+    { attemptNumber: 2, grade: null, examDate: '2026-12-10' },
+  ] };
+  const [conNota, sinNota] = finalEntries([{ subjectCode: 'AM2', ...enrollment }]);
+  assert.deepEqual(resultsWithoutFinalDate(enrollment, sinNota).finals, {
+    1: { grade: 2, examDate: '2026-07-10' }, 2: { grade: null, examDate: null },
+  });
+  assert.deepEqual(resultsWithoutFinalDate(enrollment, conNota).finals, {
+    1: { grade: 2, examDate: null }, 2: { grade: null, examDate: '2026-12-10' },
+  });
 });

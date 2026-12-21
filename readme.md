@@ -4,7 +4,7 @@ Aplicación para planificar y seguir el avance de la cursada en carreras de la U
 
 ## Acceso
 
-La aplicación está disponible en **[utntracker.com.ar](https://utntracker.com.ar)**. Se ingresa con cuenta de Google; no hace falta instalar nada.
+La aplicación está disponible en **[utntracker.com.ar](https://utntracker.com.ar)**. Se ingresa con cuenta de Google; no hace falta instalar nada. El uso del servicio se rige por los [términos y condiciones](TERMINOS.md) (también publicados en [utntracker.com.ar/terminos](https://utntracker.com.ar/terminos/)).
 
 ## Funcionalidades
 
@@ -13,10 +13,12 @@ La aplicación está disponible en **[utntracker.com.ar](https://utntracker.com.
 - Cálculo automático del estado de cada materia, con opción de forzarlo manualmente.
 - Soporte para electivas y para carreras con título intermedio.
 - Importación de la historia académica del SIU Guaraní (PDF): carga de una vez las materias aprobadas, promocionadas, regularizadas y en curso, con sus notas y recursadas. El PDF se lee en el navegador, no se sube al servidor (se descarga de [Historia académica](https://guarani.frba.utn.edu.ar/autogestion/grado/historia_academica) con el filtro en «Todos»).
+- Sugerencia de fechas de final: al cargar un final se ofrecen las mesas publicadas en las [Fechas de examen](https://guarani.frba.utn.edu.ar/autogestion/grado/fecha_examen) del SIU Guaraní (se actualizan los lunes).
 - Estadísticas de progreso (materias aprobadas, promedio, horas semanales en curso).
 - Horario semanal: días y horas de cada materia en una grilla por bloques (lunes a sábado), cargado a mano o importando el comprobante de inscripción a cursada del SIU (PDF, se lee en el navegador).
 - Cursar con un compañero: pegá el link de su perfil público y te muestra qué materias pueden cursar juntos el próximo cuatrimestre, cuáles solo vos y cuáles solo él o ella.
 - Planificador de cuatrimestres: qué podés cursar el próximo cuatrimestre según tus correlativas, simulación de los cuatrimestres siguientes (qué destraba cada materia) y fecha estimada de egreso, al ritmo actual y con el plan armado.
+- Mejoras y requests: desde el menú de usuario se puede mandar una idea o reportar un error (con sesión iniciada). Se revisan en el panel de admin, que puede pasarlos a un issue de GitHub.
 - Perfil público opcional, para compartir el progreso propio (ver [API.md](API.md) para consumirlo programáticamente).
 
 ## Stack
@@ -70,12 +72,61 @@ Scripts para el servidor (cada uno explica su uso en el comentario del principio
 
 - `bin/deploy.sh`: pull, backup, build y chequeo de que la app responda. Lo usa `.github/workflows/deploy.yml` para deployar solo cuando el CI de `main` pasa.
 - `bin/backup-db.sh`: `mysqldump` comprimido en `backups/`, con retención de 14 días.
+- `bin/check-version.sh`: dice si la app desplegada está en el último commit de `main` (ver abajo).
+- `bin/fetch-exam-dates.php`: trae las mesas de final publicadas en el SIU Guaraní (ver [Fechas de final de Guaraní](#fechas-de-final-de-guaraní)). Corre dentro del contenedor; el servicio `scheduler` lo corre solo los lunes.
+
+### Fechas de final de Guaraní
+
+Al cargar la fecha de un final (en la agenda o en el modal de la materia) la app sugiere las mesas que publica Guaraní en [Fechas de examen](https://guarani.frba.utn.edu.ar/autogestion/grado/fecha_examen). Son solo sugerencias: la fecha se puede escribir a mano igual.
+
+La página es pública (no necesita sesión). `bin/fetch-exam-dates.php` la pide una vez por carrera y plan (`App\Guarani\ExamDateScraper::CAREERS`), toma el código de cada materia del encabezado (`Administración Estratégica del Capital Humano (232073)`, que es `subjects.id`) y reemplaza la tabla `guarani_exam_dates`. Si Guaraní no responde o la página cambió, sale con error sin tocar lo que había. La app las lee de `GET /api/guarani-exam-dates`.
+
+Se actualizan solas: el servicio `scheduler` de `docker-compose.yml` (misma imagen que la app, corriendo `bin/exam-dates-scheduler.php`) las trae los lunes a las 9 (hora de Buenos Aires) y también al arrancar si hace más de una semana que no se traen; si Guaraní no responde, reintenta a las 6 horas. Sus logs: `docker compose logs scheduler`. No hace falta cron en el host.
+
+Para traerlas a mano, el botón «Traer mesas ahora» del [panel de superadmin](#panel-de-superadmin) (con un mínimo de 5 minutos entre corridas), o en el servidor:
+
+```
+docker compose exec -T app php bin/fetch-exam-dates.php --dry-run   # muestra lo que encuentra, sin guardar
+docker compose exec -T app php bin/fetch-exam-dates.php             # guarda
+```
+
+Para sumar una carrera, agregar sus ids de propuesta y plan (los `value` de los desplegables de la página) a `ExamDateScraper::CAREERS`.
+
+Cada corrida (automática, desde el panel o a mano) queda en `guarani_fetch_runs`, también las que fallan, y el panel muestra las últimas. Un lock de MySQL impide dos corridas a la vez. Ojo: `/api/guarani-exam-dates` se cachea una hora, así que las mesas nuevas pueden tardar eso en verse en la app.
+
+### Panel de superadmin
+
+`/admin.html` (con un acceso en el menú de usuario, visible solo para admins) muestra usuarios registrados y métricas de uso: altas y activos por semana, retención por mes de alta, usuarios por carrera, uso de cada función, eventos (importaciones del SIU, Wrapped, pasar de invitado a cuenta), materias más cursadas y más recursadas, dispositivos, el estado del scraper de Guaraní y la lista de usuarios con búsqueda. No muestra notas ni el detalle académico de nadie.
+
+- **Acceso**: solo los `sub` de Google listados en `SUPERADMIN_GOOGLE_SUBS` (ver [`.env.example`](.env.example)). La lista no está en la base, así que no hay forma de volverse admin desde la app. Para cualquier otro, `/api/admin/*` responde 404. El usuario del login de prueba nunca es admin, salvo en `docker-compose.dev.yml`.
+- **Qué se registra** (migración `0017_admin_metrics.sql`): `users.last_seen_at` y `user_activity_days` (un día de uso por fila, como mucho una escritura cada 10 minutos por sesión), `app_events` (nombre del evento y fecha, de una lista cerrada en `EventRepository`; sin usuario si es un invitado) y `admin_audit_log` (qué consultó cada admin y cuándo).
+- Los invitados (datos solo en el navegador) no aparecen en la lista ni en los activos: solo se cuentan, sin identificar, en los eventos.
+
+### Mails
+
+Salen por SMTP (Amazon SES en producción) desde `notificaciones@utntracker.com.ar`, con las variables `MAIL_*` de [`.env.example`](.env.example). Con `MAIL_ENABLED=false` (el valor por defecto, y lo que conviene en staging) no sale ningún mail: solo se anotan en el log.
+
+- **Desde el panel de superadmin**, sección «Mails»: vista previa, mail de prueba a una dirección (sale en el momento) y envío a todos, ahora o programado. Hay un botón que carga un borrador para el Wrapped.
+- **El envío a todos** lo manda el servicio `mailer` de `docker-compose.yml` (`bin/mail-worker.php`), que cada 30 segundos busca envíos que ya tocan y los manda de a `MAIL_RATE_PER_SECOND` por segundo. Cada destinatario queda en `email_deliveries`, así que si el servicio se reinicia a mitad de camino sigue donde quedó sin repetir. Se puede cancelar desde el panel mientras no terminó. Logs: `docker compose logs mailer`.
+- **Bajas**: estos mails son opcionales (novedades, Wrapped) y todos arrancan suscriptos. Cada mail lleva un link «Dejar de recibir estos mails» (y los headers `List-Unsubscribe` para el botón de Gmail), y en la app está el switch «Recibir mails de novedades» en Configuración. Las dos cosas escriben en `email_unsubscribes`, y el envío a todos saltea a quien está ahí. Los avisos críticos de la cuenta, si algún día se agregan, no deben pasar por este filtro.
+
+### Versión
+
+La versión de la app es el **número del último PR mergeado a `main`** (más el commit exacto). `bin/deploy.sh` la saca de git y la pasa al build como `APP_VERSION`/`APP_COMMIT`; `docker/version-assets.php` la escribe en `/version.json` y en `index.html`. Un `docker compose up -d --build` a mano no la calcula y queda `dev`, así que para redeployar usá `bin/deploy.sh prod`.
+
+Dónde verla y cómo saber si está al día:
+
+- **En la app**: al pie de Configuración ("Versión 82 (abc1234)"). Si el servidor ya tiene una más nueva que la que cargó la pestaña o la PWA instalada, aparece "Hay una versión nueva: recargar".
+- **Consola del navegador**: `APP_VERSION` es la versión con la que cargó la página, y `await utnVersion()` compara pestaña, servidor y el último commit de `main` en GitHub, y dice si hay que recargar o si el deploy está pendiente.
+- **Terminal**: `bin/check-version.sh` (o `curl -s https://app.utntracker.com.ar/version.json`). Sale con 0 si el servidor sirve el último commit de `main` y con 1 si no.
+
+Después de mergear, el CI y el deploy tardan unos minutos: hasta entonces es normal que diga desactualizada.
 
 ### Caché
 
 - **HTML**: `Cache-Control: no-cache` (siempre revalida, un deploy se ve al instante).
 - **Assets** (`/assets/*`): en el build de la imagen, `docker/version-assets.php` agrega `?v=<hash>` a cada CSS/JS/imagen referenciado desde los HTML y genera un import map para los módulos JS. Apache sirve esas URLs con `max-age=31536000, immutable` (ver `docker/apache-vhost.conf`). En desarrollo no se versiona nada.
-- **API**: todo `/api/*` sale con `no-store`, salvo el catálogo que es igual para todos (`/api/careers`, `/api/careers/{code}/curriculum`, `/api/evaluation-schemes`), que sale con `public, max-age=300, s-maxage=86400`.
+- **API**: todo `/api/*` sale con `no-store`, salvo el catálogo que es igual para todos (`/api/careers`, `/api/careers/{code}/curriculum`, `/api/evaluation-schemes`), que sale con `public, max-age=300, s-maxage=86400`, y `/api/guarani-exam-dates`, con `public, max-age=3600, s-maxage=3600` (cambia cuando corre el scheduler de los lunes).
 
 ## Landing (`site/`)
 
@@ -89,7 +140,7 @@ El esquema y los datos de carreras viven en `database/migrations/`, en archivos 
 
 Para cambiar el esquema o los datos de una carrera:
 
-1. Crear el archivo siguiente, por ejemplo `0015_agrega_columna_x.sql`. Nunca editar uno ya aplicado: no se vuelve a correr. El CI (`bin/check-migrations.sh`) falla si un cambio modifica, borra o renombra una migración existente.
+1. Crear el archivo siguiente, por ejemplo `0025_agrega_columna_x.sql`. Nunca editar uno ya aplicado: no se vuelve a correr. El CI (`bin/check-migrations.sh`) falla si un cambio modifica, borra o renombra una migración existente.
 2. Probarlo localmente (`php bin/migrate.php`) y commitearlo.
 3. Al redeployar se aplica sola.
 
@@ -124,5 +175,6 @@ Este proyecto usó fuertemente inteligencia artificial en su desarrollo, con int
 
 ## Licencia
 
-UTN-Tracker es software libre bajo la [GNU Affero General Public License v3.0](LICENSE). Podés usar, estudiar y modificar el código. Si lo redistribuís o lo ofrecés como servicio en la web, tenés que publicar el código fuente completo, con tus cambios, bajo la misma licencia.
+UTN-Tracker es software libre bajo la [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Podés usarlo, estudiarlo, modificarlo y redistribuirlo, pero si publicás una versión modificada, incluso como servicio web, tenés que compartir su código fuente bajo la misma licencia.
 
+Copyright © 2025-2026 Federico Scalise Giussani. Como término adicional de la licencia (sección 7b), toda versión derivada tiene que conservar en su interfaz un crédito visible al proyecto original con enlace a este repositorio. El detalle está en [NOTICE](NOTICE).

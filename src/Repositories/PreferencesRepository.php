@@ -105,6 +105,20 @@ final class PreferencesRepository
             $params['active_career_id'] = $careerId;
         }
 
+        // emailNews no es una columna de user_preferences: la baja de los mails
+        // opcionales vive en email_unsubscribes, que es la misma tabla que usa el link
+        // "Darme de baja" de cada mail. Así el link y el switch de Configuración quedan
+        // siempre de acuerdo.
+        if (array_key_exists('emailNews', $fields)) {
+            if (!is_bool($fields['emailNews'])) {
+                Response::error('invalid_emailNews', 422);
+            }
+            $sql = $fields['emailNews']
+                ? 'DELETE FROM email_unsubscribes WHERE user_id = :uid'
+                : 'INSERT IGNORE INTO email_unsubscribes (user_id) VALUES (:uid)';
+            $this->pdo->prepare($sql)->execute(['uid' => $userId]);
+        }
+
         if ($sets !== []) {
             $sql = 'UPDATE user_preferences SET ' . implode(', ', $sets) . ' WHERE user_id = :uid';
             $this->pdo->prepare($sql)->execute($params);
@@ -122,6 +136,9 @@ final class PreferencesRepository
             $activeCareerCode = $stmt->fetchColumn() ?: null;
         }
 
+        $unsubscribed = $this->pdo->prepare('SELECT 1 FROM email_unsubscribes WHERE user_id = :uid');
+        $unsubscribed->execute(['uid' => (int) $row['user_id']]);
+
         return [
             'activeCareerCode' => $activeCareerCode,
             'showCorrelativas' => (bool) $row['show_correlativas'],
@@ -137,6 +154,8 @@ final class PreferencesRepository
             'yearStarted' => $row['year_started'] !== null ? (int) $row['year_started'] : null,
             'isPublic' => (bool) $row['is_public'],
             'shareToken' => $row['share_token'],
+            // Mails opcionales (novedades, Wrapped). Por defecto todos están suscriptos.
+            'emailNews' => $unsubscribed->fetchColumn() === false,
         ];
     }
 

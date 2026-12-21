@@ -11,9 +11,11 @@ use App\Repositories\EnrollmentRepository;
 use App\Repositories\ExamDateRepository;
 use PDO;
 
-// Agenda: fechas de parciales (con su instancia) y de finales. Se pueden cargar
-// para cualquier instancia aunque el usuario no tenga que rendirla (las fechas de
-// recuperatorios se suelen dar todas juntas a principio de año).
+// Agenda: fechas de parciales (con su instancia). Se pueden cargar para cualquier
+// instancia aunque el usuario no tenga que rendirla (las fechas de recuperatorios
+// se suelen dar todas juntas a principio de año). Las fechas de final son las mesas
+// de la inscripción y se guardan con PUT /api/enrollments/{code}/results, igual que
+// desde el modal de la materia: acá se rechazan para no tener dos copias.
 final class ExamDateController
 {
     public function __construct(private PDO $pdo)
@@ -41,8 +43,12 @@ final class ExamDateController
             Response::error($parsed, 422);
         }
 
+        if ($parsed['kind'] === 'final') {
+            Response::error('final_dates_belong_to_enrollment', 422);
+        }
+
         $repo = new ExamDateRepository($this->pdo);
-        $id = $repo->save($userId, $subjectId, $parsed['kind'], $parsed['partialNumber'], $parsed['attemptNumber'], $parsed['date']);
+        $id = $repo->save($userId, $subjectId, $parsed['partialNumber'], $parsed['attemptNumber'], $parsed['date']);
         Response::json($repo->find($userId, $id), 201);
     }
 

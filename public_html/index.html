@@ -7,6 +7,9 @@
 		<!-- La app no se indexa; la página pública es la landing de utntracker.com.ar (site/). -->
 		<meta name="robots" content="noindex">
 		<meta name="color-scheme" content="light dark">
+		<!-- Versión de la app = número del último PR mergeado a main. En el build de Docker
+		     docker/version-assets.php completa content y data-commit (ver assets/js/version.js). -->
+		<meta name="app-version" content="dev" data-commit="">
 		<!-- Color de la barra del navegador / de la app instalada. El script de abajo y
 		     theme.js lo ajustan al tema elegido (claro #f8f9fa, oscuro #16191d). -->
 		<meta name="theme-color" content="#f8f9fa">
@@ -40,15 +43,19 @@
 		<link rel="modulepreload" href="assets/js/planner.js">
 		<link rel="modulepreload" href="assets/js/subjectLayouts.js">
 		<link rel="modulepreload" href="assets/js/agenda.js">
+		<link rel="modulepreload" href="assets/js/guaraniExamDates.js">
 		<link rel="modulepreload" href="assets/js/schedule.js">
 		<link rel="modulepreload" href="assets/js/together.js">
+		<link rel="modulepreload" href="assets/js/feedback.js">
 		<link rel="modulepreload" href="assets/js/statusEngine.js">
 		<link rel="modulepreload" href="assets/js/siuImport.js">
+		<link rel="modulepreload" href="assets/js/track.js">
 		<link rel="modulepreload" href="assets/js/pdfText.js">
 		<link rel="modulepreload" href="assets/js/theme.js">
 		<link rel="modulepreload" href="assets/js/pwa.js">
 		<link rel="modulepreload" href="assets/js/ui.js">
 		<link rel="modulepreload" href="assets/js/router.js">
+		<link rel="modulepreload" href="assets/js/version.js">
 	</head>
 	<body>
 		<div class="container-fluid">
@@ -101,10 +108,13 @@
 								<div class="small text-body-secondary" id="user-menu-email">Tu progreso se guarda solo en este navegador.</div>
 							</li>
 							<li><hr class="dropdown-divider"></li>
-							<li><button type="button" class="dropdown-item" id="menu-signin" data-bs-toggle="modal" data-bs-target="#profileModal"><i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>Iniciar sesión</button></li>
-							<li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#profileModal"><i class="bi bi-person me-2" aria-hidden="true"></i>Perfil y carreras</button></li>
+							<li><button type="button" class="dropdown-item" id="menu-signin" data-bs-toggle="modal" data-bs-target="#settingsModal" data-settings-open="cuenta"><i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>Iniciar sesión</button></li>
+							<li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#settingsModal" data-settings-open="carrera"><i class="bi bi-person me-2" aria-hidden="true"></i>Perfil y carreras</button></li>
 							<li><button type="button" class="dropdown-item" id="menu-together" data-bs-toggle="modal" data-bs-target="#togetherModal"><i class="bi bi-people me-2" aria-hidden="true"></i>Cursar con un compañero</button></li>
-							<li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#settingsModal"><i class="bi bi-gear me-2" aria-hidden="true"></i>Configuración y ayuda</button></li>
+							<li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#settingsModal"><i class="bi bi-gear me-2" aria-hidden="true"></i>Configuración</button></li>
+							<li><button type="button" class="dropdown-item" id="menu-feedback" data-bs-toggle="modal" data-bs-target="#feedbackModal"><i class="bi bi-chat-square-text me-2" aria-hidden="true"></i>Mejoras y requests</button></li>
+							<!-- Solo para superadmins (ver src/Auth/Superadmin.php y auth.js). -->
+							<li class="d-none" id="menu-admin-item"><a class="dropdown-item" href="admin.html"><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Panel de admin</a></li>
 							<li class="menu-signed-in d-none"><hr class="dropdown-divider"></li>
 							<li class="menu-signed-in d-none"><button type="button" class="dropdown-item text-danger" id="menu-signout"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</button></li>
 						</ul>
@@ -339,147 +349,237 @@
 		</div>
 
 		<!-- Profile / Auth modal (HTML only - JS to be implemented later) -->
-		<div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
+		<!-- Mejoras y requests (assets/js/feedback.js): con sesión, el formulario; en modo
+		     invitado, el aviso para iniciar sesión (lo alterna auth.js). -->
+		<div class="modal fade" id="feedbackModal" tabindex="-1" aria-labelledby="feedbackModalLabel" aria-hidden="true">
 		  <div class="modal-dialog modal-dialog-centered">
 			<div class="modal-content">
 			  <div class="modal-header">
-				<h5 class="modal-title" id="profileModalLabel">Cuenta / Perfil</h5>
+				<h5 class="modal-title" id="feedbackModalLabel">Mejoras y requests</h5>
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
 			  </div>
-			  <div class="modal-body">
-				<!-- Note: JS will show/hide sections depending on auth state -->
-				<!-- Sign-in section -->
-				<div id="profile-signin" class="auth-section">
-				  <h6>Iniciar sesión</h6>
-				  <div class="mb-2">
-					<!-- Google Identity Services renderiza acá su botón oficial (ver assets/js/auth.js) -->
-					<div id="google-signin-btn" class="d-flex justify-content-center mb-2"></div>
-				  </div>
-				  <div class="d-flex justify-content-center">
-					<button id="mock-signin-btn" type="button" class="btn btn-outline-secondary btn-sm d-none">Continuar como usuario de prueba</button>
-				  </div>
-				</div>
-				<!-- User info section (visible when logged in) -->
-				<div id="profile-user" class="auth-section d-none">
-				  <h6>Sesión iniciada</h6>
-				  <div class="mb-2"><strong id="profile-user-name">Nombre</strong></div>
-				  <div class="mb-2 text-muted" id="profile-user-email">email@ejemplo.com</div>
-				  <div class="d-flex gap-2">
-					<button id="profile-signout-btn" class="btn btn-outline-danger">Cerrar sesión</button>
-					<button id="profile-sync-btn" class="btn btn-outline-secondary">Sincronizar ahora</button>
-				  </div>
-				  <div class="mt-3"><small class="text-muted">Cuando inicies sesión, podrás sincronizar tu tablero entre dispositivos.</small></div>
-				</div>
-				<!-- Importar la historia académica del SIU (assets/js/siuImport.js) -->
-				<hr class="my-3">
-				<div class="d-flex flex-wrap align-items-center gap-2">
-				  <div class="me-auto">
-					<div class="small fw-semibold">Historia académica del SIU</div>
-					<div class="form-text mt-0">Cargá de una vez las materias que ya cursaste.</div>
-				  </div>
-				  <button type="button" class="btn btn-outline-primary btn-sm" id="profile-siu-import" data-bs-toggle="modal" data-bs-target="#siuImportModal">
-					<i class="bi bi-file-earmark-arrow-up me-1" aria-hidden="true"></i>Importar del SIU
-				  </button>
-				</div>
-				<!-- Year started input (always visible, persisted locally) -->
-				<hr class="my-3">
-				<div class="mb-2">
-				  <label class="form-label small" for="profile-year-started">Año de ingreso</label>
-				  <input id="profile-year-started" type="number" min="1990" max="2099" step="1" class="form-control" placeholder="Ej: 2020" />
-				  <div class="form-text">Año en el que aprobó el TIVU (para calcular antigüedad).</div>
-				</div>
-				<!-- Mis carreras: anotarse/darse de baja. Darse de baja NO borra las notas ya
-				     cargadas (están linkeadas a la materia, no a la carrera). -->
-				<hr class="my-3">
-				<div class="mb-2">
-				  <label class="form-label small mb-1">Mis carreras</label>
-				  <div class="table-responsive">
-					<table class="table table-sm table-hover stats-table mb-0">
-					  <tbody id="careers-table-body">
-						<!-- Filas generadas por JS -->
-					  </tbody>
-					</table>
-				  </div>
-				</div>
+			  <div class="modal-body menu-signed-out">
+				<p class="mb-3">¿Tenés una idea o encontraste un error? Iniciá sesión para mandarlo, así podemos responderte si hace falta.</p>
+				<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#settingsModal" data-settings-open="cuenta"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Iniciar sesión</button>
 			  </div>
-			  <div class="modal-footer">
-				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-			  </div>
+			  <form id="feedback-form" class="menu-signed-in d-none" novalidate>
+				<div class="modal-body">
+				  <p class="small text-body-secondary">¿Una idea para mejorar la app o algo que no anda? Contanos. Lo leemos todo, aunque no siempre podamos responder.</p>
+				  <div class="form-label mb-1" id="feedback-kind-label">¿De qué se trata?</div>
+				  <div class="btn-group w-100 mb-3" role="radiogroup" aria-labelledby="feedback-kind-label">
+					<input type="radio" class="btn-check" name="feedback-kind" id="feedback-kind-idea" value="idea" checked>
+					<label class="btn btn-outline-secondary" for="feedback-kind-idea"><i class="bi bi-lightbulb me-1" aria-hidden="true"></i>Idea</label>
+					<input type="radio" class="btn-check" name="feedback-kind" id="feedback-kind-bug" value="bug">
+					<label class="btn btn-outline-secondary" for="feedback-kind-bug"><i class="bi bi-bug me-1" aria-hidden="true"></i>Error</label>
+					<input type="radio" class="btn-check" name="feedback-kind" id="feedback-kind-other" value="other">
+					<label class="btn btn-outline-secondary" for="feedback-kind-other"><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Otra cosa</label>
+				  </div>
+				  <label class="form-label mb-1" for="feedback-message">Mensaje</label>
+				  <textarea class="form-control" id="feedback-message" rows="5" maxlength="2000" required placeholder="Ej.: estaría bueno poder exportar el horario al calendario del celular."></textarea>
+				  <div class="d-flex justify-content-between form-text">
+					<span>Se adjunta la versión de la app y la carrera que tenés abierta.</span>
+					<span id="feedback-count">0/2000</span>
+				  </div>
+				  <div class="alert alert-danger py-2 small mt-2 mb-0 d-none" id="feedback-error" role="alert"></div>
+				</div>
+				<div class="modal-footer">
+				  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+				  <button type="submit" class="btn btn-primary" id="feedback-submit"><i class="bi bi-send me-1" aria-hidden="true"></i>Enviar</button>
+				</div>
+			  </form>
 			</div>
 		  </div>
 		</div>
 
-		<!-- Settings modal -->
+		<!-- Configuración (assets/js/settings.js): modal grande con secciones. En escritorio,
+		     menú a la izquierda y contenido a la derecha; en el celular (pantalla completa),
+		     primero la lista de secciones y después la sección elegida. Ruta: #configuracion
+		     y #configuracion/<sección> (ver router.js). Los ids de adentro son los mismos de
+		     siempre, así index.js, auth.js, theme.js, pwa.js y version.js no cambian. -->
 		<div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
-		  <div class="modal-dialog modal-dialog-centered">
+		  <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-lg-down settings-dialog">
 			<div class="modal-content">
 			  <div class="modal-header">
+				<button type="button" class="btn btn-link text-body p-0 me-2 d-none" id="settings-back" aria-label="Volver a las secciones"><i class="bi bi-chevron-left fs-5" aria-hidden="true"></i></button>
 				<h5 class="modal-title" id="settingsModalLabel">Configuración</h5>
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
 			  </div>
-			  <div class="modal-body">
-				<!-- Tema (antes en la barra superior). Los botones los maneja assets/js/theme.js
-				     por el atributo data-theme-value. -->
-				<div class="mb-3">
-				  <div class="form-label mb-1" id="settings-theme-label">Tema</div>
-				  <div class="btn-group w-100 theme-picker" role="group" aria-labelledby="settings-theme-label">
-					<button type="button" class="btn btn-outline-secondary" data-theme-value="light"><i class="bi bi-sun me-1" aria-hidden="true"></i>Claro</button>
-					<button type="button" class="btn btn-outline-secondary" data-theme-value="dark"><i class="bi bi-moon-stars me-1" aria-hidden="true"></i>Oscuro</button>
-					<button type="button" class="btn btn-outline-secondary" data-theme-value="auto"><i class="bi bi-circle-half me-1" aria-hidden="true"></i>Automático</button>
-				  </div>
+			  <div class="modal-body p-0">
+				<div class="settings-layout" data-view="section">
+				<nav class="settings-nav list-group list-group-flush" aria-label="Secciones de configuración">
+				  <button type="button" class="list-group-item list-group-item-action settings-nav-item" data-settings-nav="cuenta" data-settings-title="Cuenta">
+					<i class="bi bi-person-circle settings-nav-icon" aria-hidden="true"></i>
+					<span class="settings-nav-text"><span class="settings-nav-title">Cuenta</span><span class="settings-nav-desc">Sesión y tablero público</span></span>
+					<i class="bi bi-chevron-right settings-nav-chevron" aria-hidden="true"></i>
+				  </button>
+				  <button type="button" class="list-group-item list-group-item-action settings-nav-item" data-settings-nav="carrera" data-settings-title="Carrera">
+					<i class="bi bi-mortarboard settings-nav-icon" aria-hidden="true"></i>
+					<span class="settings-nav-text"><span class="settings-nav-title">Carrera</span><span class="settings-nav-desc">Carreras, año de ingreso y SIU</span></span>
+					<i class="bi bi-chevron-right settings-nav-chevron" aria-hidden="true"></i>
+				  </button>
+				  <button type="button" class="list-group-item list-group-item-action settings-nav-item" data-settings-nav="tablero" data-settings-title="Tablero">
+					<i class="bi bi-grid-3x3-gap settings-nav-icon" aria-hidden="true"></i>
+					<span class="settings-nav-text"><span class="settings-nav-title">Tablero</span><span class="settings-nav-desc">Tema y qué se ve en el tablero</span></span>
+					<i class="bi bi-chevron-right settings-nav-chevron" aria-hidden="true"></i>
+				  </button>
+				  <button type="button" class="list-group-item list-group-item-action settings-nav-item" data-settings-nav="notificaciones" data-settings-title="Notificaciones">
+					<i class="bi bi-bell settings-nav-icon" aria-hidden="true"></i>
+					<span class="settings-nav-text"><span class="settings-nav-title">Notificaciones</span><span class="settings-nav-desc">Mails de novedades</span></span>
+					<i class="bi bi-chevron-right settings-nav-chevron" aria-hidden="true"></i>
+				  </button>
+				  <button type="button" class="list-group-item list-group-item-action settings-nav-item" data-settings-nav="app" data-settings-title="App y ayuda">
+					<i class="bi bi-info-circle settings-nav-icon" aria-hidden="true"></i>
+					<span class="settings-nav-text"><span class="settings-nav-title">App y ayuda</span><span class="settings-nav-desc">Instalar, ayuda, mejoras y versión</span></span>
+					<i class="bi bi-chevron-right settings-nav-chevron" aria-hidden="true"></i>
+				  </button>
+				</nav>
+				<div class="settings-content">
+				  <section class="settings-section" data-settings-section="cuenta" aria-labelledby="settings-h-cuenta" hidden>
+					<h6 class="settings-section-title" id="settings-h-cuenta">Cuenta</h6>
+						<!-- Sign-in section -->
+						<div id="profile-signin" class="auth-section">
+						  <p class="small text-body-secondary">Iniciá sesión para guardar tu tablero en la nube y usarlo en todos tus dispositivos.</p>
+						  <div class="mb-2">
+							<!-- Google Identity Services renderiza acá su botón oficial (ver assets/js/auth.js) -->
+							<div id="google-signin-btn" class="d-flex justify-content-center mb-2"></div>
+						  </div>
+						  <div class="d-flex justify-content-center">
+							<button id="mock-signin-btn" type="button" class="btn btn-outline-secondary btn-sm d-none">Continuar como usuario de prueba</button>
+						  </div>
+						</div>
+						<!-- User info section (visible when logged in) -->
+						<div id="profile-user" class="auth-section d-none">
+						  				  <div class="mb-2"><strong id="profile-user-name">Nombre</strong></div>
+						  <div class="mb-2 text-muted" id="profile-user-email">email@ejemplo.com</div>
+						  <div class="d-flex gap-2">
+							<button id="profile-signout-btn" class="btn btn-outline-danger">Cerrar sesión</button>
+							<button id="profile-sync-btn" class="btn btn-outline-secondary">Sincronizar ahora</button>
+						  </div>
+						  <div class="mt-2"><small class="text-muted">Tu tablero se sincroniza entre tus dispositivos.</small></div>
+						</div>
+					<hr class="my-3">
+						<!-- Mostrar públicamente toggle (syncs with Firebase) -->
+						<div class="form-check form-switch mb-3">
+						  <input class="form-check-input" type="checkbox" id="settings-share-toggle">
+						  <label class="form-check-label" for="settings-share-toggle">Compartir públicamente</label>
+						  <div class="form-text" id="settings-share-note">Activa para compartir tu tablero públicamente. Requiere iniciar sesión.</div>
+						  <div class="mt-2 small">
+							<span id="settings-share-link-wrap" style="display:none;">
+							  Enlace público: <a href="#" id="settings-share-link" target="_blank" rel="noopener"></a>
+							</span>
+						  </div>
+						</div>
+				  </section>
+				  <section class="settings-section" data-settings-section="carrera" aria-labelledby="settings-h-carrera" hidden>
+					<h6 class="settings-section-title" id="settings-h-carrera">Carrera</h6>
+						<!-- Mis carreras: anotarse/darse de baja. Darse de baja NO borra las notas ya
+						     cargadas (están linkeadas a la materia, no a la carrera). -->
+										<div class="mb-2">
+						  <label class="form-label small mb-1">Mis carreras</label>
+						  <div class="table-responsive">
+							<table class="table table-sm table-hover stats-table mb-0">
+							  <tbody id="careers-table-body">
+								<!-- Filas generadas por JS -->
+							  </tbody>
+							</table>
+						  </div>
+						</div>
+						<!-- Year started input (always visible, persisted locally) -->
+										<div class="mb-2">
+						  <label class="form-label small" for="profile-year-started">Año de ingreso</label>
+						  <input id="profile-year-started" type="number" min="1990" max="2099" step="1" class="form-control" placeholder="Ej: 2020" />
+						  <div class="form-text">Año en el que aprobó el TIVU (para calcular antigüedad).</div>
+						</div>
+					<hr class="my-3">
+						<!-- Importar la historia académica del SIU (assets/js/siuImport.js) -->
+										<div class="d-flex flex-wrap align-items-center gap-2">
+						  <div class="me-auto">
+							<div class="small fw-semibold">Historia académica del SIU</div>
+							<div class="form-text mt-0">Cargá de una vez las materias que ya cursaste.</div>
+						  </div>
+						  <button type="button" class="btn btn-outline-primary btn-sm" id="profile-siu-import" data-bs-toggle="modal" data-bs-target="#siuImportModal">
+							<i class="bi bi-file-earmark-arrow-up me-1" aria-hidden="true"></i>Importar del SIU
+						  </button>
+						</div>
+				  </section>
+				  <section class="settings-section" data-settings-section="tablero" aria-labelledby="settings-h-tablero" hidden>
+					<h6 class="settings-section-title" id="settings-h-tablero">Tablero</h6>
+						<!-- Tema (antes en la barra superior). Los botones los maneja assets/js/theme.js
+						     por el atributo data-theme-value. -->
+						<div class="mb-3">
+						  <div class="form-label mb-1" id="settings-theme-label">Tema</div>
+						  <div class="btn-group w-100 theme-picker" role="group" aria-labelledby="settings-theme-label">
+							<button type="button" class="btn btn-outline-secondary" data-theme-value="light"><i class="bi bi-sun me-1" aria-hidden="true"></i>Claro</button>
+							<button type="button" class="btn btn-outline-secondary" data-theme-value="dark"><i class="bi bi-moon-stars me-1" aria-hidden="true"></i>Oscuro</button>
+							<button type="button" class="btn btn-outline-secondary" data-theme-value="auto"><i class="bi bi-circle-half me-1" aria-hidden="true"></i>Automático</button>
+						  </div>
+						</div>
+						<!-- Orden de materias: plan oficial, órdenes sugeridos de la carrera (ej. Franja
+						     Morada) o "Mi plan" (una columna por año según el planificador). Ver subjectLayouts.js y syncSubjectLayoutControls en index.js. -->
+						<div id="settings-subject-layout-wrap" class="mb-3 d-none">
+						  <label class="form-label mb-1" for="settings-subject-layout">Orden de materias</label>
+						  <div class="d-flex gap-2">
+							<select class="form-select" id="settings-subject-layout"></select>
+							<button type="button" class="btn btn-outline-secondary text-nowrap d-none" id="settings-subject-layout-planner"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>Abrir planificador</button>
+						  </div>
+						  <div class="form-text" id="settings-subject-layout-note">Solo cambia en qué columna se ve cada materia. Con "Mi plan", una columna por año según lo que armaste en el planificador. Las correlativas y el título intermedio no cambian.</div>
+						</div>
+						<!-- Título intermedio (antes en la barra superior): solo se ve si la carrera
+						     tiene título intermedio (ver syncIntermediateTitleState en index.js). -->
+						<div id="settings-intermediate-title-wrap" class="form-check form-switch mb-3 d-none">
+						  <input class="form-check-input" type="checkbox" id="settings-intermediate-title" role="switch">
+						  <label class="form-check-label" for="settings-intermediate-title">Ver solo hasta el título intermedio</label>
+						  <div class="form-text">Muestra el tablero hasta el título intermedio de la carrera.</div>
+						</div>
+						<!-- Mostrar correlativas toggle -->
+						<div class="form-check form-switch mb-3">
+						  <input class="form-check-input" type="checkbox" id="settings-correlativas" role="switch" checked>
+						  <label class="form-check-label" for="settings-correlativas">Mostrar correlativas</label>
+						  <div class="form-text">Muestra las flechas de correlativas al pasar el cursor sobre las materias.</div>
+						</div>
+						<!-- Ver estado de materias toggle -->
+						<div class="form-check form-switch mb-3">
+						  <input class="form-check-input" type="checkbox" id="settings-show-status" role="switch">
+						  <label class="form-check-label" for="settings-show-status">Ver estado de materias</label>
+						  <div class="form-text">Muestra el estado debajo de cada materia en el tablero.</div>
+						</div>
+				  </section>
+				  <section class="settings-section" data-settings-section="notificaciones" aria-labelledby="settings-h-notificaciones" hidden>
+					<h6 class="settings-section-title" id="settings-h-notificaciones">Notificaciones</h6>
+						<!-- Mails opcionales: novedades y Wrapped (user_preferences.emailNews, lo maneja index.js). -->
+						<div class="form-check form-switch mb-3">
+						  <input class="form-check-input" type="checkbox" id="settings-email-news" role="switch" disabled>
+						  <label class="form-check-label" for="settings-email-news">Recibir mails de novedades</label>
+						  <div class="form-text" id="settings-email-news-note">Novedades de la app y tu Wrapped de fin de año. Los avisos importantes de tu cuenta te llegan igual. Requiere iniciar sesión.</div>
+						</div>
+				  </section>
+				  <section class="settings-section" data-settings-section="app" aria-labelledby="settings-h-app" hidden>
+					<h6 class="settings-section-title" id="settings-h-app">App y ayuda</h6>
+						<!-- Instalar la app (PWA): lo muestra assets/js/pwa.js solo si el navegador la
+						     puede instalar (botón) o si es iPhone/iPad (instrucciones manuales). -->
+						<div id="settings-install-wrap" class="mb-3 d-none">
+						  <div class="form-label mb-1">App</div>
+						  <button type="button" class="btn btn-outline-primary w-100 d-none" id="settings-install-btn"><i class="bi bi-download me-1" aria-hidden="true"></i>Instalar UTN Tracker</button>
+						  <div class="form-text mt-0 d-none" id="settings-install-ios">Para instalarla en el iPhone o iPad: tocá <i class="bi bi-box-arrow-up" aria-label="Compartir"></i> <strong>Compartir</strong> y después <strong>Agregar a inicio</strong>.</div>
+						</div>
+						<div class="mb-3">
+						  <div class="form-label mb-1">Ayuda y sugerencias</div>
+						  <div class="d-flex flex-wrap gap-2">
+							<!-- Cambian de este modal al de ayuda o al de mejoras. -->
+							<button type="button" class="btn btn-outline-secondary" id="btn-help" data-bs-toggle="modal" data-bs-target="#helpModal"><i class="bi bi-question-circle me-1" aria-hidden="true"></i>Cómo se usa</button>
+							<button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#feedbackModal"><i class="bi bi-chat-square-text me-1" aria-hidden="true"></i>Mejoras y requests</button>
+						<a class="btn btn-outline-secondary" href="https://utntracker.com.ar/terminos/" target="_blank" rel="noopener"><i class="bi bi-file-text me-1" aria-hidden="true"></i>Términos y condiciones</a>
+						  </div>
+						</div>
+						<!-- Versión de la app (la llena assets/js/version.js). Si el servidor ya tiene
+						     una más nueva que la de esta pestaña, aparece el botón para recargar. -->
+						<div class="small text-body-secondary d-flex align-items-center flex-wrap gap-2">
+						  <span id="settings-version">Versión dev</span>
+						  <button type="button" class="btn btn-link btn-sm p-0 d-none" id="settings-version-reload"><i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Hay una versión nueva: recargar</button>
+						</div>
+				  </section>
 				</div>
-				<!-- Instalar la app (PWA): lo muestra assets/js/pwa.js solo si el navegador la
-				     puede instalar (botón) o si es iPhone/iPad (instrucciones manuales). -->
-				<div id="settings-install-wrap" class="mb-3 d-none">
-				  <div class="form-label mb-1">App</div>
-				  <button type="button" class="btn btn-outline-primary w-100 d-none" id="settings-install-btn"><i class="bi bi-download me-1" aria-hidden="true"></i>Instalar UTN Tracker</button>
-				  <div class="form-text mt-0 d-none" id="settings-install-ios">Para instalarla en el iPhone o iPad: tocá <i class="bi bi-box-arrow-up" aria-label="Compartir"></i> <strong>Compartir</strong> y después <strong>Agregar a inicio</strong>.</div>
 				</div>
-				<!-- Título intermedio (antes en la barra superior): solo se ve si la carrera
-				     tiene título intermedio (ver syncIntermediateTitleState en index.js). -->
-				<div id="settings-intermediate-title-wrap" class="form-check form-switch mb-3 d-none">
-				  <input class="form-check-input" type="checkbox" id="settings-intermediate-title" role="switch">
-				  <label class="form-check-label" for="settings-intermediate-title">Ver solo hasta el título intermedio</label>
-				  <div class="form-text">Muestra el tablero hasta el título intermedio de la carrera.</div>
-				</div>
-				<!-- Orden de materias: plan oficial, órdenes sugeridos de la carrera (ej. Franja
-				     Morada) o "Mi plan" (una columna por año según el planificador). Ver subjectLayouts.js y syncSubjectLayoutControls en index.js. -->
-				<div id="settings-subject-layout-wrap" class="mb-3 d-none">
-				  <label class="form-label mb-1" for="settings-subject-layout">Orden de materias</label>
-				  <div class="d-flex gap-2">
-					<select class="form-select" id="settings-subject-layout"></select>
-					<button type="button" class="btn btn-outline-secondary text-nowrap d-none" id="settings-subject-layout-planner"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>Abrir planificador</button>
-				  </div>
-				  <div class="form-text" id="settings-subject-layout-note">Solo cambia en qué columna se ve cada materia. Con "Mi plan", una columna por año según lo que armaste en el planificador. Las correlativas y el título intermedio no cambian.</div>
-				</div>
-				<!-- Mostrar correlativas toggle -->
-				<div class="form-check form-switch mb-3">
-				  <input class="form-check-input" type="checkbox" id="settings-correlativas" role="switch" checked>
-				  <label class="form-check-label" for="settings-correlativas">Mostrar correlativas</label>
-				  <div class="form-text">Muestra las flechas de correlativas al pasar el cursor sobre las materias.</div>
-				</div>
-				<!-- Ver estado de materias toggle -->
-				<div class="form-check form-switch mb-3">
-				  <input class="form-check-input" type="checkbox" id="settings-show-status" role="switch">
-				  <label class="form-check-label" for="settings-show-status">Ver estado de materias</label>
-				  <div class="form-text">Muestra el estado debajo de cada materia en el tablero.</div>
-				</div>
-				<!-- Mostrar públicamente toggle (syncs with Firebase) -->
-				<div class="form-check form-switch mb-3">
-				  <input class="form-check-input" type="checkbox" id="settings-share-toggle">
-				  <label class="form-check-label" for="settings-share-toggle">Compartir públicamente</label>
-				  <div class="form-text" id="settings-share-note">Activa para compartir tu tablero públicamente. Requiere iniciar sesión.</div>
-				  <div class="mt-2 small">
-					<span id="settings-share-link-wrap" style="display:none;">
-					  Enlace público: <a href="#" id="settings-share-link" target="_blank" rel="noopener"></a>
-					</span>
-				  </div>
-				</div>
-			  </div>
-			  <div class="modal-footer justify-content-between">
-				<!-- Ayuda (antes en la barra superior): cambia de este modal al de ayuda. -->
-				<button type="button" class="btn btn-outline-secondary" id="btn-help" data-bs-toggle="modal" data-bs-target="#helpModal"><i class="bi bi-question-circle me-1" aria-hidden="true"></i>Ayuda</button>
-				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
 			  </div>
 			</div>
 		  </div>
@@ -578,7 +678,7 @@
 		<!-- Small footer -->
 		<footer class="app-footer mt-3">
 			<div class="container-fluid d-flex justify-content-between align-items-center">
-				<div class="small text-muted">Hecho con amor por <a href="https://scalise.ar" target="_blank" rel="noopener">Federico Scalise Giussani</a></div>
+				<div class="small text-muted">Hecho con amor por <a href="https://scalise.ar" target="_blank" rel="noopener">Federico Scalise Giussani</a> · <a href="https://utntracker.com.ar/terminos/" target="_blank" rel="noopener">Términos y condiciones</a></div>
 				<div>
 					<a class="btn btn-sm btn-outline-secondary github-btn" href="https://github.com/Duplino/UTN-Tracker" target="_blank" rel="noopener" aria-label="Ver repositorio en GitHub">
 						<!-- GitHub mark (small) -->
@@ -664,6 +764,7 @@
 		            </button>
 		          </div>
 		        </form>
+		        <div id="agenda-suggestions" class="mt-2 d-none"></div>
 		        <p id="agenda-no-subjects" class="small text-body-secondary d-none mb-0">Para agregar fechas, empezá a cursar alguna materia desde el tablero.</p>
 		        <div id="agenda-list"></div>
 		      </div>

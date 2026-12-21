@@ -24,7 +24,14 @@ services:
       retries: 20
 
   app:
-    build: .
+    build:
+      context: .
+      # Versión que se ve en la app y en /version.json. La calcula bin/deploy.sh con
+      # git (número del último PR mergeado); con un `docker compose up --build` a mano
+      # queda "dev".
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+        APP_COMMIT: ${APP_COMMIT:-}
     # Nombre con el que Caddy alcanza la app (reverse_proxy <nombre>:80).
     # Staging usa este mismo archivo con APP_CONTAINER_NAME=utntracker-app-staging
     # en su .env, para poder correr los dos en el mismo VPS sin que choquen.
@@ -33,7 +40,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    environment:
+    environment: &app_env
       MYSQL_IP: db
       MYSQL_PORT: 3306
       DB: ${DB:?falta DB en .env}
@@ -43,6 +50,23 @@ services:
       # Login de prueba sin Google (POST /api/auth/mock-login). Apagado salvo que
       # el .env diga "true": se prende en staging, nunca en producción.
       MOCK_AUTH_ENABLED: ${MOCK_AUTH_ENABLED:-false}
+      # Quién entra al panel de superadmin (/admin.html): `sub` de Google separados
+      # por coma (ver src/Auth/Superadmin.php). Vacío = nadie.
+      SUPERADMIN_GOOGLE_SUBS: ${SUPERADMIN_GOOGLE_SUBS:-}
+      # Mails (Amazon SES por SMTP). Sin MAIL_ENABLED=true no sale ningún mail: se
+      # anotan en el log. Ver .env.example.
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-notificaciones@utntracker.com.ar}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-UTN Tracker}
+      MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
+      MAIL_CONFIGURATION_SET: ${MAIL_CONFIGURATION_SET:-}
+      MAIL_RATE_PER_SECOND: ${MAIL_RATE_PER_SECOND:-5}
+      MAIL_UNSUBSCRIBE_SECRET: ${MAIL_UNSUBSCRIBE_SECRET:-}
+      APP_URL: ${APP_URL:-https://app.utntracker.com.ar}
       # La cookie de sesión sale siempre con Secure: el sitio solo se sirve por
       # HTTPS (Caddy/Cloudflare), aunque Apache reciba HTTP plano.
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
@@ -51,6 +75,42 @@ services:
       - caddy_net
     # No se publica ningún puerto al host: Caddy llega por la red compartida
     # usando el nombre del contenedor (APP_CONTAINER_NAME:80).
+
+  # Trae las fechas de final de Guaraní los lunes a las 9 (y al arrancar, si hace más
+  # de una semana que no se traen). Misma imagen que la app, otro proceso: ver
+  # bin/exam-dates-scheduler.php. Logs: docker compose logs scheduler
+  scheduler:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+        APP_COMMIT: ${APP_COMMIT:-}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_started
+    environment: *app_env
+    command: ["php", "bin/exam-dates-scheduler.php"]
+
+  # Manda los envíos a todos que se arman en el panel de admin (ahora o programados).
+  # Misma imagen que la app, otro proceso: ver bin/mail-worker.php.
+  # Logs: docker compose logs mailer
+  mailer:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+        APP_COMMIT: ${APP_COMMIT:-}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_started
+    environment: *app_env
+    command: ["php", "bin/mail-worker.php"]
 
 networks:
   caddy_net:

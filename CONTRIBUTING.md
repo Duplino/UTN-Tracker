@@ -39,7 +39,7 @@
 
 ## Licencia de las contribuciones
 
-UTN-Tracker se distribuye bajo la [GNU AGPL-3.0](LICENSE). Al abrir un pull request aceptás que tu contribución se publique bajo esa misma licencia.
+UTN-Tracker se distribuye bajo la [GNU AGPL-3.0](LICENSE), con el término adicional de crédito que explica [NOTICE](NOTICE). Al abrir un pull request aceptás que tu contribución se publique bajo esa misma licencia.
 
 ## Convivencia
 

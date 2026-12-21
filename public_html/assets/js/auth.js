@@ -51,6 +51,9 @@ function renderUserMenu(user) {
   if (email) email.textContent = user ? (user.email || '') : 'Tu progreso se guarda solo en este navegador.';
   if (signin) signin.closest('li').classList.toggle('d-none', !!user);
   document.querySelectorAll('.menu-signed-in').forEach((el) => el.classList.toggle('d-none', !user));
+  document.querySelectorAll('.menu-signed-out').forEach((el) => el.classList.toggle('d-none', !!user));
+  const adminItem = document.getElementById('menu-admin-item');
+  if (adminItem) adminItem.classList.toggle('d-none', !(user && user.isSuperadmin));
 }
 
 function showSigninSection() {
@@ -116,9 +119,6 @@ export function initAuth({ initialUser = null, mockAuthEnabled = false, onLoginS
     }
 
     showUserSection(currentUser);
-    const profileModal = document.getElementById('profileModal');
-    const profileInstance = profileModal && window.bootstrap ? bootstrap.Modal.getInstance(profileModal) : null;
-    if (profileInstance) profileInstance.hide();
     if (typeof onLoginSuccess === 'function') await onLoginSuccess(currentUser);
     toast(`Sesión iniciada${currentUser && currentUser.name ? ` como ${currentUser.name}` : ''}.`, { variant: 'success' });
   }

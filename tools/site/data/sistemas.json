@@ -517,7 +517,7 @@
                 },
                 {
                     "code": "SEMINT",
-                    "siuCode": 51,
+                    "siuCode": 232035,
                     "name": "Seminario Integrador",
                     "weekHours": 8,
                     "duration": "cuatrimestral",
@@ -1057,8 +1057,203 @@
             "render": false,
             "subjects": [
                 {
+                    "code": "232081",
+                    "siuCode": 232081,
+                    "name": "Arquitecturas de Software Concurrente",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "232077",
+                    "siuCode": 232077,
+                    "name": "Desarrollo de Aplicaciones para Dispositivos Móviles",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "232088",
+                    "siuCode": 232088,
+                    "name": "Desarrollo de Modelos Analíticos",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "232078",
+                    "siuCode": 232078,
+                    "name": "Gestión Comercial de Soluciones de Tecnologías de la Información",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "232079",
+                    "siuCode": 232079,
+                    "name": "Gestión de Empresas Digitales",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "232080",
+                    "siuCode": 232080,
+                    "name": "Gestión de la Transformación Organizacional",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "232082",
+                    "siuCode": 232082,
+                    "name": "Inteligencia Artificial Avanzada",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "232083",
+                    "siuCode": 232083,
+                    "name": "Inteligencia de Negocios",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "232076",
+                    "siuCode": 232076,
+                    "name": "Neurociencia Aplicada",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "232084",
+                    "siuCode": 232084,
+                    "name": "Pericias Informáticas",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "232085",
+                    "siuCode": 232085,
+                    "name": "Seguridad en Aplicaciones Web",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "232086",
+                    "siuCode": 232086,
+                    "name": "Tecnologías Aplicadas a Soluciones de Datos",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
+                    "code": "232087",
+                    "siuCode": 232087,
+                    "name": "Tecnologías Avanzadas en Redes",
+                    "weekHours": 6,
+                    "duration": "cuatrimestral",
+                    "kind": "materia",
+                    "clockHours": null,
+                    "requirements": {
+                        "cursar": [],
+                        "aprobar": []
+                    },
+                    "onlyForIntermediate": false,
+                    "requiredForIntermediateTitle": false
+                },
+                {
                     "code": "082122",
-                    "siuCode": 82122,
+                    "siuCode": 232073,
                     "name": "Administración Estratégica del Capital Humano",
                     "weekHours": 3,
                     "duration": "cuatrimestral",
@@ -1338,7 +1533,7 @@
                 },
                 {
                     "code": "082071",
-                    "siuCode": 82071,
+                    "siuCode": 232074,
                     "name": "Criptografía",
                     "weekHours": 6,
                     "duration": "cuatrimestral",
@@ -1366,7 +1561,7 @@
                 },
                 {
                     "code": "082073",
-                    "siuCode": 82073,
+                    "siuCode": 232075,
                     "name": "Tecnologías Avanzadas en la Construcción de Software",
                     "weekHours": 6,
                     "duration": "cuatrimestral",

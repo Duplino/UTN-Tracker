@@ -1,4 +1,4 @@
-import { api } from './apiClient.js';
+import { api, writeState, whenWritesIdle } from './apiClient.js';
 import { computeStatus, promotionRecoveryCandidates } from './statusEngine.js';
 import { getEvaluationSchemes } from './evaluationSchemes.js';
 import { getCareers, getCareerCurriculum } from './careers.js';
@@ -9,19 +9,27 @@ import { toast, toastError, setBusy, confirmDialog } from './ui.js';
 import { readBootCache, writeBootCache, clearBootCache } from './bootCache.js';
 import { initThemeToggle } from './theme.js';
 import { initPwa } from './pwa.js';
+import { initVersion } from './version.js';
 import { initPlanner } from './planner.js';
 import { initAgenda } from './agenda.js';
+import { getGuaraniExamDates, suggestionsFor, suggestionsHtml } from './guaraniExamDates.js';
 import { initSchedule } from './schedule.js';
 import { initTogether } from './together.js';
+import { initFeedback } from './feedback.js';
 import { initSiuImport } from './siuImport.js';
 import { initRouter } from './router.js';
+import { initSettings } from './settings.js';
 import {
   OFFICIAL_LAYOUT, PLAN_LAYOUT, applySubjectLayout, layoutOptions, layoutPrefFor, withLayoutPref,
 } from './subjectLayouts.js';
+// Wrapped del año (botón y popup de temporada). Se saca borrando esta línea y la de abajo.
+import { initWrappedPromo } from './wrapped/promo.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   initThemeToggle();
   initPwa();
+  initVersion();
+  initWrappedPromo();
 
   // Carrera actualmente mostrada en el tablero. `userCareers` son las carreras en las
   // que el usuario está anotado (controla qué aparece en el dropdown); se puebla en
@@ -215,18 +223,48 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Trae /api/bootstrap y aplica la respuesta. Devuelve la respuesta (o null si no
-  // hubo red). Usado al arrancar, al iniciar sesión y en "Sincronizar ahora".
-  async function syncFromServer({ forceRender = false } = {}){
+  // hubo red). Usado al arrancar, al iniciar sesión y al volver a la app.
+  //
+  // Si mientras se esperaba la respuesta se guardó algo (ej. una nota cargada con
+  // el tablero recién abierto desde la copia local), esa respuesta ya es vieja:
+  // aplicarla pisaría en memoria y en la copia local lo que se acaba de guardar.
+  // En ese caso se espera a que terminen las escrituras y se vuelve a pedir.
+  let syncInFlight = null;
+  let lastSyncAt = 0;
+  function syncFromServer({ forceRender = false } = {}){
+    // Un solo /bootstrap a la vez; uno con forceRender espera al anterior y pide de nuevo.
+    if (syncInFlight && !forceRender) return syncInFlight;
+    const run = (syncInFlight ? syncInFlight.catch(() => null) : Promise.resolve())
+      .then(() => doSyncFromServer({ forceRender }));
+    syncInFlight = run;
+    run.finally(() => { if (syncInFlight === run) syncInFlight = null; }).catch(() => {});
+    return run;
+  }
+
+  async function doSyncFromServer({ forceRender }){
     setSyncIndicator(true);
     let fresh = null;
+    let stale = false;
     try{
-      fresh = await api.get('/bootstrap');
+      for (let attempt = 0; attempt < 4; attempt++){
+        await whenWritesIdle();
+        const before = writeState().started;
+        fresh = await api.get('/bootstrap');
+        const after = writeState();
+        stale = after.started !== before || after.pending > 0;
+        if (!stale) break;
+      }
     }catch(e){
       console.warn('No se pudo contactar al servidor', e);
+      fresh = null;
     }finally{
       setSyncIndicator(false);
     }
     if (!fresh) return null;
+    // Se siguió guardando durante los cuatro intentos: lo que hay en memoria (que
+    // cada escritura actualiza con la respuesta del servidor) es más nuevo que esto.
+    if (stale) return fresh;
+    lastSyncAt = Date.now();
     if (Array.isArray(fresh.schemes) && fresh.schemes.length) schemesCache = fresh.schemes;
 
     if (fresh.authenticated){
@@ -243,6 +281,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
     return fresh;
+  }
+
+  // Al volver a la app (pestaña en segundo plano, PWA que el celular dejó suspendida,
+  // vuelta de la conexión) el tablero en memoria puede ser de hace horas, y guardar
+  // una materia desde ahí mandaría sus notas viejas y pisaría las cargadas en otro
+  // dispositivo. Se revalida contra el servidor antes de que se pueda editar nada.
+  const RESYNC_AFTER_MS = 30 * 1000;
+  function resyncIfStale(){
+    if (activeStore !== apiStore || !currentUser) return;
+    if (Date.now() - lastSyncAt < RESYNC_AFTER_MS) return;
+    syncFromServer().catch(() => {});
   }
 
   function setSyncIndicator(on){
@@ -1357,6 +1406,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderDynamicFields(schemeConfig);
     populateDynamicFields(schemeConfig, stored);
     bindLiveInputs(schemeConfig);
+    bindFinalSuggestions(code);
     bindSubjectSettingsPanel(code, stored);
 
     updateSubjectStatusLive(schemeConfig);
@@ -1735,6 +1785,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       finalsBody.appendChild(row);
     }
     finalsWrap.appendChild(finalsBody);
+    const finalSuggestions = document.createElement('div');
+    finalSuggestions.id = 'final-suggestions';
+    finalSuggestions.className = 'mt-1 d-none';
+    finalsWrap.appendChild(finalSuggestions);
     container.appendChild(finalsWrap);
   }
 
@@ -1756,7 +1810,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const gEl = document.getElementById(`final_${f.attemptNumber}`);
       const dEl = document.getElementById(`final_${f.attemptNumber}_date`);
       if (gEl && f.grade !== null && f.grade !== undefined){ gEl.value = f.grade; maxFinal = Math.max(maxFinal, f.attemptNumber); }
-      if (dEl && f.examDate) dEl.value = f.examDate;
+      // Una mesa con fecha y sin nota (cargada desde la agenda) también se muestra.
+      if (dEl && f.examDate){ dEl.value = f.examDate; maxFinal = Math.max(maxFinal, f.attemptNumber); }
     });
     showFinalsUpTo(maxFinal);
     const checklist = stored.checklist || {};
@@ -1816,6 +1871,42 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
     return checklist;
+  }
+
+  // Mesas de final publicadas en Guaraní para esta materia (solo sugerencias, ver
+  // guaraniExamDates.js). Un click completa la fecha del primer final visible que
+  // no tiene fecha (o la del último, si todos tienen).
+  function bindFinalSuggestions(code){
+    const el = document.getElementById('final-suggestions');
+    if (!el) return;
+    let suggestions = [];
+    const finalDateInputs = () => [1, 2, 3, 4]
+      .filter(i => !document.getElementById(`final-row-${i}`)?.classList.contains('d-none'))
+      .map(i => document.getElementById(`final_${i}_date`))
+      .filter(Boolean);
+    const render = () => {
+      const taken = [1, 2, 3, 4].map(i => document.getElementById(`final_${i}_date`)?.value).filter(Boolean);
+      const html = suggestionsHtml(suggestions, taken);
+      el.innerHTML = html;
+      el.classList.toggle('d-none', !html);
+    };
+    el.addEventListener('click', (ev) => {
+      const chip = ev.target.closest('button.guarani-date');
+      if (!chip || chip.disabled) return;
+      const inputs = finalDateInputs();
+      const target = inputs.find(i => !i.value) || inputs[inputs.length - 1];
+      if (!target) return;
+      target.value = chip.dataset.date;
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+      target.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const wrap = document.getElementById('finals-container');
+    if (wrap) wrap.addEventListener('change', (ev) => { if (ev.target.type === 'date') render(); });
+    getGuaraniExamDates().then(list => {
+      if (!el.isConnected) return;
+      suggestions = suggestionsFor(list, code);
+      render();
+    });
   }
 
   function showFinalsUpTo(n){
@@ -1883,13 +1974,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (isLastExamBlocked(currentCard)){
         attemptsToShow = Object.keys(finalsRaw).filter(k => finalsRaw[k] && finalsRaw[k].grade !== null && finalsRaw[k].grade !== undefined).length;
       }
-      showFinalsUpTo(Math.min(attemptsToShow, 4));
+      showFinalsUpTo(Math.min(Math.max(attemptsToShow, lastFilledFinal(finalsRaw)), 4));
     } else {
-      showFinalsUpTo(0);
+      // Nunca esconder una mesa con nota o fecha (ej. una fecha cargada en la
+      // agenda antes de regularizar): se guardaría sin verse.
+      showFinalsUpTo(lastFilledFinal(finalsRaw));
     }
 
     setStatusBanner(status, promoCandidates.size > 0);
     return status;
+  }
+
+  function lastFilledFinal(finalsRaw){
+    return Object.keys(finalsRaw).reduce((max, k) => Math.max(max, Number(k)), 0);
   }
 
   function bindLiveInputs(schemeConfig){
@@ -1920,6 +2017,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       try{ prevAvailable = getAvailableSubjectCodes(); }catch(e){}
       const partials = readDynamicPartials(schemeConfig);
       const finals = readDynamicFinals();
+      // Un final que estaba guardado y ahora quedó vacío se manda explícito en null:
+      // si no se manda, el servidor lo deja como estaba y el borrado no se guarda.
+      (currentEnrollment && Array.isArray(currentEnrollment.finals) ? currentEnrollment.finals : []).forEach(f => {
+        const k = f && Number(f.attemptNumber);
+        if (k >= 1 && k <= 4 && !finals[k]) finals[k] = { grade: null, examDate: null };
+      });
       const checklist = readDynamicChecklist(schemeConfig);
       setBusy(newSave, true);
       try{
@@ -3432,9 +3535,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  const profileModalEl = document.getElementById('profileModal');
-  if (profileModalEl){
-    profileModalEl.addEventListener('show.bs.modal', () => {
+  // Mis carreras vive en Configuración > Carrera.
+  const settingsModalEl = document.getElementById('settingsModal');
+  if (settingsModalEl){
+    settingsModalEl.addEventListener('show.bs.modal', () => {
       populateCareersModalTable();
     });
   }
@@ -3450,7 +3554,38 @@ document.addEventListener('DOMContentLoaded', async () => {
     const linkEl = document.getElementById('settings-share-link');
     const noteEl = document.getElementById('settings-share-note');
 
+    const emailToggle = document.getElementById('settings-email-news');
+    const emailNote = document.getElementById('settings-email-news-note');
+    const EMAIL_NOTE = 'Novedades de la app y tu Wrapped de fin de año. Los avisos importantes de tu cuenta te llegan igual.';
+
+    function applyEmailState(prefs){
+      if (!emailToggle) return;
+      const loggedIn = activeStore === apiStore && !!prefs;
+      emailToggle.checked = loggedIn && prefs.emailNews !== false;
+      emailToggle.disabled = !loggedIn;
+      if (emailNote) emailNote.textContent = loggedIn ? EMAIL_NOTE : `${EMAIL_NOTE} Requiere iniciar sesión.`;
+    }
+
+    if (emailToggle){
+      emailToggle.addEventListener('change', async () => {
+        if (activeStore !== apiStore){ applyEmailState(null); return; }
+        const isChecked = emailToggle.checked;
+        emailToggle.disabled = true;
+        try{
+          const prefs = await activeStore.updatePreferences({ emailNews: isChecked });
+          lastPreferences = prefs;
+          applyEmailState(prefs);
+        }catch(err){
+          console.error('Error actualizando la suscripción a mails', err);
+          emailToggle.checked = !isChecked;
+          emailToggle.disabled = false;
+          toastError('No se pudo actualizar la suscripción a mails', err);
+        }
+      });
+    }
+
     function applyState(prefs){
+      applyEmailState(prefs);
       const isPublic = !!(prefs && prefs.isPublic);
       toggle.checked = isPublic;
       toggle.disabled = activeStore !== apiStore;
@@ -3521,8 +3656,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Guardar la copia local al salir/ocultar la pestaña, con los cambios de esta sesión.
     const persistState = () => { if (activeStore === apiStore && currentUser) writeBootCache(currentStateAsBootstrap()); };
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persistState(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') persistState(); else resyncIfStale();
+    });
     window.addEventListener('pagehide', persistState);
+    window.addEventListener('pageshow', (ev) => { if (ev.persisted) resyncIfStale(); });
+    window.addEventListener('online', () => { lastSyncAt = 0; resyncIfStale(); });
 
     initAuth({
       initialUser: activeStore === apiStore ? currentUser : null,
@@ -3582,7 +3721,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     saveResults: async (code, results) => {
       let prevAvailable = [];
       try{ prevAvailable = getAvailableSubjectCodes(); }catch(e){}
-      const hydrated = await activeStore.saveResults(code, { ...results, clearOverride: true });
+      // Agregar o borrar la fecha de un final no toca el estado forzado (los
+      // results lo piden con clearOverride: false); cargar una nota sí, como el modal.
+      const hydrated = await activeStore.saveResults(code, { clearOverride: true, ...results });
       putSubjectDataInCache(code, hydrated);
       try{ updateAllCardCursarState(); animateNewlyUnlocked(prevAvailable, getAvailableSubjectCodes()); }catch(e){}
       try{ computeStats(displayedSubjects); }catch(e){}
@@ -3590,6 +3731,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       return hydrated;
     },
   });
+
+  // Mejoras y requests (assets/js/feedback.js).
+  initFeedback({ getCareerCode: () => currentCareer });
 
   // ¿Qué podemos cursar juntos? (assets/js/together.js): compara con el perfil
   // público de un compañero; "Al plan" usa el mismo plan que el planificador.
@@ -3702,5 +3846,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Rutas con hash para los modales grandes (assets/js/router.js). El modal de un
   // link directo (`/#agenda`) se abre después de cargar el tablero.
   const router = initRouter();
+  initSettings({ router });
   initApp().catch(e => console.error('Error iniciando la app', e)).finally(() => router.openFromUrl());
 });

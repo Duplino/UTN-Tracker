@@ -5,6 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/../../vendor/autoload.php';
 
 use App\Auth\AuthController;
+use App\Controllers\AdminController;
+use App\Controllers\AdminMailController;
 use App\Config\Database;
 use App\Config\Env;
 use App\Controllers\BootstrapController;
@@ -13,7 +15,11 @@ use App\Controllers\ClassScheduleController;
 use App\Controllers\ElectivesController;
 use App\Controllers\EnrollmentController;
 use App\Controllers\EvaluationSchemeController;
+use App\Controllers\EventController;
+use App\Controllers\FeedbackController;
 use App\Controllers\ExamDateController;
+use App\Controllers\GuaraniExamDateController;
+use App\Controllers\MailUnsubscribeController;
 use App\Controllers\PreferencesController;
 use App\Controllers\PublicController;
 use App\Controllers\SubjectRetakeController;
@@ -70,6 +76,9 @@ $router->get('/api/exam-dates', [$examDates, 'index']);
 $router->post('/api/exam-dates', [$examDates, 'save']);
 $router->delete('/api/exam-dates/{id}', [$examDates, 'remove']);
 
+$guaraniExamDates = new GuaraniExamDateController($pdo);
+$router->get('/api/guarani-exam-dates', [$guaraniExamDates, 'index']);
+
 $classSchedule = new ClassScheduleController($pdo);
 $router->get('/api/class-schedule', [$classSchedule, 'index']);
 $router->put('/api/class-schedule', [$classSchedule, 'replaceAll']);
@@ -87,5 +96,30 @@ $router->patch('/api/preferences', [$preferences, 'update']);
 $public = new PublicController($pdo);
 $router->get('/api/public/{identifier}', [$public, 'show']);
 $router->get('/api/public/{identifier}/progress/{careerCode}', [$public, 'progress']);
+
+$events = new EventController($pdo);
+$router->post('/api/events', [$events, 'record']);
+
+$feedback = new FeedbackController($pdo);
+$router->post('/api/feedback', [$feedback, 'create']);
+
+// Panel de superadmin: 404 para todos los que no están en SUPERADMIN_GOOGLE_SUBS.
+$admin = new AdminController($pdo);
+$router->get('/api/admin/overview', [$admin, 'overview']);
+$router->get('/api/admin/users', [$admin, 'users']);
+$router->post('/api/admin/guarani-fetch', [$admin, 'fetchGuarani']);
+$router->get('/api/admin/feedback', [$feedback, 'adminIndex']);
+$router->patch('/api/admin/feedback/{id}', [$feedback, 'adminUpdate']);
+$adminMail = new AdminMailController($pdo);
+$router->get('/api/admin/mail', [$adminMail, 'index']);
+$router->post('/api/admin/mail/preview', [$adminMail, 'preview']);
+$router->post('/api/admin/mail/test', [$adminMail, 'test']);
+$router->post('/api/admin/mail/broadcast', [$adminMail, 'broadcast']);
+$router->post('/api/admin/mail/{id}/cancel', [$adminMail, 'cancel']);
+
+// Baja de los mails (link al pie de cada mail): público, va firmado.
+$unsubscribe = new MailUnsubscribeController($pdo);
+$router->get('/api/mail/unsubscribe', [$unsubscribe, 'show']);
+$router->post('/api/mail/unsubscribe', [$unsubscribe, 'confirm']);
 
 $router->dispatch($request);
