@@ -1,7 +1,8 @@
--- UTN-Tracker: seed de Ingeniería Electrónica - 2023, generado a partir del plan de estudios
+-- UTN-Tracker: seed de Ingeniería Electrónica - R23, generado a partir del plan de estudios
 -- 2023 de Franja Morada (ELECTRONICA.pdf). Mismo esquema que 0006_seed_mecanica.sql:
 -- re-ejecutable, borra y vuelve a cargar el curriculum de esta carrera; las materias
 -- nuevas se upsertean en el catálogo global con su código del SIU como id.
+-- Los códigos se cotejaron con las mesas de examen del plan en Guaraní (FRBA).
 --
 -- Materias compartidas con otras carreras (mismo código SIU = misma materia global,
 -- se reusan por code): AGA, AM1, AM2, ECO, F1, F2, InglesI, InglesII, IyS, Leg, PPS-SI, PyE, QG.
@@ -14,12 +15,12 @@ SET NAMES utf8mb4;
 
 DELETE sr FROM subject_requirements sr
   JOIN career_subjects cs ON cs.id = sr.career_subject_id
-  JOIN careers c ON c.id = cs.career_id WHERE c.code = 'electronica';
-DELETE cs FROM career_subjects cs JOIN careers c ON c.id = cs.career_id WHERE c.code = 'electronica';
-DELETE cm FROM career_modules cm JOIN careers c ON c.id = cm.career_id WHERE c.code = 'electronica';
+  JOIN careers c ON c.id = cs.career_id WHERE c.code = 'R23';
+DELETE cs FROM career_subjects cs JOIN careers c ON c.id = cs.career_id WHERE c.code = 'R23';
+DELETE cm FROM career_modules cm JOIN careers c ON c.id = cm.career_id WHERE c.code = 'R23';
 
 INSERT INTO careers (code, name, has_intermediate_title, intermediate_title_name, base_layout_name)
-VALUES ('electronica', 'Ingeniería Electrónica - 2023', 1, 'Técnico Universitario en Electrónica', 'Franja Morada')
+VALUES ('R23', 'Ingeniería Electrónica - R23', 1, 'Técnico Universitario en Electrónica', 'Franja Morada')
 AS new_career
 ON DUPLICATE KEY UPDATE
   name = new_career.name,
@@ -29,17 +30,17 @@ ON DUPLICATE KEY UPDATE
 
 -- Electivas: el plan no trae la oferta ("según electiva"), así que por ahora sin cupos.
 INSERT INTO career_modules (career_id, code, name, display_order, electives_slots)
-SELECT id, 'g1', 'Primer Nivel', 1, 0 FROM careers WHERE code = 'electronica';
+SELECT id, 'g1', 'Primer Nivel', 1, 0 FROM careers WHERE code = 'R23';
 INSERT INTO career_modules (career_id, code, name, display_order, electives_slots)
-SELECT id, 'g2', 'Segundo Nivel', 2, 0 FROM careers WHERE code = 'electronica';
+SELECT id, 'g2', 'Segundo Nivel', 2, 0 FROM careers WHERE code = 'R23';
 INSERT INTO career_modules (career_id, code, name, display_order, electives_slots)
-SELECT id, 'g3', 'Tercer Nivel', 3, 0 FROM careers WHERE code = 'electronica';
+SELECT id, 'g3', 'Tercer Nivel', 3, 0 FROM careers WHERE code = 'R23';
 INSERT INTO career_modules (career_id, code, name, display_order, electives_slots)
-SELECT id, 'g4', 'Cuarto Nivel', 4, 0 FROM careers WHERE code = 'electronica';
+SELECT id, 'g4', 'Cuarto Nivel', 4, 0 FROM careers WHERE code = 'R23';
 INSERT INTO career_modules (career_id, code, name, display_order, electives_slots)
-SELECT id, 'g5', 'Quinto Nivel', 5, 0 FROM careers WHERE code = 'electronica';
+SELECT id, 'g5', 'Quinto Nivel', 5, 0 FROM careers WHERE code = 'R23';
 INSERT INTO career_modules (career_id, code, name, display_order, electives_slots)
-SELECT id, 'g6', 'Sexto Nivel', 6, 0 FROM careers WHERE code = 'electronica';
+SELECT id, 'g6', 'Sexto Nivel', 6, 0 FROM careers WHERE code = 'R23';
 
 INSERT INTO subjects (id, code, name, week_hours, duration, kind, clock_hours) VALUES
   (950452, 'Info1', 'Informática I', 5, 'anual', 'materia', NULL),
@@ -52,7 +53,7 @@ INSERT INTO subjects (id, code, name, week_hours, duration, kind, clock_hours) V
   (950456, 'MdE', 'Medios de Enlace', 4, 'anual', 'materia', NULL),
   (950426, 'DE', 'Dispositivos Electrónicos', 10, 'cuatrimestral', 'materia', NULL),
   (950427, 'EA1', 'Electrónica Aplicada I', 10, 'cuatrimestral', 'materia', NULL),
-  (940434, 'EA2', 'Electrónica Aplicada II', 5, 'anual', 'materia', NULL),
+  (950434, 'EA2', 'Electrónica Aplicada II', 5, 'anual', 'materia', NULL),
   (950431, 'TdC2', 'Teoría de los Circuitos II', 5, 'anual', 'materia', NULL),
   (950432, 'MIE', 'Máquinas e Instalaciones Eléctricas', 4, 'anual', 'materia', NULL),
   (950429, 'TD2', 'Técnicas Digitales II', 5, 'anual', 'materia', NULL),
@@ -120,7 +121,7 @@ FROM (
   UNION ALL SELECT 'OI-ELN', 'g6', 2, 0, NULL, NULL, NULL
   UNION ALL SELECT 'ECO', 'g6', 3, 0, 6, 'cuatrimestral', NULL
 ) p
-JOIN careers c ON c.code = 'electronica'
+JOIN careers c ON c.code = 'R23'
 JOIN career_modules m ON m.career_id = c.id AND m.code = p.module
 JOIN subjects s ON s.code = p.code;
 
@@ -257,7 +258,7 @@ FROM (
   UNION ALL SELECT 'ECO', 'Info2', 'regularizada'
   UNION ALL SELECT 'ECO', 'IyS', 'aprobada'
 ) r
-JOIN careers c ON c.code = 'electronica'
+JOIN careers c ON c.code = 'R23'
 JOIN subjects s ON s.code = r.code
 JOIN career_subjects cs ON cs.career_id = c.id AND cs.subject_id = s.id
 JOIN subjects rs ON rs.code = r.required_code;

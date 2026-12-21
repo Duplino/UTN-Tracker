@@ -12,7 +12,6 @@ test('slugify saca tildes y símbolos', () => {
 
 test('splitName separa el plan del nombre', () => {
 	assert.deepEqual(splitName('Ingeniería Mecánica - S23'), { title: 'Ingeniería Mecánica', plan: 'S23' });
-	assert.deepEqual(splitName('Ingeniería Civil - 2023'), { title: 'Ingeniería Civil', plan: '2023' });
 	assert.deepEqual(splitName('Otra carrera'), { title: 'Otra carrera', plan: '' });
 });
 

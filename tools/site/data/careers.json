@@ -16,22 +16,22 @@
         },
         {
             "id": 3,
-            "code": "civil",
-            "name": "Ingeniería Civil - 2023",
+            "code": "O23",
+            "name": "Ingeniería Civil - O23",
             "hasIntermediateTitle": false,
             "intermediateTitle": null
         },
         {
             "id": 4,
-            "code": "electrica",
-            "name": "Ingeniería en Energía Eléctrica - 2023",
+            "code": "Q23",
+            "name": "Ingeniería en Energía Eléctrica - Q23",
             "hasIntermediateTitle": false,
             "intermediateTitle": null
         },
         {
             "id": 5,
-            "code": "electronica",
-            "name": "Ingeniería Electrónica - 2023",
+            "code": "R23",
+            "name": "Ingeniería Electrónica - R23",
             "hasIntermediateTitle": true,
             "intermediateTitle": "Técnico Universitario en Electrónica"
         }

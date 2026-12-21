@@ -618,7 +618,7 @@
                 },
                 {
                     "code": "ITme",
-                    "siuCode": 950296,
+                    "siuCode": 950294,
                     "name": "Instalaciones Termomecánicas",
                     "weekHours": 2,
                     "duration": "anual",
@@ -670,7 +670,7 @@
                 },
                 {
                     "code": "IEA",
-                    "siuCode": 9950296,
+                    "siuCode": 950296,
                     "name": "Instalaciones Eléctricas y Acústicas",
                     "weekHours": 2,
                     "duration": "anual",

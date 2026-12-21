@@ -1,7 +1,8 @@
--- UTN-Tracker: seed de Ingeniería Civil - 2023, generado a partir del plan de estudios
+-- UTN-Tracker: seed de Ingeniería Civil - O23, generado a partir del plan de estudios
 -- 2023 de Franja Morada (CIVIL.pdf). Mismo esquema que 0006_seed_mecanica.sql:
 -- re-ejecutable, borra y vuelve a cargar el curriculum de esta carrera; las materias
 -- nuevas se upsertean en el catálogo global con su código del SIU como id.
+-- Los códigos se cotejaron con las mesas de examen del plan en Guaraní (FRBA).
 --
 -- Materias compartidas con otras carreras (mismo código SIU = misma materia global,
 -- se reusan por code): AGA, AM1, AM2, ECO, F1, F2, InglesI, InglesII, IyS, PPS-SI, PyE, QG, SSRR.
@@ -14,12 +15,12 @@ SET NAMES utf8mb4;
 
 DELETE sr FROM subject_requirements sr
   JOIN career_subjects cs ON cs.id = sr.career_subject_id
-  JOIN careers c ON c.id = cs.career_id WHERE c.code = 'civil';
-DELETE cs FROM career_subjects cs JOIN careers c ON c.id = cs.career_id WHERE c.code = 'civil';
-DELETE cm FROM career_modules cm JOIN careers c ON c.id = cm.career_id WHERE c.code = 'civil';
+  JOIN careers c ON c.id = cs.career_id WHERE c.code = 'O23';
+DELETE cs FROM career_subjects cs JOIN careers c ON c.id = cs.career_id WHERE c.code = 'O23';
+DELETE cm FROM career_modules cm JOIN careers c ON c.id = cm.career_id WHERE c.code = 'O23';
 
 INSERT INTO careers (code, name, has_intermediate_title, intermediate_title_name, base_layout_name)
-VALUES ('civil', 'Ingeniería Civil - 2023', 0, NULL, 'Franja Morada')
+VALUES ('O23', 'Ingeniería Civil - O23', 0, NULL, 'Franja Morada')
 AS new_career
 ON DUPLICATE KEY UPDATE
   name = new_career.name,
@@ -29,17 +30,17 @@ ON DUPLICATE KEY UPDATE
 
 -- Electivas: el plan no trae la oferta ("según electiva"), así que por ahora sin cupos.
 INSERT INTO career_modules (career_id, code, name, display_order, electives_slots)
-SELECT id, 'g1', 'Primer Nivel', 1, 0 FROM careers WHERE code = 'civil';
+SELECT id, 'g1', 'Primer Nivel', 1, 0 FROM careers WHERE code = 'O23';
 INSERT INTO career_modules (career_id, code, name, display_order, electives_slots)
-SELECT id, 'g2', 'Segundo Nivel', 2, 0 FROM careers WHERE code = 'civil';
+SELECT id, 'g2', 'Segundo Nivel', 2, 0 FROM careers WHERE code = 'O23';
 INSERT INTO career_modules (career_id, code, name, display_order, electives_slots)
-SELECT id, 'g3', 'Tercer Nivel', 3, 0 FROM careers WHERE code = 'civil';
+SELECT id, 'g3', 'Tercer Nivel', 3, 0 FROM careers WHERE code = 'O23';
 INSERT INTO career_modules (career_id, code, name, display_order, electives_slots)
-SELECT id, 'g4', 'Cuarto Nivel', 4, 0 FROM careers WHERE code = 'civil';
+SELECT id, 'g4', 'Cuarto Nivel', 4, 0 FROM careers WHERE code = 'O23';
 INSERT INTO career_modules (career_id, code, name, display_order, electives_slots)
-SELECT id, 'g5', 'Quinto Nivel', 5, 0 FROM careers WHERE code = 'civil';
+SELECT id, 'g5', 'Quinto Nivel', 5, 0 FROM careers WHERE code = 'O23';
 INSERT INTO career_modules (career_id, code, name, display_order, electives_slots)
-SELECT id, 'g6', 'Sexto Nivel', 6, 0 FROM careers WHERE code = 'civil';
+SELECT id, 'g6', 'Sexto Nivel', 6, 0 FROM careers WHERE code = 'O23';
 
 INSERT INTO subjects (id, code, name, week_hours, duration, kind, clock_hours) VALUES
   (950220, 'IC1', 'Ingeniería Civil I', 3, 'anual', 'materia', NULL),
@@ -52,8 +53,8 @@ INSERT INTO subjects (id, code, name, week_hours, duration, kind, clock_hours) V
   (950244, 'TH', 'Tecnología del Hormigón', 2, 'anual', 'materia', NULL),
   (950228, 'Ggrafia', 'Geotopografía', 4, 'anual', 'materia', NULL),
   (950225, 'HGA', 'Hidráulica General y Aplicada', 5, 'anual', 'materia', NULL),
-  (950296, 'ITme', 'Instalaciones Termomecánicas', 2, 'anual', 'materia', NULL),
-  (9950296, 'IEA', 'Instalaciones Eléctricas y Acústicas', 2, 'anual', 'materia', NULL),
+  (950294, 'ITme', 'Instalaciones Termomecánicas', 2, 'anual', 'materia', NULL),
+  (950296, 'IEA', 'Instalaciones Eléctricas y Acústicas', 2, 'anual', 'materia', NULL),
   (950298, 'IL', 'Ingeniería Legal', 3, 'anual', 'materia', NULL),
   (950293, 'DAPU', 'Diseño Arquitectónico, Planeamiento y Urbanismo', 5, 'anual', 'materia', NULL),
   (950295, 'CA-CIV', 'Cálculo Avanzado', 2, 'anual', 'materia', NULL),
@@ -128,7 +129,7 @@ FROM (
   UNION ALL SELECT 'PF-CIV', 'g5', 8, 0, NULL, NULL, NULL
   UNION ALL SELECT 'PPS-SI', 'g6', 1, 0, NULL, NULL, 150
 ) p
-JOIN careers c ON c.code = 'civil'
+JOIN careers c ON c.code = 'O23'
 JOIN career_modules m ON m.career_id = c.id AND m.code = p.module
 JOIN subjects s ON s.code = p.code;
 
@@ -414,7 +415,7 @@ FROM (
   UNION ALL SELECT 'PPS-SI', 'ECO', 'aprobada'
   UNION ALL SELECT 'PPS-SI', 'InglesII', 'aprobada'
 ) r
-JOIN careers c ON c.code = 'civil'
+JOIN careers c ON c.code = 'O23'
 JOIN subjects s ON s.code = r.code
 JOIN career_subjects cs ON cs.career_id = c.id AND cs.subject_id = s.id
 JOIN subjects rs ON rs.code = r.required_code;
