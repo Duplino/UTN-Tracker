@@ -53,3 +53,48 @@
 	border-radius: .375rem;
 	background: #fff;
 }
+
+/* Secciones (assets/js/adminNav.js): menú + contenido, como Configuración. En escritorio
+   van lado a lado y el menú queda fijo al bajar; debajo de 992 px se ve una cosa por vez:
+   la lista (data-view="list") o la sección elegida (data-view="section"). */
+.adm-layout:not(.d-none) {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.adm-nav { position: sticky; top: 1rem; }
+.adm-nav .list-group { gap: 2px; }
+.adm-nav .adm-nav-item {
+  display: flex; align-items: center; gap: .75rem;
+  border: 0; border-radius: .5rem; padding: .55rem .75rem;
+}
+.adm-nav .adm-nav-item.active {
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+}
+.adm-nav-icon { font-size: 1.1rem; }
+.adm-nav-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.adm-nav-title { font-weight: 500; }
+.adm-nav-desc { font-size: .8rem; color: var(--bs-secondary-color); }
+.adm-nav-chevron { color: var(--bs-secondary-color); }
+
+.adm-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .75rem; min-height: 31px; }
+.adm-section-title { font-size: 1.15rem; margin: 0; }
+
+@media (min-width: 992px) {
+  .adm-nav-desc, .adm-nav-chevron { display: none; }
+}
+@media (max-width: 991.98px) {
+  .adm-layout:not(.d-none) { display: block; }
+  .adm-layout[data-view="list"] .adm-main { display: none; }
+  .adm-layout[data-view="section"] .adm-nav { display: none; }
+  .adm-nav { position: static; }
+  .adm-nav .list-group { border: 1px solid var(--bs-border-color); border-radius: .5rem; overflow: hidden; gap: 0; }
+  .adm-nav .adm-nav-item { border-radius: 0; padding: .8rem .75rem; border-bottom: 1px solid var(--bs-border-color); }
+  .adm-nav .adm-nav-item:last-child { border-bottom: 0; }
+  .adm-nav-icon { font-size: 1.35rem; color: var(--bs-primary); }
+  /* El nombre de la sección ya está en el título de la página; quedan el contador y los botones. */
+  .adm-section-name { display: none; }
+  .adm-section-head-plain { display: none; }
+}
