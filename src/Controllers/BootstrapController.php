@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\Superadmin;
 use App\Config\Env;
 use App\Http\Request;
 use App\Http\Response;
@@ -51,7 +52,7 @@ final class BootstrapController
                 'email' => $user['email'],
                 'name' => $user['display_name'],
                 'avatar' => $user['avatar_url'],
-            ],
+            ] + (Superadmin::isSuperadmin($user) ? ['isSuperadmin' => true] : []),
             'schemes' => $schemes,
             'preferences' => (new PreferencesRepository($this->pdo))->find($userId),
             'userCareers' => (new UserCareerRepository($this->pdo))->allForUser($userId),

@@ -9,6 +9,7 @@ import { getCareerCurriculum } from '../careers.js';
 import { computeWrapped, wrappedYear } from './stats.js';
 import { buildSlides, summaryItems } from './slides.js';
 import { demoCurriculum, demoData } from './demo.js';
+import { track } from '../track.js';
 
 const SLIDE_MS = 6500;
 
@@ -263,10 +264,12 @@ async function main() {
     const slides = buildSlides(stats);
     root.classList.remove('loading');
     initStories(root, slides);
+    if (!new URLSearchParams(location.search).has('demo')) track('wrapped_view');
     root.addEventListener('click', (ev) => {
       const btn = ev.target.closest('[data-action="share"]');
       if (!btn) return;
       btn.disabled = true;
+      if (!new URLSearchParams(location.search).has('demo')) track('wrapped_share');
       shareImage(stats).finally(() => { btn.disabled = false; });
     });
   } catch (err) {

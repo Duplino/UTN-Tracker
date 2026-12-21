@@ -48,6 +48,7 @@
 		<link rel="modulepreload" href="assets/js/together.js">
 		<link rel="modulepreload" href="assets/js/statusEngine.js">
 		<link rel="modulepreload" href="assets/js/siuImport.js">
+		<link rel="modulepreload" href="assets/js/track.js">
 		<link rel="modulepreload" href="assets/js/pdfText.js">
 		<link rel="modulepreload" href="assets/js/theme.js">
 		<link rel="modulepreload" href="assets/js/pwa.js">
@@ -110,6 +111,8 @@
 							<li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#profileModal"><i class="bi bi-person me-2" aria-hidden="true"></i>Perfil y carreras</button></li>
 							<li><button type="button" class="dropdown-item" id="menu-together" data-bs-toggle="modal" data-bs-target="#togetherModal"><i class="bi bi-people me-2" aria-hidden="true"></i>Cursar con un compañero</button></li>
 							<li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#settingsModal"><i class="bi bi-gear me-2" aria-hidden="true"></i>Configuración y ayuda</button></li>
+							<!-- Solo para superadmins (ver src/Auth/Superadmin.php y auth.js). -->
+							<li class="d-none" id="menu-admin-item"><a class="dropdown-item" href="admin.html"><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Panel de admin</a></li>
 							<li class="menu-signed-in d-none"><hr class="dropdown-divider"></li>
 							<li class="menu-signed-in d-none"><button type="button" class="dropdown-item text-danger" id="menu-signout"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</button></li>
 						</ul>

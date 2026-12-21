@@ -18,6 +18,7 @@
 import { computeStatus } from './statusEngine.js';
 import { extractPdfTextItems } from './pdfText.js';
 import { toast, toastError, setBusy } from './ui.js';
+import { track } from './track.js';
 
 export const SIU_HISTORIA_URL = 'https://guarani.frba.utn.edu.ar/autogestion/grado/historia_academica';
 const MAX_FINALS = 4;
@@ -553,6 +554,7 @@ export function initSiuImport(ctx) {
     }
     const ok = items.length - failed.length;
     if (ok > 0) {
+      track('siu_import');
       const inst = window.bootstrap && window.bootstrap.Modal.getInstance(modalEl);
       if (inst) inst.hide();
       toast(ok === 1 ? 'Se importó 1 materia del SIU.' : `Se importaron ${ok} materias del SIU.`, { variant: 'success' });

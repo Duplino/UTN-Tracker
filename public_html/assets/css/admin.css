@@ -1,0 +1,42 @@
+/* Panel de superadmin (admin.html). Los gráficos son barras simples de una serie:
+   un solo color (azul de la paleta de datos, un paso más claro en modo oscuro). */
+.adm {
+  --adm-series: #257de0;
+  --adm-track: var(--bs-secondary-bg);
+}
+[data-bs-theme="dark"] .adm {
+  --adm-series: #338ced;
+}
+
+.adm-kpi .adm-kpi-value { font-size: 1.75rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.adm-kpi .adm-kpi-label { font-size: .8rem; color: var(--bs-secondary-color); }
+
+/* Columnas por semana */
+.adm-columns { position: relative; }
+.adm-columns svg { display: block; width: 100%; height: 180px; overflow: visible; }
+.adm-columns .adm-col { fill: var(--adm-series); }
+.adm-columns .adm-hit { fill: transparent; cursor: default; }
+.adm-columns .adm-hit:hover + .adm-col,
+.adm-columns .adm-col.adm-active { opacity: .75; }
+.adm-columns .adm-grid { stroke: var(--bs-border-color); stroke-width: 1; }
+.adm-columns text { fill: var(--bs-secondary-color); font-size: 11px; }
+
+/* Barras horizontales con etiqueta y valor */
+.adm-hbar { display: grid; grid-template-columns: minmax(0, 14rem) 1fr auto; gap: .25rem .75rem; align-items: center; font-size: .875rem; }
+.adm-hbar .adm-hbar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-hbar .adm-hbar-track { height: 10px; background: var(--adm-track); border-radius: 0 4px 4px 0; }
+.adm-hbar .adm-hbar-fill { height: 100%; background: var(--adm-series); border-radius: 0 4px 4px 0; min-width: 2px; }
+.adm-hbar .adm-hbar-value { font-variant-numeric: tabular-nums; color: var(--bs-body-color); text-align: right; white-space: nowrap; }
+
+.adm-tooltip {
+  position: fixed; z-index: 1080; pointer-events: none;
+  background: var(--bs-body-bg); color: var(--bs-body-color);
+  border: 1px solid var(--bs-border-color); border-radius: .375rem;
+  padding: .25rem .5rem; font-size: .8rem; box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .15);
+  white-space: nowrap;
+}
+
+.adm-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--bs-secondary-bg); }
+.adm-search { max-width: 16rem; }
+.adm td, .adm th { font-variant-numeric: tabular-nums; }
+.adm-run-msg { max-width: 40rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

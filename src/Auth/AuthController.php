@@ -13,6 +13,7 @@ use App\Http\Session;
 use App\Repositories\CareerRepository;
 use App\Repositories\EnrollmentRepository;
 use App\Repositories\EvaluationSchemeRepository;
+use App\Repositories\EventRepository;
 use App\Repositories\ClassScheduleRepository;
 use App\Repositories\ExamDateRepository;
 use App\Repositories\UserCareerRepository;
@@ -222,6 +223,10 @@ final class AuthController
             $importedSchedule++;
         }
 
+        if ($imported + $importedDates + $importedSchedule > 0) {
+            (new EventRepository($this->pdo))->record((int) $user['id'], 'guest_converted');
+        }
+
         Response::json(['imported' => $imported, 'skipped' => $skipped, 'importedExamDates' => $importedDates, 'importedScheduleSubjects' => $importedSchedule]);
     }
 
@@ -232,6 +237,6 @@ final class AuthController
             'email' => $user['email'],
             'name' => $user['display_name'],
             'avatar' => $user['avatar_url'],
-        ];
+        ] + (Superadmin::isSuperadmin($user) ? ['isSuperadmin' => true] : []);
     }
 }

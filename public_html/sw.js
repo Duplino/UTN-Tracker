@@ -9,7 +9,7 @@
 //    - Assets sin versión (fuentes que pide el CSS, o todo en desarrollo con
 //      `php -S`): primero la red; la caché solo si no hay conexión.
 //
-// La API (/api/) y todo lo que no sea GET del mismo origen no se toca: va directo a
+// La API (/api/), el panel de superadmin (/admin.html) y todo lo que no sea GET del mismo origen no se toca: va directo a
 // la red como si no hubiera service worker.
 //
 // Para invalidar todo (por ejemplo si cambia esta lógica), subí la versión de CACHE.
@@ -50,6 +50,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
+  // El panel de superadmin no se guarda para offline (no sirve sin la API).
+  if (url.pathname.startsWith('/admin')) return;
 
   if (req.mode === 'navigate') {
     event.respondWith(networkFirstPage(req, url));

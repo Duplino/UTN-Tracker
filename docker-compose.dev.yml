@@ -36,6 +36,10 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-utn_tracker}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       MOCK_AUTH_ENABLED: ${MOCK_AUTH_ENABLED:-true}
+      # Panel de superadmin (/admin.html): en desarrollo el usuario de prueba entra
+      # como admin. Solo este compose pasa SUPERADMIN_ALLOW_MOCK (ver src/Auth/Superadmin.php).
+      SUPERADMIN_GOOGLE_SUBS: ${SUPERADMIN_GOOGLE_SUBS:-mock-dev-user}
+      SUPERADMIN_ALLOW_MOCK: "true"
     ports:
       - "${HOST_APP_PORT:-8080}:80"
     volumes:
