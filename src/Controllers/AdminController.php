@@ -52,13 +52,13 @@ final class AdminController
     }
 
     // Wrapped: cuántos usuarios caen en cada perfil del año, con el umbral de
-    // "Promoción serial" anterior (50%) y el actual (75%). Se calcula al pedirlo.
+    // "Promoción serial" actual (50%) y uno más exigente (75%), para comparar. Se calcula al pedirlo.
     public function wrappedProfiles(Request $request): void
     {
         $admin = Superadmin::require($this->pdo);
         (new AdminMetricsRepository($this->pdo))->audit((int) $admin['id'], 'wrapped_profiles');
         $now = new DateTimeImmutable('now', new DateTimeZone('America/Argentina/Buenos_Aires'));
-        Response::json((new WrappedProfileReport($this->pdo))->build(WrappedProfile::year($now), [0.5, WrappedProfile::PROMO_SHARE]));
+        Response::json((new WrappedProfileReport($this->pdo))->build(WrappedProfile::year($now), [WrappedProfile::PROMO_SHARE, 0.75]));
     }
 
     public function users(Request $request): void
