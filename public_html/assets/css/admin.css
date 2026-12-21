@@ -40,3 +40,7 @@
 .adm-search { max-width: 16rem; }
 .adm td, .adm th { font-variant-numeric: tabular-nums; }
 .adm-run-msg { max-width: 40rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Mejoras y requests */
+.adm-fb-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+.adm-fb-url { max-width: 22rem; }

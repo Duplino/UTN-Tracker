@@ -15,6 +15,7 @@ import { initAgenda } from './agenda.js';
 import { getGuaraniExamDates, suggestionsFor, suggestionsHtml } from './guaraniExamDates.js';
 import { initSchedule } from './schedule.js';
 import { initTogether } from './together.js';
+import { initFeedback } from './feedback.js';
 import { initSiuImport } from './siuImport.js';
 import { initRouter } from './router.js';
 import {
@@ -3697,6 +3698,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       return hydrated;
     },
   });
+
+  // Mejoras y requests (assets/js/feedback.js).
+  initFeedback({ getCareerCode: () => currentCareer });
 
   // ¿Qué podemos cursar juntos? (assets/js/together.js): compara con el perfil
   // público de un compañero; "Al plan" usa el mismo plan que el planificador.

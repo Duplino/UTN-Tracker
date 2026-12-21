@@ -111,6 +111,29 @@
 					</div>
 				</section>
 
+				<!-- Mejoras y requests de los usuarios (POST /api/feedback, ver feedback.js). -->
+				<section class="card mb-3">
+					<div class="card-body">
+						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+							<h2 class="h6 card-title mb-0 me-auto">Mejoras y requests <span class="text-body-secondary fw-normal" id="adm-feedback-total"></span></h2>
+							<select class="form-select form-select-sm w-auto" id="adm-feedback-status" aria-label="Filtrar por estado">
+								<option value="new">Nuevos</option>
+								<option value="planned">Planeados</option>
+								<option value="done">Hechos</option>
+								<option value="dismissed">Descartados</option>
+								<option value="">Todos</option>
+							</select>
+						</div>
+						<p class="small text-body-secondary mb-2">«Crear issue» abre GitHub con el pedido ya escrito (sin el nombre ni el email de quien lo mandó, porque el repo es público). Después pegá acá el link del issue.</p>
+						<div id="adm-feedback"></div>
+						<nav class="d-flex align-items-center gap-2 mt-2" aria-label="Páginas de pedidos">
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-feedback-prev">Anterior</button>
+							<span class="small text-body-secondary" id="adm-feedback-page"></span>
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-feedback-next">Siguiente</button>
+						</nav>
+					</div>
+				</section>
+
 				<section class="card mb-3">
 					<div class="card-body">
 						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">

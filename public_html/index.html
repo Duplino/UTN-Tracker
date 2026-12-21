@@ -46,6 +46,7 @@
 		<link rel="modulepreload" href="assets/js/guaraniExamDates.js">
 		<link rel="modulepreload" href="assets/js/schedule.js">
 		<link rel="modulepreload" href="assets/js/together.js">
+		<link rel="modulepreload" href="assets/js/feedback.js">
 		<link rel="modulepreload" href="assets/js/statusEngine.js">
 		<link rel="modulepreload" href="assets/js/siuImport.js">
 		<link rel="modulepreload" href="assets/js/track.js">
@@ -111,6 +112,7 @@
 							<li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#profileModal"><i class="bi bi-person me-2" aria-hidden="true"></i>Perfil y carreras</button></li>
 							<li><button type="button" class="dropdown-item" id="menu-together" data-bs-toggle="modal" data-bs-target="#togetherModal"><i class="bi bi-people me-2" aria-hidden="true"></i>Cursar con un compañero</button></li>
 							<li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#settingsModal"><i class="bi bi-gear me-2" aria-hidden="true"></i>Configuración y ayuda</button></li>
+							<li><button type="button" class="dropdown-item" id="menu-feedback" data-bs-toggle="modal" data-bs-target="#feedbackModal"><i class="bi bi-chat-square-text me-2" aria-hidden="true"></i>Mejoras y requests</button></li>
 							<!-- Solo para superadmins (ver src/Auth/Superadmin.php y auth.js). -->
 							<li class="d-none" id="menu-admin-item"><a class="dropdown-item" href="admin.html"><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Panel de admin</a></li>
 							<li class="menu-signed-in d-none"><hr class="dropdown-divider"></li>
@@ -413,6 +415,48 @@
 			  <div class="modal-footer">
 				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
 			  </div>
+			</div>
+		  </div>
+		</div>
+
+		<!-- Mejoras y requests (assets/js/feedback.js): con sesión, el formulario; en modo
+		     invitado, el aviso para iniciar sesión (lo alterna auth.js). -->
+		<div class="modal fade" id="feedbackModal" tabindex="-1" aria-labelledby="feedbackModalLabel" aria-hidden="true">
+		  <div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+			  <div class="modal-header">
+				<h5 class="modal-title" id="feedbackModalLabel">Mejoras y requests</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+			  </div>
+			  <div class="modal-body menu-signed-out">
+				<p class="mb-3">¿Tenés una idea o encontraste un error? Iniciá sesión para mandarlo, así podemos responderte si hace falta.</p>
+				<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#profileModal"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Iniciar sesión</button>
+			  </div>
+			  <form id="feedback-form" class="menu-signed-in d-none" novalidate>
+				<div class="modal-body">
+				  <p class="small text-body-secondary">¿Una idea para mejorar la app o algo que no anda? Contanos. Lo leemos todo, aunque no siempre podamos responder.</p>
+				  <div class="form-label mb-1" id="feedback-kind-label">¿De qué se trata?</div>
+				  <div class="btn-group w-100 mb-3" role="radiogroup" aria-labelledby="feedback-kind-label">
+					<input type="radio" class="btn-check" name="feedback-kind" id="feedback-kind-idea" value="idea" checked>
+					<label class="btn btn-outline-secondary" for="feedback-kind-idea"><i class="bi bi-lightbulb me-1" aria-hidden="true"></i>Idea</label>
+					<input type="radio" class="btn-check" name="feedback-kind" id="feedback-kind-bug" value="bug">
+					<label class="btn btn-outline-secondary" for="feedback-kind-bug"><i class="bi bi-bug me-1" aria-hidden="true"></i>Error</label>
+					<input type="radio" class="btn-check" name="feedback-kind" id="feedback-kind-other" value="other">
+					<label class="btn btn-outline-secondary" for="feedback-kind-other"><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Otra cosa</label>
+				  </div>
+				  <label class="form-label mb-1" for="feedback-message">Mensaje</label>
+				  <textarea class="form-control" id="feedback-message" rows="5" maxlength="2000" required placeholder="Ej.: estaría bueno poder exportar el horario al calendario del celular."></textarea>
+				  <div class="d-flex justify-content-between form-text">
+					<span>Se adjunta la versión de la app y la carrera que tenés abierta.</span>
+					<span id="feedback-count">0/2000</span>
+				  </div>
+				  <div class="alert alert-danger py-2 small mt-2 mb-0 d-none" id="feedback-error" role="alert"></div>
+				</div>
+				<div class="modal-footer">
+				  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+				  <button type="submit" class="btn btn-primary" id="feedback-submit"><i class="bi bi-send me-1" aria-hidden="true"></i>Enviar</button>
+				</div>
+			  </form>
 			</div>
 		  </div>
 		</div>

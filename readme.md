@@ -18,6 +18,7 @@ La aplicación está disponible en **[utntracker.com.ar](https://utntracker.com.
 - Horario semanal: días y horas de cada materia en una grilla por bloques (lunes a sábado), cargado a mano o importando el comprobante de inscripción a cursada del SIU (PDF, se lee en el navegador).
 - Cursar con un compañero: pegá el link de su perfil público y te muestra qué materias pueden cursar juntos el próximo cuatrimestre, cuáles solo vos y cuáles solo él o ella.
 - Planificador de cuatrimestres: qué podés cursar el próximo cuatrimestre según tus correlativas, simulación de los cuatrimestres siguientes (qué destraba cada materia) y fecha estimada de egreso, al ritmo actual y con el plan armado.
+- Mejoras y requests: desde el menú de usuario se puede mandar una idea o reportar un error (con sesión iniciada). Se revisan en el panel de admin, que puede pasarlos a un issue de GitHub.
 - Perfil público opcional, para compartir el progreso propio (ver [API.md](API.md) para consumirlo programáticamente).
 
 ## Stack
