@@ -3554,7 +3554,38 @@ document.addEventListener('DOMContentLoaded', async () => {
     const linkEl = document.getElementById('settings-share-link');
     const noteEl = document.getElementById('settings-share-note');
 
+    const emailToggle = document.getElementById('settings-email-news');
+    const emailNote = document.getElementById('settings-email-news-note');
+    const EMAIL_NOTE = 'Novedades de la app y tu Wrapped de fin de año. Los avisos importantes de tu cuenta te llegan igual.';
+
+    function applyEmailState(prefs){
+      if (!emailToggle) return;
+      const loggedIn = activeStore === apiStore && !!prefs;
+      emailToggle.checked = loggedIn && prefs.emailNews !== false;
+      emailToggle.disabled = !loggedIn;
+      if (emailNote) emailNote.textContent = loggedIn ? EMAIL_NOTE : `${EMAIL_NOTE} Requiere iniciar sesión.`;
+    }
+
+    if (emailToggle){
+      emailToggle.addEventListener('change', async () => {
+        if (activeStore !== apiStore){ applyEmailState(null); return; }
+        const isChecked = emailToggle.checked;
+        emailToggle.disabled = true;
+        try{
+          const prefs = await activeStore.updatePreferences({ emailNews: isChecked });
+          lastPreferences = prefs;
+          applyEmailState(prefs);
+        }catch(err){
+          console.error('Error actualizando la suscripción a mails', err);
+          emailToggle.checked = !isChecked;
+          emailToggle.disabled = false;
+          toastError('No se pudo actualizar la suscripción a mails', err);
+        }
+      });
+    }
+
     function applyState(prefs){
+      applyEmailState(prefs);
       const isPublic = !!(prefs && prefs.isPublic);
       toggle.checked = isPublic;
       toggle.disabled = activeStore !== apiStore;

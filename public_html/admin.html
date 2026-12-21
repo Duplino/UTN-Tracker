@@ -134,6 +134,57 @@
 					</div>
 				</section>
 
+				<!-- Mails: prueba a una persona y envío a todos, ahora o programado (ver adminMail.js). -->
+				<section class="card mb-3">
+					<div class="card-body">
+						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+							<h2 class="h6 card-title mb-0 me-auto">Mails</h2>
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-mail-wrapped"><i class="bi bi-stars me-1" aria-hidden="true"></i>Cargar borrador del Wrapped</button>
+						</div>
+						<p class="small text-body-secondary mb-2" id="adm-mail-status">Cargando…</p>
+						<div id="adm-mail-note" class="d-none" role="status"></div>
+						<form id="adm-mail-form" class="row g-2 mb-3" novalidate>
+							<div class="col-12">
+								<label class="form-label small mb-1" for="adm-mail-subject">Asunto</label>
+								<input type="text" class="form-control form-control-sm" id="adm-mail-subject" name="subject" maxlength="200" required>
+							</div>
+							<div class="col-12">
+								<label class="form-label small mb-1" for="adm-mail-body">Mensaje</label>
+								<textarea class="form-control form-control-sm" id="adm-mail-body" name="body" rows="7" required></textarea>
+								<div class="form-text">Texto plano. Una línea en blanco separa párrafos, <code>**así**</code> va en negrita, los links se arman solos y <code>{nombre}</code> se cambia por el nombre de cada uno. El link de baja se agrega solo al pie.</div>
+							</div>
+							<div class="col-sm-5">
+								<label class="form-label small mb-1" for="adm-mail-cta-label">Botón (opcional)</label>
+								<input type="text" class="form-control form-control-sm" id="adm-mail-cta-label" name="ctaLabel" maxlength="80" placeholder="Ver mi Wrapped">
+							</div>
+							<div class="col-sm-7">
+								<label class="form-label small mb-1" for="adm-mail-cta-url">Link del botón</label>
+								<input type="url" class="form-control form-control-sm" id="adm-mail-cta-url" name="ctaUrl" maxlength="500" placeholder="https://app.utntracker.com.ar/…">
+							</div>
+							<div class="col-12 d-flex flex-wrap align-items-end gap-2 border-top pt-2 mt-2">
+								<div>
+									<label class="form-label small mb-1" for="adm-mail-to">Prueba a</label>
+									<input type="email" class="form-control form-control-sm" id="adm-mail-to" name="to">
+								</div>
+								<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-mail-preview-btn"><i class="bi bi-eye me-1" aria-hidden="true"></i>Vista previa</button>
+								<button type="button" class="btn btn-sm btn-outline-primary" id="adm-mail-test"><i class="bi bi-send me-1" aria-hidden="true"></i>Mandar prueba</button>
+								<div class="ms-sm-auto">
+									<label class="form-label small mb-1" for="adm-mail-when">Programar (vacío = ahora)</label>
+									<input type="datetime-local" class="form-control form-control-sm" id="adm-mail-when" name="scheduledAt">
+								</div>
+								<button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-people me-1" aria-hidden="true"></i>Mandar a todos</button>
+							</div>
+						</form>
+						<iframe class="adm-mail-preview d-none mb-3" id="adm-mail-preview" title="Vista previa del mail" sandbox></iframe>
+						<div class="table-responsive">
+							<table class="table table-sm align-middle mb-0">
+								<thead><tr><th>Cuándo</th><th>Asunto</th><th>A quién</th><th>Estado</th><th></th></tr></thead>
+								<tbody id="adm-mail-campaigns"></tbody>
+							</table>
+						</div>
+					</div>
+				</section>
+
 				<section class="card mb-3">
 					<div class="card-body">
 						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">

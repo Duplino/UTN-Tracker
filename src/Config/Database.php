@@ -29,4 +29,11 @@ final class Database
 
         return self::$instance;
     }
+
+    // Para procesos largos (bin/mail-worker.php): tira la conexión para que la próxima
+    // llamada a connection() abra una nueva, por ejemplo después de que MySQL la cortó.
+    public static function reset(): void
+    {
+        self::$instance = null;
+    }
 }
