@@ -365,6 +365,32 @@ final class ApiTest extends TestCase
             $this->assertSame(404, $this->request('GET', $path, null, false)['status'], $path);
         }
         $this->assertSame(404, $this->request('POST', '/api/admin/guarani-fetch', [], false)['status']);
+        $this->assertSame(404, $this->request('GET', '/api/admin/feedback', null, false)['status']);
+        $this->assertSame(404, $this->request('PATCH', '/api/admin/feedback/1', ['status' => 'done'], false)['status']);
+    }
+
+    public function testFeedbackRequiresSessionAndValidates(): void
+    {
+        $guest = $this->request('POST', '/api/feedback', ['kind' => 'idea', 'message' => 'Una idea para la app'], false);
+        $this->assertSame(401, $guest['status']);
+
+        $this->login();
+        $this->assertSame(422, $this->request('POST', '/api/feedback', ['kind' => 'spam', 'message' => 'Una idea para la app'])['status']);
+        $this->assertSame(422, $this->request('POST', '/api/feedback', ['kind' => 'idea', 'message' => 'corto'])['status']);
+        $this->assertSame(422, $this->request('POST', '/api/feedback', ['kind' => 'idea', 'message' => str_repeat('x', 2001)])['status']);
+
+        $ok = $this->request('POST', '/api/feedback', [
+            'kind' => 'bug',
+            'message' => "No se actualiza el estado\nal cargar el final",
+            'appVersion' => '89',
+            'device' => 'mobile',
+            'careerCode' => 'sistemas',
+        ]);
+        // 429 si este usuario de prueba ya mandó 5 en las últimas 24 h (corridas repetidas).
+        $this->assertContains($ok['status'], [201, 429]);
+        if ($ok['status'] === 201) {
+            $this->assertIsInt($ok['body']['id']);
+        }
     }
 
     // El usuario de prueba es admin solo si el servidor corre con
@@ -389,5 +415,24 @@ final class ApiTest extends TestCase
         $this->assertSame(200, $users['status']);
         $this->assertSame($user['email'], $users['body']['users'][0]['email'] ?? null);
         $this->assertArrayNotHasKey('google_sub', $users['body']['users'][0]);
+
+        $this->request('POST', '/api/feedback', ['kind' => 'idea', 'message' => 'Idea desde el test del panel']);
+        $feedback = $this->request('GET', '/api/admin/feedback?status=');
+        $this->assertSame(200, $feedback['status']);
+        $item = $feedback['body']['items'][0] ?? null;
+        $this->assertNotNull($item);
+        $this->assertSame($user['email'], $item['userEmail']);
+        $this->assertArrayHasKey('new', $feedback['body']['counts']);
+        $this->assertSame(1, $feedback['body']['page']);
+
+        $path = '/api/admin/feedback/' . $item['id'];
+        $this->assertSame(422, $this->request('PATCH', $path, ['status' => 'cualquiera'])['status']);
+        $this->assertSame(422, $this->request('PATCH', $path, ['githubIssueUrl' => 'https://evil.com/x'])['status']);
+        $url = 'https://github.com/Duplino/UTN-Tracker/issues/1';
+        $this->assertSame(204, $this->request('PATCH', $path, ['status' => 'planned', 'githubIssueUrl' => $url])['status']);
+        $planned = $this->request('GET', '/api/admin/feedback?status=planned');
+        $found = array_values(array_filter($planned['body']['items'], fn ($f) => $f['id'] === $item['id']))[0] ?? null;
+        $this->assertSame($url, $found['githubIssueUrl'] ?? null);
+        $this->assertSame(404, $this->request('PATCH', '/api/admin/feedback/999999999', ['status' => 'done'])['status']);
     }
 }

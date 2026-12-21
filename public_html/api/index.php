@@ -15,6 +15,7 @@ use App\Controllers\ElectivesController;
 use App\Controllers\EnrollmentController;
 use App\Controllers\EvaluationSchemeController;
 use App\Controllers\EventController;
+use App\Controllers\FeedbackController;
 use App\Controllers\ExamDateController;
 use App\Controllers\GuaraniExamDateController;
 use App\Controllers\PreferencesController;
@@ -97,10 +98,15 @@ $router->get('/api/public/{identifier}/progress/{careerCode}', [$public, 'progre
 $events = new EventController($pdo);
 $router->post('/api/events', [$events, 'record']);
 
+$feedback = new FeedbackController($pdo);
+$router->post('/api/feedback', [$feedback, 'create']);
+
 // Panel de superadmin: 404 para todos los que no están en SUPERADMIN_GOOGLE_SUBS.
 $admin = new AdminController($pdo);
 $router->get('/api/admin/overview', [$admin, 'overview']);
 $router->get('/api/admin/users', [$admin, 'users']);
 $router->post('/api/admin/guarani-fetch', [$admin, 'fetchGuarani']);
+$router->get('/api/admin/feedback', [$feedback, 'adminIndex']);
+$router->patch('/api/admin/feedback/{id}', [$feedback, 'adminUpdate']);
 
 $router->dispatch($request);
