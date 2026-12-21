@@ -53,6 +53,20 @@ services:
       # Quién entra al panel de superadmin (/admin.html): `sub` de Google separados
       # por coma (ver src/Auth/Superadmin.php). Vacío = nadie.
       SUPERADMIN_GOOGLE_SUBS: ${SUPERADMIN_GOOGLE_SUBS:-}
+      # Mails (Amazon SES por SMTP). Sin MAIL_ENABLED=true no sale ningún mail: se
+      # anotan en el log. Ver .env.example.
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-notificaciones@utntracker.com.ar}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-UTN Tracker}
+      MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
+      MAIL_CONFIGURATION_SET: ${MAIL_CONFIGURATION_SET:-}
+      MAIL_RATE_PER_SECOND: ${MAIL_RATE_PER_SECOND:-5}
+      MAIL_UNSUBSCRIBE_SECRET: ${MAIL_UNSUBSCRIBE_SECRET:-}
+      APP_URL: ${APP_URL:-https://app.utntracker.com.ar}
     networks:
       - default
       - caddy_net
@@ -76,6 +90,24 @@ services:
         condition: service_started
     environment: *app_env
     command: ["php", "bin/exam-dates-scheduler.php"]
+
+  # Manda los envíos a todos que se arman en el panel de admin (ahora o programados).
+  # Misma imagen que la app, otro proceso: ver bin/mail-worker.php.
+  # Logs: docker compose logs mailer
+  mailer:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+        APP_COMMIT: ${APP_COMMIT:-}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_started
+    environment: *app_env
+    command: ["php", "bin/mail-worker.php"]
 
 networks:
   caddy_net:

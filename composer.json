@@ -3,7 +3,8 @@
     "description": "Backend PHP (sin framework) de UTN-Tracker",
     "require": {
         "php": ">=8.1",
-        "firebase/php-jwt": "^7.1"
+        "firebase/php-jwt": "^7.1",
+        "phpmailer/phpmailer": "^7.4"
     },
     "autoload": {
         "psr-4": {

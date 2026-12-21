@@ -7,6 +7,7 @@
 
 import { api, ApiError } from './apiClient.js';
 import { REPO } from './version.js';
+import { initMailSection } from './adminMail.js';
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -423,6 +424,8 @@ async function main() {
   await loadUsers().catch((err) => console.error(err));
   initFeedbackSection();
   await loadFeedback().catch((err) => console.error(err));
+  const mail = initMailSection({ escapeHtml, formatDateTime, parseDbDate });
+  await mail.reload().catch((err) => console.error(err));
 
   let searchTimer = null;
   document.getElementById('adm-users-q').addEventListener('input', (ev) => {
@@ -447,6 +450,7 @@ async function main() {
     await loadOverview();
     await loadUsers().catch((err) => console.error(err));
     await loadFeedback().catch((err) => console.error(err));
+    await mail.reload().catch((err) => console.error(err));
     refresh.disabled = false;
   });
 

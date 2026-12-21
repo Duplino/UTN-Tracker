@@ -367,6 +367,64 @@ final class ApiTest extends TestCase
         $this->assertSame(404, $this->request('POST', '/api/admin/guarani-fetch', [], false)['status']);
         $this->assertSame(404, $this->request('GET', '/api/admin/feedback', null, false)['status']);
         $this->assertSame(404, $this->request('PATCH', '/api/admin/feedback/1', ['status' => 'done'], false)['status']);
+        $this->assertSame(404, $this->request('GET', '/api/admin/mail', null, false)['status']);
+        $this->assertSame(404, $this->request('POST', '/api/admin/mail/test', ['to' => 'a@b.c'], false)['status']);
+        $this->assertSame(404, $this->request('POST', '/api/admin/mail/broadcast', [], false)['status']);
+    }
+
+    public function testEmailNewsPreferenceAndUnsubscribeLink(): void
+    {
+        $this->login();
+        $this->assertTrue($this->request('GET', '/api/preferences')['body']['emailNews']);
+        $off = $this->request('PATCH', '/api/preferences', ['emailNews' => false]);
+        $this->assertSame(200, $off['status']);
+        $this->assertFalse($off['body']['emailNews']);
+        $this->assertSame(422, $this->request('PATCH', '/api/preferences', ['emailNews' => 'no'])['status']);
+        $this->assertTrue($this->request('PATCH', '/api/preferences', ['emailNews' => true])['body']['emailNews']);
+
+        // Un link de baja adulterado no da de baja a nadie.
+        $this->assertSame(400, $this->request('GET', '/api/mail/unsubscribe?u=1&t=nada', null, false)['status']);
+        $this->assertSame(400, $this->request('POST', '/api/mail/unsubscribe?u=1&t=nada', [], false)['status']);
+    }
+
+    public function testAdminMail(): void
+    {
+        $user = $this->login();
+        $index = $this->request('GET', '/api/admin/mail');
+        if (empty($user['isSuperadmin'])) {
+            $this->assertSame(404, $index['status']);
+            return;
+        }
+        $this->assertSame(200, $index['status']);
+        foreach (['enabled', 'from', 'audience', 'unsubscribed', 'campaigns'] as $key) {
+            $this->assertArrayHasKey($key, $index['body']);
+        }
+
+        $content = ['subject' => 'Prueba del test', 'body' => "Hola {nombre},\n\nEsto es una **prueba**.", 'ctaLabel' => 'Abrir', 'ctaUrl' => 'https://app.utntracker.com.ar/'];
+        $preview = $this->request('POST', '/api/admin/mail/preview', $content);
+        $this->assertSame(200, $preview['status']);
+        $this->assertStringContainsString('<strong>prueba</strong>', $preview['body']['html']);
+        $this->assertSame(422, $this->request('POST', '/api/admin/mail/preview', ['subject' => '', 'body' => 'x'])['status']);
+        $this->assertSame(422, $this->request('POST', '/api/admin/mail/preview', array_merge($content, ['ctaUrl' => 'javascript:1']))['status']);
+
+        // Con MAIL_ENABLED apagado (CI) el mail se anota en el log y cuenta como enviado.
+        $this->assertSame(422, $this->request('POST', '/api/admin/mail/test', $content + ['to' => 'no-es-mail'])['status']);
+        $test = $this->request('POST', '/api/admin/mail/test', $content + ['to' => 'prueba@example.com']);
+        $this->assertSame(201, $test['status']);
+
+        $future = gmdate('Y-m-d\TH:i:s\Z', time() + 86400 * 30);
+        $this->assertSame(422, $this->request('POST', '/api/admin/mail/broadcast', $content + ['scheduledAt' => '2099-01-01T00:00:00Z'])['status']);
+        $broadcast = $this->request('POST', '/api/admin/mail/broadcast', $content + ['scheduledAt' => $future]);
+        $this->assertSame(201, $broadcast['status']);
+        $id = $broadcast['body']['id'];
+
+        $list = $this->request('GET', '/api/admin/mail')['body']['campaigns'];
+        $found = array_values(array_filter($list, fn ($c) => $c['id'] === $id))[0] ?? null;
+        $this->assertSame('scheduled', $found['status'] ?? null);
+
+        $this->assertSame(204, $this->request('POST', "/api/admin/mail/{$id}/cancel")['status']);
+        $this->assertSame(409, $this->request('POST', "/api/admin/mail/{$id}/cancel")['status']);
+        $this->assertSame(404, $this->request('POST', '/api/admin/mail/999999999/cancel')['status']);
     }
 
     public function testFeedbackRequiresSessionAndValidates(): void
