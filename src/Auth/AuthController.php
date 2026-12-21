@@ -51,6 +51,8 @@ final class AuthController
                 (string) ($payload['email'] ?? ''),
                 $payload['name'] ?? null,
                 $payload['picture'] ?? null,
+                $payload['given_name'] ?? null,
+                $payload['family_name'] ?? null,
             );
         } else {
             $userId = (int) $existing['id'];
@@ -59,6 +61,8 @@ final class AuthController
                 (string) ($payload['email'] ?? ''),
                 $payload['name'] ?? null,
                 $payload['picture'] ?? null,
+                $payload['given_name'] ?? null,
+                $payload['family_name'] ?? null,
             );
         }
 

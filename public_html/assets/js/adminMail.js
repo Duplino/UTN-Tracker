@@ -20,16 +20,93 @@ const ERRORS = {
   invalid_scheduled_at: 'La fecha programada no es válida (hasta un año para adelante).',
   unsubscribed: 'Esa persona se dio de baja de los mails.',
   not_cancellable: 'Ese envío ya terminó.',
+  invalid_audience: 'Los filtros de a quién le llega no son válidos.',
+  invalid_preview_user: 'No encontré al usuario de «Ver como».',
 };
 
-// Borrador para el Wrapped del año: se carga con un botón y se edita antes de mandar.
+// Filtros de a quién le llega un envío a todos (EmailRepository::AUDIENCE_FILTERS).
+export const AUDIENCE_FILTERS = {
+  subjects: {
+    label: 'Materias cargadas',
+    options: { any: 'Con o sin materias', none: 'Sin ninguna materia', some: 'Con al menos una materia' },
+  },
+  activity: {
+    label: 'Última vez que entró',
+    options: { any: 'Cuando sea', active_30: 'En los últimos 30 días', inactive_30: 'Hace más de 30 días', inactive_90: 'Hace más de 90 días' },
+  },
+};
+
+// "Todos" o los filtros puestos, en palabras (para la lista y la confirmación).
+export function audienceLabel(audience) {
+  const parts = Object.entries(AUDIENCE_FILTERS)
+    .map(([key, f]) => (audience && audience[key] && audience[key] !== 'any' ? f.options[audience[key]] : null))
+    .filter(Boolean);
+  return parts.length ? parts.join(' · ').toLowerCase().replace(/^./, (c) => c.toUpperCase()) : 'Todos';
+}
+
+const WRAPPED_URL = 'https://app.utntracker.com.ar/wrapped';
+// Abre Configuración > Carrera, donde está «Importar del SIU».
+const SIU_IMPORT_URL = 'https://app.utntracker.com.ar/index.html#configuracion/carrera';
+
+// Borradores que se cargan desde «Plantillas» y se editan antes de mandar.
+// audience: filtros que se ponen solos con la plantilla.
+export const TEMPLATES = {
+  wrapped: {
+    label: 'Wrapped del año',
+    build: (year = new Date().getFullYear()) => ({
+      subject: `Tu ${year} en la facu, en UTN Tracker`,
+      body: `Hola {nombre},\n\nYa está tu Wrapped ${year}: un resumen de tu año en la facu, listo para compartir.\n\n¡Gracias por usar UTN Tracker!`,
+      ctaLabel: `Ver mi Wrapped ${year}`,
+      ctaUrl: WRAPPED_URL,
+      audience: { subjects: 'some', activity: 'any' },
+    }),
+  },
+  siu: {
+    label: 'Cargá tus materias desde el SIU',
+    build: () => ({
+      subject: '{nombre|Hola}, cargá tus materias en un minuto',
+      body: 'Hola {nombre},\n\nVimos que todavía no cargaste materias en UTN Tracker. No hace falta hacerlo una por una: podés importar tu historia académica del SIU Guaraní y se cargan solas tus materias, notas y recursadas.\n\n- Entrá a Historia académica en el SIU: https://guarani.frba.utn.edu.ar/autogestion/grado/historia_academica\n- En **Filtros**, marcá **Todos** y descargá el PDF.\n- En UTN Tracker, tocá **Importar del SIU** y subí el PDF. Se lee en tu navegador y no se sube a ningún lado.\n\nDespués vas a ver qué materias tenés habilitadas, tus correlativas y cuánto te falta para recibirte.',
+      ctaLabel: 'Cargar mis materias',
+      ctaUrl: SIU_IMPORT_URL,
+      audience: { subjects: 'none', activity: 'any' },
+    }),
+  },
+  maintenance: {
+    label: 'Aviso de mantenimiento',
+    build: () => ({
+      subject: 'UTN Tracker va a estar en mantenimiento',
+      body: 'Hola {nombre},\n\nTe avisamos que UTN Tracker va a estar en mantenimiento el **[día] de [hora] a [hora]**. Durante ese rato la app puede no cargar o no guardar cambios.\n\nTus datos no se tocan: cuando termine, todo va a estar como lo dejaste.\n\n¡Gracias por la paciencia!',
+      ctaLabel: '',
+      ctaUrl: '',
+      audience: { subjects: 'any', activity: 'any' },
+    }),
+  },
+};
+
+// Lo mismo que antes como función suelta (lo usan los tests).
 export function wrappedTemplate(year = new Date().getFullYear()) {
-  return {
-    subject: `Tu ${year} en la facu, en UTN Tracker`,
-    body: `Hola {nombre},\n\nYa está tu Wrapped ${year}: un resumen de tu año en la facu, listo para compartir.\n\n¡Gracias por usar UTN Tracker!`,
-    ctaLabel: `Ver mi Wrapped ${year}`,
-    ctaUrl: 'https://app.utntracker.com.ar/wrapped',
-  };
+  return TEMPLATES.wrapped.build(year);
+}
+
+// Fragmentos que insertan los botones de arriba del mensaje.
+export const SNIPPETS = {
+  list: '- Primer punto\n- Segundo punto',
+  separator: '---',
+  image: '![Descripción de la imagen](https://)',
+};
+
+// Inserta un fragmento en un textarea donde está el cursor, como bloque propio (en su
+// línea) o en el medio del texto (variables). Devuelve el texto nuevo y dónde queda
+// el cursor.
+export function insertAt(text, start, end, snippet, { block = false } = {}) {
+  const before = text.slice(0, start);
+  const after = text.slice(end);
+  let insert = snippet;
+  if (block) {
+    if (before !== '' && !before.endsWith('\n')) insert = `\n${insert}`;
+    if (after !== '' && !after.startsWith('\n')) insert = `${insert}\n`;
+  }
+  return { text: before + insert + after, cursor: (before + insert).length };
 }
 
 export function statusBadge(status) {
@@ -49,6 +126,7 @@ export function errorMessage(err, fallback) {
   if (err instanceof ApiError) {
     const code = err.body?.error;
     if (code === 'send_failed') return `El servidor de mail lo rechazó: ${err.body?.detail || 'sin detalle'}`;
+    if (code === 'unknown_variable') return `No existe la variable ${err.body?.detail || ''}. Las que hay están en «Variables».`;
     if (ERRORS[code]) return ERRORS[code];
   }
   return fallback;
@@ -58,23 +136,45 @@ export function initMailSection({ escapeHtml, formatDateTime, parseDbDate }) {
   const form = document.getElementById('adm-mail-form');
   if (!form) return { reload: async () => {} };
   const field = (name) => form.elements.namedItem(name);
+  const body = field('body');
   const note = document.getElementById('adm-mail-note');
   const list = document.getElementById('adm-mail-campaigns');
   const preview = document.getElementById('adm-mail-preview');
+  const previewSubject = document.getElementById('adm-mail-preview-subject');
+  const audienceCountEl = document.getElementById('adm-mail-audience-count');
+  const viewAs = field('viewAs');
+  const viewAsOptions = document.getElementById('adm-mail-view-as-options');
   let campaigns = [];
-  let audience = 0;
+  let audienceCount = 0;
   let pollTimer = null;
+  let usersByEmail = new Map();
+  let variablesLoaded = false;
+
+  const audience = () => ({ subjects: field('audienceSubjects').value, activity: field('audienceActivity').value });
+
+  // "Ver como": el id del usuario elegido (o nada, y la vista previa usa al admin).
+  const previewUserId = () => usersByEmail.get(viewAs.value.trim())?.id ?? null;
 
   const content = () => ({
     subject: field('subject').value,
-    body: field('body').value,
+    body: body.value,
     ctaLabel: field('ctaLabel').value,
     ctaUrl: field('ctaUrl').value,
+    previewUserId: previewUserId(),
   });
+
+  const hidePreview = () => {
+    preview.classList.add('d-none');
+    previewSubject.classList.add('d-none');
+  };
 
   const fill = (data) => {
     for (const key of ['subject', 'body', 'ctaLabel', 'ctaUrl']) field(key).value = data[key] || '';
-    preview.classList.add('d-none');
+    const a = data.audience || {};
+    field('audienceSubjects').value = a.subjects || 'any';
+    field('audienceActivity').value = a.activity || 'any';
+    hidePreview();
+    refreshAudience();
   };
 
   const say = (message, variant = 'success') => {
@@ -82,11 +182,29 @@ export function initMailSection({ escapeHtml, formatDateTime, parseDbDate }) {
     note.textContent = message;
   };
 
+  const people = (n) => `${n} ${n === 1 ? 'persona' : 'personas'}`;
+
+  let audienceTimer = null;
+  const refreshAudience = () => {
+    clearTimeout(audienceTimer);
+    audienceTimer = setTimeout(async () => {
+      const a = audience();
+      try {
+        const res = await api.get(`/admin/mail/audience?subjects=${encodeURIComponent(a.subjects)}&activity=${encodeURIComponent(a.activity)}`);
+        audienceCount = res.count;
+        audienceCountEl.textContent = `Le llega a ${people(res.count)}.`;
+      } catch (err) {
+        console.error(err);
+        audienceCountEl.textContent = '';
+      }
+    }, 150);
+  };
+
   const row = (c) => {
     const when = c.status === 'scheduled' ? c.scheduledAt : (c.finishedAt || c.startedAt || c.scheduledAt);
     const who = c.kind === 'test'
       ? `Prueba a ${escapeHtml(c.testEmail || '—')}`
-      : `Todos${c.recipientsTotal ? ` · ${c.sentCount}/${c.recipientsTotal}` : ''}${c.failedCount ? ` · ${c.failedCount} fallidos` : ''}`;
+      : `${escapeHtml(audienceLabel(c.audience))}${c.recipientsTotal ? ` · ${c.sentCount}/${c.recipientsTotal}` : ''}${c.failedCount ? ` · ${c.failedCount} fallidos` : ''}`;
     const actions = [
       `<button type="button" class="btn btn-sm btn-outline-secondary" data-mail-reuse="${c.id}">Reusar</button>`,
       c.kind === 'broadcast' && (c.status === 'scheduled' || c.status === 'sending')
@@ -101,14 +219,21 @@ export function initMailSection({ escapeHtml, formatDateTime, parseDbDate }) {
     </tr>`;
   };
 
+  const renderVariables = (variables) => {
+    if (variablesLoaded || !Array.isArray(variables)) return;
+    variablesLoaded = true;
+    document.getElementById('adm-mail-variables').innerHTML = '<option value="">Insertar variable…</option>'
+      + variables.map((v) => `<option value="${escapeHtml(v.name)}">{${escapeHtml(v.name)}}: ${escapeHtml(v.label)}</option>`).join('');
+  };
+
   const render = (data) => {
     campaigns = data.campaigns;
-    audience = data.audience;
     const status = document.getElementById('adm-mail-status');
     status.innerHTML = data.enabled
-      ? `Salen desde <strong>${escapeHtml(data.from)}</strong>. Un envío a todos le llega a <strong>${audience}</strong> ${audience === 1 ? 'persona' : 'personas'}${data.unsubscribed ? ` (${data.unsubscribed} se dieron de baja)` : ''}.`
+      ? `Salen desde <strong>${escapeHtml(data.from)}</strong>. Hay <strong>${people(data.audience)}</strong> suscriptas${data.unsubscribed ? ` (${data.unsubscribed} se dieron de baja)` : ''}.`
       : `<span class="text-warning-emphasis">Los mails están apagados en el servidor (MAIL_ENABLED): se anotan en el log pero no sale ninguno.</span>`;
     if (!field('to').value && data.adminEmail) field('to').value = data.adminEmail;
+    renderVariables(data.variables);
     list.innerHTML = campaigns.length
       ? campaigns.map(row).join('')
       : '<tr><td colspan="5" class="small text-body-secondary">Todavía no se mandó ningún mail.</td></tr>';
@@ -121,7 +246,10 @@ export function initMailSection({ escapeHtml, formatDateTime, parseDbDate }) {
     if (active) pollTimer = setTimeout(() => reload(), 5000);
   };
 
-  const reload = async () => render(await api.get('/admin/mail'));
+  const reload = async () => {
+    render(await api.get('/admin/mail'));
+    refreshAudience();
+  };
 
   const busy = async (button, task) => {
     button.disabled = true;
@@ -132,13 +260,78 @@ export function initMailSection({ escapeHtml, formatDateTime, parseDbDate }) {
     }
   };
 
-  document.getElementById('adm-mail-wrapped').addEventListener('click', () => fill(wrappedTemplate()));
+  // Plantillas.
+  const templates = document.getElementById('adm-mail-templates');
+  templates.innerHTML = '<option value="">Plantillas…</option>'
+    + Object.entries(TEMPLATES).map(([key, t]) => `<option value="${key}">${escapeHtml(t.label)}</option>`).join('');
+  templates.addEventListener('change', () => {
+    const key = templates.value;
+    templates.value = '';
+    if (!TEMPLATES[key]) return;
+    const hasText = body.value.trim() !== '' || field('subject').value.trim() !== '';
+    if (hasText && !window.confirm('¿Reemplazar lo que escribiste por la plantilla?')) return;
+    fill(TEMPLATES[key].build());
+  });
+
+  // Arriba del mensaje: variables y bloques, donde está el cursor.
+  let cursor = { start: 0, end: 0 };
+  const remember = () => { cursor = { start: body.selectionStart, end: body.selectionEnd }; };
+  ['keyup', 'click', 'select', 'blur'].forEach((type) => body.addEventListener(type, remember));
+  const insert = (snippet, opts) => {
+    const r = insertAt(body.value, cursor.start, cursor.end, snippet, opts);
+    body.value = r.text;
+    body.focus();
+    body.setSelectionRange(r.cursor, r.cursor);
+    remember();
+  };
+  const variablesSelect = document.getElementById('adm-mail-variables');
+  variablesSelect.addEventListener('change', () => {
+    const name = variablesSelect.value;
+    variablesSelect.value = '';
+    if (name) insert(`{${name}}`);
+  });
+  document.querySelectorAll('[data-mail-snippet]').forEach((button) => {
+    button.addEventListener('click', () => insert(SNIPPETS[button.dataset.mailSnippet], { block: true }));
+  });
+
+  // Filtros.
+  for (const [key, name] of [['subjects', 'audienceSubjects'], ['activity', 'audienceActivity']]) {
+    const select = field(name);
+    select.innerHTML = Object.entries(AUDIENCE_FILTERS[key].options)
+      .map(([value, label]) => `<option value="${value}">${escapeHtml(label)}</option>`).join('');
+    select.addEventListener('change', refreshAudience);
+  }
+
+  // "Ver como": busca usuarios mientras se escribe.
+  let searchTimer = null;
+  viewAs.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    const q = viewAs.value.trim();
+    if (q.length < 2 || usersByEmail.has(q)) return;
+    searchTimer = setTimeout(async () => {
+      try {
+        const res = await api.get(`/admin/mail/users?q=${encodeURIComponent(q)}`);
+        usersByEmail = new Map(res.users.map((u) => [u.email, u]));
+        viewAsOptions.innerHTML = res.users
+          .map((u) => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name || '')}</option>`).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }, 250);
+  });
 
   document.getElementById('adm-mail-preview-btn').addEventListener('click', (ev) => busy(ev.currentTarget, async () => {
+    if (viewAs.value.trim() && previewUserId() === null) {
+      say('Elegí un usuario de la lista en «Ver como», o dejalo vacío para verlo con tus datos.', 'warning');
+      return;
+    }
     try {
       const res = await api.post('/admin/mail/preview', content());
       preview.srcdoc = res.html;
+      previewSubject.innerHTML = `<strong>Asunto:</strong> ${escapeHtml(res.subject)}`
+        + (res.previewUser ? ` <span class="text-body-secondary">· con los datos de ${escapeHtml(res.previewUser.name || res.previewUser.email)}</span>` : '');
       preview.classList.remove('d-none');
+      previewSubject.classList.remove('d-none');
     } catch (err) {
       say(errorMessage(err, 'No se pudo armar la vista previa.'), 'danger');
     }
@@ -165,9 +358,12 @@ export function initMailSection({ escapeHtml, formatDateTime, parseDbDate }) {
         return;
       }
       const when = scheduledAt ? `el ${formatDateTime(new Date(scheduledAt))}` : 'ahora';
-      if (!window.confirm(`¿Mandar «${field('subject').value.trim()}» a ${audience} ${audience === 1 ? 'persona' : 'personas'} ${when}?`)) return;
+      const filters = audienceLabel(audience());
+      const target = filters === 'Todos' ? people(audienceCount) : `${people(audienceCount)} (${filters.toLowerCase()})`;
+      if (!window.confirm(`¿Mandar «${field('subject').value.trim()}» a ${target} ${when}?`)) return;
       try {
-        await api.post('/admin/mail/broadcast', { ...content(), scheduledAt });
+        const { previewUserId: _ignored, ...data } = content();
+        await api.post('/admin/mail/broadcast', { ...data, audience: audience(), scheduledAt });
         say(scheduledAt ? `Programado para ${when}.` : 'Arrancó el envío. El progreso se ve en la lista de abajo.');
         field('scheduledAt').value = '';
       } catch (err) {

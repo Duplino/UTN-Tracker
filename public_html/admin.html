@@ -232,7 +232,7 @@
 					<section class="adm-section" data-adm-section="mails" aria-labelledby="adm-h-mails" hidden>
 						<div class="adm-section-head">
 							<h2 id="adm-h-mails" class="adm-section-title me-auto"><span class="adm-section-name">Mails</span></h2>
-							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-mail-wrapped"><i class="bi bi-stars me-1" aria-hidden="true"></i>Cargar borrador del Wrapped</button>
+							<select class="form-select form-select-sm w-auto" id="adm-mail-templates" aria-label="Cargar una plantilla"></select>
 						</div>
 						<!-- Prueba a una persona y envío a todos, ahora o programado (ver adminMail.js). -->
 						<div class="card"><div class="card-body">
@@ -244,9 +244,24 @@
 								<input type="text" class="form-control form-control-sm" id="adm-mail-subject" name="subject" maxlength="200" required>
 							</div>
 							<div class="col-12">
-								<label class="form-label small mb-1" for="adm-mail-body">Mensaje</label>
-								<textarea class="form-control form-control-sm" id="adm-mail-body" name="body" rows="7" required></textarea>
-								<div class="form-text">Texto plano. Una línea en blanco separa párrafos, <code>**así**</code> va en negrita, los links se arman solos y <code>{nombre}</code> se cambia por el nombre de cada uno. El link de baja se agrega solo al pie.</div>
+								<div class="d-flex flex-wrap align-items-end gap-1 mb-1">
+									<label class="form-label small mb-0 me-auto" for="adm-mail-body">Mensaje</label>
+									<select class="form-select form-select-sm w-auto" id="adm-mail-variables" aria-label="Insertar una variable"></select>
+									<button type="button" class="btn btn-sm btn-outline-secondary" data-mail-snippet="list" title="Lista"><i class="bi bi-list-ul" aria-hidden="true"></i><span class="visually-hidden">Lista</span></button>
+									<button type="button" class="btn btn-sm btn-outline-secondary" data-mail-snippet="separator" title="Separador"><i class="bi bi-dash-lg" aria-hidden="true"></i><span class="visually-hidden">Separador</span></button>
+									<button type="button" class="btn btn-sm btn-outline-secondary" data-mail-snippet="image" title="Imagen"><i class="bi bi-image" aria-hidden="true"></i><span class="visually-hidden">Imagen</span></button>
+								</div>
+								<textarea class="form-control form-control-sm font-monospace" id="adm-mail-body" name="body" rows="9" required></textarea>
+								<details class="form-text adm-mail-help">
+									<summary>¿Cómo se escribe?</summary>
+									<ul class="mb-0 mt-1 ps-3">
+										<li>Línea en blanco: párrafo nuevo. <code>**así**</code>: negrita. Los links se arman solos.</li>
+										<li><code>- </code> al principio de la línea: lista. <code>---</code> solo en una línea: separador.</li>
+										<li><code>![descripción](https://…)</code>: imagen (tiene que estar subida en algún lado, con https).</li>
+										<li>Variables como <code>{nombre}</code>: también en el asunto y el botón. Si alguien no tiene el dato queda vacía; para poner otra cosa, <code>{carrera|tu carrera}</code>.</li>
+										<li>El link de baja se agrega solo al pie.</li>
+									</ul>
+								</details>
 							</div>
 							<div class="col-sm-5">
 								<label class="form-label small mb-1" for="adm-mail-cta-label">Botón (opcional)</label>
@@ -258,18 +273,36 @@
 							</div>
 							<div class="col-12 d-flex flex-wrap align-items-end gap-2 border-top pt-2 mt-2">
 								<div>
+									<label class="form-label small mb-1" for="adm-mail-view-as">Ver como</label>
+									<input type="search" class="form-control form-control-sm" id="adm-mail-view-as" name="viewAs" list="adm-mail-view-as-options" placeholder="Vos (buscá otro usuario)" autocomplete="off">
+									<datalist id="adm-mail-view-as-options"></datalist>
+								</div>
+								<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-mail-preview-btn"><i class="bi bi-eye me-1" aria-hidden="true"></i>Vista previa</button>
+								<div class="ms-sm-3">
 									<label class="form-label small mb-1" for="adm-mail-to">Prueba a</label>
 									<input type="email" class="form-control form-control-sm" id="adm-mail-to" name="to">
 								</div>
-								<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-mail-preview-btn"><i class="bi bi-eye me-1" aria-hidden="true"></i>Vista previa</button>
 								<button type="button" class="btn btn-sm btn-outline-primary" id="adm-mail-test"><i class="bi bi-send me-1" aria-hidden="true"></i>Mandar prueba</button>
-								<div class="ms-sm-auto">
+							</div>
+							<div class="col-12 form-text mt-0">La vista previa y la prueba usan los datos de «Ver como» para las variables (vacío: los tuyos).</div>
+							<div class="col-12 d-flex flex-wrap align-items-end gap-2 border-top pt-2 mt-2">
+								<div>
+									<label class="form-label small mb-1" for="adm-mail-audience-subjects">Materias cargadas</label>
+									<select class="form-select form-select-sm" id="adm-mail-audience-subjects" name="audienceSubjects"></select>
+								</div>
+								<div>
+									<label class="form-label small mb-1" for="adm-mail-audience-activity">Última vez que entró</label>
+									<select class="form-select form-select-sm" id="adm-mail-audience-activity" name="audienceActivity"></select>
+								</div>
+								<div>
 									<label class="form-label small mb-1" for="adm-mail-when">Programar (vacío = ahora)</label>
 									<input type="datetime-local" class="form-control form-control-sm" id="adm-mail-when" name="scheduledAt">
 								</div>
-								<button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-people me-1" aria-hidden="true"></i>Mandar a todos</button>
+								<button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-people me-1" aria-hidden="true"></i>Mandar</button>
+								<span class="small text-body-secondary align-self-center" id="adm-mail-audience-count" aria-live="polite"></span>
 							</div>
 						</form>
+						<p class="small mb-1 d-none" id="adm-mail-preview-subject"></p>
 						<iframe class="adm-mail-preview d-none mb-3" id="adm-mail-preview" title="Vista previa del mail" sandbox></iframe>
 						<div class="table-responsive">
 							<table class="table table-sm align-middle mb-0">

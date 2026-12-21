@@ -15,29 +15,49 @@ final class CampaignSender
 {
     private const BATCH = 50;
 
-    public function __construct(private EmailRepository $repo, private Mailer $mailer)
+    public function __construct(private EmailRepository $repo, private Mailer $mailer, private MailVariables $variables)
     {
     }
 
-    /** @return array{html: string, text: string} */
-    public static function content(array $campaign, ?string $recipientName, ?string $unsubscribeUrl): array
+    /**
+     * Asunto, HTML y texto de un envío para una persona: reemplaza las variables con
+     * sus datos (ver MailVariables) y arma el mail.
+     *
+     * @param array $campaign fila de email_campaigns (o lo mismo armado a mano para la vista previa)
+     * @param array|null $user fila de users de quien pone los datos (null: variables vacías)
+     * @return array{subject: string, html: string, text: string}
+     */
+    public function content(array $campaign, ?array $user, ?string $unsubscribeUrl): array
     {
-        return EmailTemplate::render(
-            (string) $campaign['subject'],
-            (string) $campaign['body'],
-            $campaign['cta_label'] ?? null,
+        $subject = (string) $campaign['subject'];
+        $body = (string) $campaign['body'];
+        $ctaLabel = $campaign['cta_label'] ?? null;
+        $needed = MailVariables::used($subject, $body, (string) $ctaLabel);
+        $values = $needed === [] ? [] : $this->variables->forUser($user ?? [], $needed);
+        $subject = MailVariables::apply($subject, $values);
+        $rendered = EmailTemplate::render(
+            $subject,
+            MailVariables::apply($body, $values),
+            $ctaLabel !== null ? MailVariables::apply($ctaLabel, $values) : null,
             $campaign['cta_url'] ?? null,
-            $recipientName,
             $unsubscribeUrl,
         );
+        return ['subject' => $subject] + $rendered;
     }
 
-    /** Manda a una persona. Devuelve null si salió, o el error. */
-    public function sendTo(array $campaign, ?int $userId, string $email, ?string $name): ?string
+    /**
+     * Manda a una persona. Devuelve null si salió, o el error.
+     *
+     * @param array|null $recipient fila de users del destinatario (null si la dirección no es de un usuario)
+     * @param array|null $dataUser de quién salen los datos de las variables, si no es el destinatario
+     */
+    public function sendTo(array $campaign, ?array $recipient, string $email, ?array $dataUser = null): ?string
     {
+        $userId = $recipient !== null ? (int) $recipient['id'] : null;
         $unsubscribeUrl = $userId !== null ? Unsubscribe::url($userId) : null;
         try {
-            $this->mailer->send($email, $name, (string) $campaign['subject'], self::content($campaign, $name, $unsubscribeUrl), $unsubscribeUrl);
+            $content = $this->content($campaign, $dataUser ?? $recipient, $unsubscribeUrl);
+            $this->mailer->send($email, $recipient['display_name'] ?? null, $content['subject'], $content, $unsubscribeUrl);
             $error = null;
         } catch (RuntimeException $e) {
             $error = $e->getMessage() !== '' ? $e->getMessage() : 'error';
@@ -65,12 +85,12 @@ final class CampaignSender
                 $log("envío #{$id}: cancelado ({$sent} enviados en esta corrida)");
                 return;
             }
-            $batch = $this->repo->pendingRecipients($id, self::BATCH);
+            $batch = $this->repo->pendingRecipients($id, self::BATCH, EmailRepository::normalizeAudience($campaign['audience'] ?? null));
             if ($batch === []) {
                 break;
             }
             foreach ($batch as $recipient) {
-                $error = $this->sendTo($campaign, $recipient['id'], $recipient['email'], $recipient['display_name']);
+                $error = $this->sendTo($campaign, $recipient, $recipient['email']);
                 if ($error === null) {
                     $sent++;
                 } else {

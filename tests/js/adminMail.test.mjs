@@ -1,7 +1,7 @@
 // Helpers de la sección Mails del panel de admin (assets/js/adminMail.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wrappedTemplate, statusBadge, localInputToIso } from '../../public_html/assets/js/adminMail.js';
+import { wrappedTemplate, statusBadge, localInputToIso, audienceLabel, TEMPLATES, AUDIENCE_FILTERS, insertAt } from '../../public_html/assets/js/adminMail.js';
 
 test('wrappedTemplate arma el borrador del año con {nombre} y el link al Wrapped', () => {
   const t = wrappedTemplate(2026);
@@ -22,4 +22,28 @@ test('localInputToIso: vacío es ahora, basura es inválido', () => {
   assert.equal(localInputToIso('no-es-fecha'), undefined);
   const iso = localInputToIso('2026-12-24T10:00');
   assert.equal(iso, new Date('2026-12-24T10:00').toISOString());
+});
+
+test('audienceLabel describe los filtros', () => {
+  assert.equal(audienceLabel(null), 'Todos');
+  assert.equal(audienceLabel({ subjects: 'any', activity: 'any' }), 'Todos');
+  assert.equal(audienceLabel({ subjects: 'none', activity: 'inactive_30' }), 'Sin ninguna materia · hace más de 30 días');
+});
+
+test('las plantillas traen texto y filtros válidos', () => {
+  for (const [key, t] of Object.entries(TEMPLATES)) {
+    const d = t.build(2026);
+    assert.ok(d.subject && d.body, key);
+    assert.ok(AUDIENCE_FILTERS.subjects.options[d.audience.subjects], key);
+    assert.ok(AUDIENCE_FILTERS.activity.options[d.audience.activity], key);
+    assert.equal(Boolean(d.ctaLabel), Boolean(d.ctaUrl), key);
+  }
+  assert.equal(TEMPLATES.siu.build().audience.subjects, 'none');
+});
+
+test('insertAt pone variables en el lugar y bloques en su propia línea', () => {
+  assert.deepEqual(insertAt('Hola !', 5, 5, '{nombre}'), { text: 'Hola {nombre}!', cursor: 13 });
+  assert.equal(insertAt('Texto', 5, 5, '---', { block: true }).text, 'Texto\n---');
+  assert.equal(insertAt('AB', 1, 1, '---', { block: true }).text, 'A\n---\nB');
+  assert.equal(insertAt('', 0, 0, '---', { block: true }).text, '---');
 });

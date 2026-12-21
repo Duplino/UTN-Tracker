@@ -28,15 +28,20 @@ final class UserRepository
         return $row ?: null;
     }
 
-    public function create(string $googleSub, string $email, ?string $displayName, ?string $avatarUrl): int
+    // given/family: nombre y apellido por separado, como los manda Google (claims
+    // given_name y family_name). Los usan las variables de los mails (MailVariables).
+    public function create(string $googleSub, string $email, ?string $displayName, ?string $avatarUrl, ?string $givenName = null, ?string $familyName = null): int
     {
         $stmt = $this->pdo->prepare(
-            'INSERT INTO users (google_sub, email, display_name, avatar_url) VALUES (:sub, :email, :name, :avatar)'
+            'INSERT INTO users (google_sub, email, display_name, given_name, family_name, avatar_url)
+             VALUES (:sub, :email, :name, :given, :family, :avatar)'
         );
         $stmt->execute([
             'sub' => $googleSub,
             'email' => $email,
             'name' => $displayName,
+            'given' => self::namePart($givenName),
+            'family' => self::namePart($familyName),
             'avatar' => $avatarUrl,
         ]);
         $userId = (int) $this->pdo->lastInsertId();
@@ -47,16 +52,25 @@ final class UserRepository
         return $userId;
     }
 
-    public function touchLogin(int $userId, string $email, ?string $displayName, ?string $avatarUrl): void
+    public function touchLogin(int $userId, string $email, ?string $displayName, ?string $avatarUrl, ?string $givenName = null, ?string $familyName = null): void
     {
         $stmt = $this->pdo->prepare(
-            'UPDATE users SET email = :email, display_name = :name, avatar_url = :avatar WHERE id = :id'
+            'UPDATE users SET email = :email, display_name = :name, given_name = :given, family_name = :family, avatar_url = :avatar
+             WHERE id = :id'
         );
         $stmt->execute([
             'email' => $email,
             'name' => $displayName,
+            'given' => self::namePart($givenName),
+            'family' => self::namePart($familyName),
             'avatar' => $avatarUrl,
             'id' => $userId,
         ]);
+    }
+
+    private static function namePart(mixed $value): ?string
+    {
+        $value = is_string($value) ? trim($value) : '';
+        return $value === '' ? null : mb_substr($value, 0, 255);
     }
 }

@@ -98,3 +98,9 @@
   .adm-section-name { display: none; }
   .adm-section-head-plain { display: none; }
 }
+
+/* Ayuda del editor de mails: plegada, para que no ocupe lugar. */
+.adm-mail-help summary {
+	cursor: pointer;
+	width: fit-content;
+}
