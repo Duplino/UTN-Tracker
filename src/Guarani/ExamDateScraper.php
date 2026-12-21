@@ -26,6 +26,8 @@ final class ExamDateScraper
     // Código de carrera de la app => ids de propuesta y plan en Guaraní (los values
     // de los desplegables "Propuesta" y "Plan" de la página). Para sumar una carrera,
     // buscarlos en la página o en /fecha_examen/buscar_planes?carrera=<id>.
+    // Usar siempre el plan vigente (el más nuevo, hoy los "23"): cada plan tiene sus
+    // propios códigos de materia, y los de planes viejos no matchean con el catálogo.
     public const CAREERS = [
         'sistemas' => [
             'carrera' => '33ceeec1ff44f3065fae35676500dae5756d57f4', // Ingeniería en Sistemas de Información
