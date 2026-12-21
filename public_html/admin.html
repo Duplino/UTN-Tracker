@@ -24,8 +24,9 @@
 		     (ver src/Auth/Superadmin.php). -->
 		<main class="container-xl py-3 adm" id="admin">
 			<header class="d-flex flex-wrap align-items-center gap-2 mb-3">
-				<a href="index.html" class="btn btn-sm btn-outline-secondary" aria-label="Volver al tablero"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
-				<h1 class="h4 mb-0 me-auto">Panel de admin</h1>
+				<a href="index.html" class="btn btn-sm btn-outline-secondary" id="adm-home" aria-label="Volver al tablero"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+				<button type="button" class="btn btn-sm btn-outline-secondary d-none" id="adm-back" aria-label="Volver a las secciones"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+				<h1 class="h4 mb-0 me-auto" id="adm-title">Panel de admin</h1>
 				<span class="small text-body-secondary" id="adm-updated"></span>
 				<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-refresh"><i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Actualizar</button>
 			</header>
@@ -40,94 +41,174 @@
 				<a class="btn btn-primary" href="index.html">Ir al tablero</a>
 			</div>
 
-			<div id="adm-content" class="d-none">
-				<section class="row g-3 mb-3" id="adm-kpis" aria-label="Números principales"></section>
+			<div id="adm-content" class="d-none adm-layout" data-view="section">
+				<!-- Secciones (assets/js/adminNav.js): menú a la izquierda en escritorio; en el
+				     celular primero la lista y después la sección. Cada una tiene su hash
+				     (admin.html#usuarios) para volver directo ahí. -->
+				<nav class="adm-nav" aria-label="Secciones del panel">
+					<div class="list-group list-group-flush">
+					<a href="#resumen" class="list-group-item list-group-item-action adm-nav-item" data-adm-nav="resumen" data-adm-title="Resumen">
+						<i class="bi bi-speedometer2 adm-nav-icon" aria-hidden="true"></i>
+						<span class="adm-nav-text"><span class="adm-nav-title">Resumen</span><span class="adm-nav-desc">Números, altas, activos y retención</span></span>
+						<i class="bi bi-chevron-right adm-nav-chevron" aria-hidden="true"></i>
+					</a>
+					<a href="#uso" class="list-group-item list-group-item-action adm-nav-item" data-adm-nav="uso" data-adm-title="Uso">
+						<i class="bi bi-bar-chart adm-nav-icon" aria-hidden="true"></i>
+						<span class="adm-nav-text"><span class="adm-nav-title">Uso</span><span class="adm-nav-desc">Carreras, funciones, eventos y materias</span></span>
+						<i class="bi bi-chevron-right adm-nav-chevron" aria-hidden="true"></i>
+					</a>
+					<a href="#usuarios" class="list-group-item list-group-item-action adm-nav-item" data-adm-nav="usuarios" data-adm-title="Usuarios">
+						<i class="bi bi-people adm-nav-icon" aria-hidden="true"></i>
+						<span class="adm-nav-text"><span class="adm-nav-title">Usuarios</span><span class="adm-nav-desc">Buscar y ver las cuentas</span></span>
+						<i class="bi bi-chevron-right adm-nav-chevron" aria-hidden="true"></i>
+					</a>
+					<a href="#pedidos" class="list-group-item list-group-item-action adm-nav-item" data-adm-nav="pedidos" data-adm-title="Mejoras y requests">
+						<i class="bi bi-lightbulb adm-nav-icon" aria-hidden="true"></i>
+						<span class="adm-nav-text"><span class="adm-nav-title">Mejoras y requests</span><span class="adm-nav-desc">Lo que piden los usuarios</span></span>
+						<span class="badge rounded-pill text-bg-primary d-none" id="adm-nav-pedidos-badge"></span>
+						<i class="bi bi-chevron-right adm-nav-chevron" aria-hidden="true"></i>
+					</a>
+					<a href="#mails" class="list-group-item list-group-item-action adm-nav-item" data-adm-nav="mails" data-adm-title="Mails">
+						<i class="bi bi-envelope adm-nav-icon" aria-hidden="true"></i>
+						<span class="adm-nav-text"><span class="adm-nav-title">Mails</span><span class="adm-nav-desc">Envíos a todos y pruebas</span></span>
+						<i class="bi bi-chevron-right adm-nav-chevron" aria-hidden="true"></i>
+					</a>
+					<a href="#guarani" class="list-group-item list-group-item-action adm-nav-item" data-adm-nav="guarani" data-adm-title="Mesas de Guaraní">
+						<i class="bi bi-cloud-download adm-nav-icon" aria-hidden="true"></i>
+						<span class="adm-nav-text"><span class="adm-nav-title">Mesas de Guaraní</span><span class="adm-nav-desc">Corridas y traer mesas</span></span>
+						<i class="bi bi-chevron-right adm-nav-chevron" aria-hidden="true"></i>
+					</a>
+					<a href="#wrapped" class="list-group-item list-group-item-action adm-nav-item" data-adm-nav="wrapped" data-adm-title="Wrapped">
+						<i class="bi bi-stars adm-nav-icon" aria-hidden="true"></i>
+						<span class="adm-nav-text"><span class="adm-nav-title">Wrapped</span><span class="adm-nav-desc">Perfiles del año</span></span>
+						<i class="bi bi-chevron-right adm-nav-chevron" aria-hidden="true"></i>
+					</a>
+					</div>
+					<p class="small text-body-secondary px-3 pt-2 mb-0" id="adm-version"></p>
+				</nav>
 
-				<section class="row g-3 mb-3">
-					<div class="col-lg-6">
-						<div class="card h-100"><div class="card-body">
-							<h2 class="h6 card-title">Altas por semana</h2>
-							<p class="small text-body-secondary mb-2">Cuentas nuevas, últimas 26 semanas.</p>
-							<div class="adm-columns" id="adm-chart-signups"></div>
-						</div></div>
-					</div>
-					<div class="col-lg-6">
-						<div class="card h-100"><div class="card-body">
-							<h2 class="h6 card-title">Activos por semana</h2>
-							<p class="small text-body-secondary mb-2">Usuarios con sesión que usaron la app al menos un día de la semana.</p>
-							<div class="adm-columns" id="adm-chart-active"></div>
-						</div></div>
-					</div>
-				</section>
-
-				<section class="row g-3 mb-3">
-					<div class="col-lg-6">
-						<div class="card h-100"><div class="card-body">
-							<h2 class="h6 card-title">Usuarios por carrera</h2>
-							<div id="adm-careers"></div>
-						</div></div>
-					</div>
-					<div class="col-lg-6">
-						<div class="card h-100"><div class="card-body">
-							<h2 class="h6 card-title">Uso de funciones</h2>
-							<p class="small text-body-secondary mb-2">Usuarios con algo cargado en cada una, sobre el total.</p>
-							<div id="adm-features"></div>
-						</div></div>
-					</div>
-				</section>
-
-				<section class="row g-3 mb-3">
-					<div class="col-lg-7">
-						<div class="card h-100"><div class="card-body">
-							<h2 class="h6 card-title">Eventos</h2>
-							<p class="small text-body-secondary mb-2">Últimos 30 días, salvo el total. Se registran desde que se instaló el panel; los invitados se cuentan sin saber quiénes son.</p>
-							<div class="table-responsive"><table class="table table-sm align-middle mb-0" id="adm-events"></table></div>
-						</div></div>
-					</div>
-					<div class="col-lg-5">
-						<div class="card h-100"><div class="card-body">
-							<h2 class="h6 card-title">Retención por mes de alta</h2>
-							<p class="small text-body-secondary mb-2">«Volvieron»: usaron la app después de su primera semana.</p>
-							<div class="table-responsive"><table class="table table-sm align-middle mb-0" id="adm-cohorts"></table></div>
-							<h2 class="h6 mt-3">Dispositivos (últimos 30 días)</h2>
-							<div id="adm-devices" class="d-flex gap-4"></div>
-						</div></div>
-					</div>
-				</section>
-
-				<section class="row g-3 mb-3">
-					<div class="col-lg-6">
-						<div class="card h-100"><div class="card-body">
-							<h2 class="h6 card-title">Materias más cursadas este año</h2>
-							<div id="adm-top-subjects"></div>
-						</div></div>
-					</div>
-					<div class="col-lg-6">
-						<div class="card h-100"><div class="card-body">
-							<h2 class="h6 card-title">Materias más recursadas</h2>
-							<p class="small text-body-secondary mb-2">Usuarios que la recursaron al menos una vez.</p>
-							<div id="adm-top-retakes"></div>
-						</div></div>
-					</div>
-				</section>
-
-				<!-- Wrapped del año: cuántos caen en cada perfil (assets/js/wrapped/adminProfiles.js). Se saca junto con el wrapped. -->
-				<section class="card mb-3">
-					<div class="card-body">
-						<div class="d-flex align-items-center gap-2 mb-2">
-							<h2 class="h6 card-title mb-0 me-auto">Wrapped: perfiles del año</h2>
-							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-wrapped-load"><i class="bi bi-stars me-1" aria-hidden="true"></i>Calcular</button>
+				<div class="adm-main">
+					<section class="adm-section" data-adm-section="resumen" aria-labelledby="adm-h-resumen" hidden>
+						<div class="adm-section-head adm-section-head-plain">
+							<h2 id="adm-h-resumen" class="adm-section-title me-auto"><span class="adm-section-name">Resumen</span></h2>
 						</div>
-						<p class="small text-body-secondary mb-2">Qué perfil le sale a cada usuario con cuenta, según lo que tiene cargado hoy. Compara el umbral de «Promoción serial» viejo (50% de las materias del año promocionadas) con el nuevo (75%). Los invitados no entran: sus datos están en su navegador.</p>
-						<div id="adm-wrapped"></div>
-					</div>
-				</section>
+						<div class="row g-3 mb-3" id="adm-kpis" role="group" aria-label="Números principales"></div>
+						<div class="row g-3 mb-3">
+							<div class="col-xl-6">
+								<div class="card h-100"><div class="card-body">
+								<h3 class="h6 card-title">Altas por semana</h3>
+								<p class="small text-body-secondary mb-2">Cuentas nuevas, últimas 26 semanas.</p>
+								<div class="adm-columns" id="adm-chart-signups"></div>
+								</div></div>
+							</div>
+							<div class="col-xl-6">
+								<div class="card h-100"><div class="card-body">
+								<h3 class="h6 card-title">Activos por semana</h3>
+								<p class="small text-body-secondary mb-2">Usuarios con sesión que usaron la app al menos un día de la semana.</p>
+								<div class="adm-columns" id="adm-chart-active"></div>
+								</div></div>
+							</div>
+						</div>
+						<div class="row g-3">
+							<div class="col-xl-7">
+								<div class="card h-100"><div class="card-body">
+								<h3 class="h6 card-title">Retención por mes de alta</h3>
+								<p class="small text-body-secondary mb-2">«Volvieron»: usaron la app después de su primera semana.</p>
+								<div class="table-responsive"><table class="table table-sm align-middle mb-0" id="adm-cohorts"></table></div>
+								</div></div>
+							</div>
+							<div class="col-xl-5">
+								<div class="card h-100"><div class="card-body">
+								<h3 class="h6 card-title">Dispositivos</h3>
+								<p class="small text-body-secondary mb-2">Últimos 30 días.</p>
+								<div id="adm-devices" class="d-flex gap-4"></div>
+								</div></div>
+							</div>
+						</div>
+					</section>
 
-				<!-- Mejoras y requests de los usuarios (POST /api/feedback, ver feedback.js). -->
-				<section class="card mb-3">
-					<div class="card-body">
-						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-							<h2 class="h6 card-title mb-0 me-auto">Mejoras y requests <span class="text-body-secondary fw-normal" id="adm-feedback-total"></span></h2>
+					<section class="adm-section" data-adm-section="uso" aria-labelledby="adm-h-uso" hidden>
+						<div class="adm-section-head adm-section-head-plain">
+							<h2 id="adm-h-uso" class="adm-section-title me-auto"><span class="adm-section-name">Uso</span></h2>
+						</div>
+						<div class="row g-3 mb-3">
+							<div class="col-xl-6">
+								<div class="card h-100"><div class="card-body">
+								<h3 class="h6 card-title">Usuarios por carrera</h3>
+								<div id="adm-careers"></div>
+								</div></div>
+							</div>
+							<div class="col-xl-6">
+								<div class="card h-100"><div class="card-body">
+								<h3 class="h6 card-title">Uso de funciones</h3>
+								<p class="small text-body-secondary mb-2">Usuarios con algo cargado en cada una, sobre el total.</p>
+								<div id="adm-features"></div>
+								</div></div>
+							</div>
+						</div>
+						<div class="row g-3 mb-3">
+							<div class="col-12">
+								<div class="card h-100"><div class="card-body">
+								<h3 class="h6 card-title">Eventos</h3>
+								<p class="small text-body-secondary mb-2">Últimos 30 días, salvo el total. Se registran desde que se instaló el panel; los invitados se cuentan sin saber quiénes son.</p>
+								<div class="table-responsive"><table class="table table-sm align-middle mb-0" id="adm-events"></table></div>
+								</div></div>
+							</div>
+						</div>
+						<div class="row g-3">
+							<div class="col-xl-6">
+								<div class="card h-100"><div class="card-body">
+								<h3 class="h6 card-title">Materias más cursadas este año</h3>
+								<div id="adm-top-subjects"></div>
+								</div></div>
+							</div>
+							<div class="col-xl-6">
+								<div class="card h-100"><div class="card-body">
+								<h3 class="h6 card-title">Materias más recursadas</h3>
+								<p class="small text-body-secondary mb-2">Usuarios que la recursaron al menos una vez.</p>
+								<div id="adm-top-retakes"></div>
+								</div></div>
+							</div>
+						</div>
+					</section>
+
+					<section class="adm-section" data-adm-section="usuarios" aria-labelledby="adm-h-usuarios" hidden>
+						<div class="adm-section-head">
+							<h2 id="adm-h-usuarios" class="adm-section-title me-auto"><span class="adm-section-name">Usuarios</span> <span class="text-body-secondary fw-normal fs-6" id="adm-users-total"></span></h2>
+							<input type="search" class="form-control form-control-sm adm-search" id="adm-users-q" placeholder="Buscar por nombre o email" aria-label="Buscar usuarios">
+							<select class="form-select form-select-sm w-auto" id="adm-users-sort" aria-label="Ordenar usuarios">
+								<option value="created">Más nuevos</option>
+								<option value="last_seen">Actividad reciente</option>
+								<option value="enrollments">Más materias</option>
+								<option value="name">Nombre</option>
+							</select>
+						</div>
+						<div class="card"><div class="card-body">
+							<div class="table-responsive">
+							<table class="table table-sm table-hover align-middle mb-2">
+								<thead><tr>
+									<th scope="col">Usuario</th>
+									<th scope="col">Alta</th>
+									<th scope="col">Última actividad</th>
+									<th scope="col">Carreras</th>
+									<th scope="col" class="text-end">Materias</th>
+									<th scope="col" class="text-center">Perfil público</th>
+									<th scope="col" class="text-center">Dispositivo</th>
+								</tr></thead>
+								<tbody id="adm-users"></tbody>
+							</table>
+						</div>
+						<nav class="d-flex align-items-center gap-2" aria-label="Páginas">
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-users-prev">Anterior</button>
+							<span class="small text-body-secondary" id="adm-users-page"></span>
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-users-next">Siguiente</button>
+						</nav>
+						</div></div>
+					</section>
+
+					<section class="adm-section" data-adm-section="pedidos" aria-labelledby="adm-h-pedidos" hidden>
+						<div class="adm-section-head">
+							<h2 id="adm-h-pedidos" class="adm-section-title me-auto"><span class="adm-section-name">Mejoras y requests</span> <span class="text-body-secondary fw-normal fs-6" id="adm-feedback-total"></span></h2>
 							<select class="form-select form-select-sm w-auto" id="adm-feedback-status" aria-label="Filtrar por estado">
 								<option value="new">Nuevos</option>
 								<option value="planned">Planeados</option>
@@ -136,24 +217,26 @@
 								<option value="">Todos</option>
 							</select>
 						</div>
-						<p class="small text-body-secondary mb-2">«Crear issue» abre GitHub con el pedido ya escrito (sin el nombre ni el email de quien lo mandó, porque el repo es público). Después pegá acá el link del issue.</p>
+						<!-- POST /api/feedback, ver feedback.js. -->
+						<div class="card"><div class="card-body">
+							<p class="small text-body-secondary mb-2">«Crear issue» abre GitHub con el pedido ya escrito (sin el nombre ni el email de quien lo mandó, porque el repo es público). Después pegá acá el link del issue.</p>
 						<div id="adm-feedback"></div>
 						<nav class="d-flex align-items-center gap-2 mt-2" aria-label="Páginas de pedidos">
 							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-feedback-prev">Anterior</button>
 							<span class="small text-body-secondary" id="adm-feedback-page"></span>
 							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-feedback-next">Siguiente</button>
 						</nav>
-					</div>
-				</section>
+						</div></div>
+					</section>
 
-				<!-- Mails: prueba a una persona y envío a todos, ahora o programado (ver adminMail.js). -->
-				<section class="card mb-3">
-					<div class="card-body">
-						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-							<h2 class="h6 card-title mb-0 me-auto">Mails</h2>
+					<section class="adm-section" data-adm-section="mails" aria-labelledby="adm-h-mails" hidden>
+						<div class="adm-section-head">
+							<h2 id="adm-h-mails" class="adm-section-title me-auto"><span class="adm-section-name">Mails</span></h2>
 							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-mail-wrapped"><i class="bi bi-stars me-1" aria-hidden="true"></i>Cargar borrador del Wrapped</button>
 						</div>
-						<p class="small text-body-secondary mb-2" id="adm-mail-status">Cargando…</p>
+						<!-- Prueba a una persona y envío a todos, ahora o programado (ver adminMail.js). -->
+						<div class="card"><div class="card-body">
+							<p class="small text-body-secondary mb-2" id="adm-mail-status">Cargando…</p>
 						<div id="adm-mail-note" class="d-none" role="status"></div>
 						<form id="adm-mail-form" class="row g-2 mb-3" novalidate>
 							<div class="col-12">
@@ -194,54 +277,31 @@
 								<tbody id="adm-mail-campaigns"></tbody>
 							</table>
 						</div>
-					</div>
-				</section>
+						</div></div>
+					</section>
 
-				<section class="card mb-3">
-					<div class="card-body">
-						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-							<h2 class="h6 card-title mb-0 me-auto">Mesas de Guaraní</h2>
+					<section class="adm-section" data-adm-section="guarani" aria-labelledby="adm-h-guarani" hidden>
+						<div class="adm-section-head">
+							<h2 id="adm-h-guarani" class="adm-section-title me-auto"><span class="adm-section-name">Mesas de Guaraní</span></h2>
 							<button type="button" class="btn btn-sm btn-primary" id="adm-guarani-fetch"><i class="bi bi-cloud-download me-1" aria-hidden="true"></i>Traer mesas ahora</button>
 						</div>
-						<div id="adm-guarani"></div>
-					</div>
-				</section>
+						<div class="card"><div class="card-body">
+							<div id="adm-guarani"></div>
+						</div></div>
+					</section>
 
-				<section class="card mb-3">
-					<div class="card-body">
-						<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-							<h2 class="h6 card-title mb-0 me-auto">Usuarios <span class="text-body-secondary fw-normal" id="adm-users-total"></span></h2>
-							<input type="search" class="form-control form-control-sm adm-search" id="adm-users-q" placeholder="Buscar por nombre o email" aria-label="Buscar usuarios">
-							<select class="form-select form-select-sm w-auto" id="adm-users-sort" aria-label="Ordenar usuarios">
-								<option value="created">Más nuevos</option>
-								<option value="last_seen">Actividad reciente</option>
-								<option value="enrollments">Más materias</option>
-								<option value="name">Nombre</option>
-							</select>
+					<section class="adm-section" data-adm-section="wrapped" aria-labelledby="adm-h-wrapped" hidden>
+						<div class="adm-section-head">
+							<h2 id="adm-h-wrapped" class="adm-section-title me-auto"><span class="adm-section-name">Wrapped: perfiles del año</span></h2>
+							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-wrapped-load"><i class="bi bi-stars me-1" aria-hidden="true"></i>Calcular</button>
 						</div>
-						<div class="table-responsive">
-							<table class="table table-sm table-hover align-middle mb-2">
-								<thead><tr>
-									<th scope="col">Usuario</th>
-									<th scope="col">Alta</th>
-									<th scope="col">Última actividad</th>
-									<th scope="col">Carreras</th>
-									<th scope="col" class="text-end">Materias</th>
-									<th scope="col" class="text-center">Perfil público</th>
-									<th scope="col" class="text-center">Dispositivo</th>
-								</tr></thead>
-								<tbody id="adm-users"></tbody>
-							</table>
-						</div>
-						<nav class="d-flex align-items-center gap-2" aria-label="Páginas">
-							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-users-prev">Anterior</button>
-							<span class="small text-body-secondary" id="adm-users-page"></span>
-							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-users-next">Siguiente</button>
-						</nav>
-					</div>
-				</section>
-
-				<p class="small text-body-secondary" id="adm-version"></p>
+						<!-- assets/js/wrapped/adminProfiles.js. Se saca junto con el wrapped. -->
+						<div class="card"><div class="card-body">
+							<p class="small text-body-secondary mb-2">Qué perfil le sale a cada usuario con cuenta, según lo que tiene cargado hoy. Compara el umbral de «Promoción serial» viejo (50% de las materias del año promocionadas) con el nuevo (75%). Los invitados no entran: sus datos están en su navegador.</p>
+							<div id="adm-wrapped"></div>
+						</div></div>
+					</section>
+				</div>
 			</div>
 		</main>
 		<div class="adm-tooltip d-none" id="adm-tooltip" role="tooltip"></div>

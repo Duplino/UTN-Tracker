@@ -8,6 +8,7 @@
 import { api, ApiError } from './apiClient.js';
 import { REPO } from './version.js';
 import { initMailSection } from './adminMail.js';
+import { initAdminNav, setPedidosBadge } from './adminNav.js';
 // Wrapped del año (se saca junto con el wrapped).
 import { initWrappedProfiles } from './wrapped/adminProfiles.js';
 
@@ -320,6 +321,7 @@ async function loadFeedback() {
     : '<p class="small text-body-secondary mb-0">No hay pedidos con este estado.</p>';
   const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
   document.getElementById('adm-feedback-total').textContent = data.counts.new ? `(${fmt(data.counts.new)} nuevos)` : '';
+  setPedidosBadge(data.counts.new);
   document.getElementById('adm-feedback-page').textContent = `Página ${data.page} de ${pages}`;
   document.getElementById('adm-feedback-prev').disabled = data.page <= 1;
   document.getElementById('adm-feedback-next').disabled = data.page >= pages;
@@ -423,6 +425,7 @@ async function loadOverview() {
 
 async function main() {
   if (!(await loadOverview())) return;
+  initAdminNav();
   await loadUsers().catch((err) => console.error(err));
   initFeedbackSection();
   initWrappedProfiles();
