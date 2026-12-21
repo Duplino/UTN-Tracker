@@ -104,3 +104,11 @@ test('el botón y el popup solo aparecen en temporada (22/12 a febrero)', async 
   assert.equal(isWrappedSeason(new Date(2027, 2, 1)), false);
   assert.equal(isWrappedSeason(new Date(2026, 5, 1), '?wrapped-preview'), true);
 });
+
+test('promoción serial pide 3 de cada 4 materias del año promocionadas', () => {
+  const promo = { status: 'Promocionada', enrollmentYear: 2026, partials: { 1: { 1: 9 }, 2: { 1: 9 } }, schemeConfig: { partials: 2 } };
+  const reg = { status: 'Regularizada', enrollmentYear: 2026, partials: {}, schemeConfig: { partials: 2 } };
+  const run = list => computeWrapped({ enrollments: list.map((e, i) => ({ ...e, subjectCode: `S${i}` })), now }).personality.title;
+  assert.equal(run([promo, promo, promo, reg]), 'Promoción serial');
+  assert.notEqual(run([promo, promo, reg, reg]), 'Promoción serial');
+});
