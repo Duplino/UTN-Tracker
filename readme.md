@@ -101,6 +101,14 @@ Cada corrida (automática, desde el panel o a mano) queda en `guarani_fetch_runs
 - **Qué se registra** (migración `0017_admin_metrics.sql`): `users.last_seen_at` y `user_activity_days` (un día de uso por fila, como mucho una escritura cada 10 minutos por sesión), `app_events` (nombre del evento y fecha, de una lista cerrada en `EventRepository`; sin usuario si es un invitado) y `admin_audit_log` (qué consultó cada admin y cuándo).
 - Los invitados (datos solo en el navegador) no aparecen en la lista ni en los activos: solo se cuentan, sin identificar, en los eventos.
 
+### Mails
+
+Salen por SMTP (Amazon SES en producción) desde `notificaciones@utntracker.com.ar`, con las variables `MAIL_*` de [`.env.example`](.env.example). Con `MAIL_ENABLED=false` (el valor por defecto, y lo que conviene en staging) no sale ningún mail: solo se anotan en el log.
+
+- **Desde el panel de superadmin**, sección «Mails»: vista previa, mail de prueba a una dirección (sale en el momento) y envío a todos, ahora o programado. Hay un botón que carga un borrador para el Wrapped.
+- **El envío a todos** lo manda el servicio `mailer` de `docker-compose.yml` (`bin/mail-worker.php`), que cada 30 segundos busca envíos que ya tocan y los manda de a `MAIL_RATE_PER_SECOND` por segundo. Cada destinatario queda en `email_deliveries`, así que si el servicio se reinicia a mitad de camino sigue donde quedó sin repetir. Se puede cancelar desde el panel mientras no terminó. Logs: `docker compose logs mailer`.
+- **Bajas**: estos mails son opcionales (novedades, Wrapped) y todos arrancan suscriptos. Cada mail lleva un link «Dejar de recibir estos mails» (y los headers `List-Unsubscribe` para el botón de Gmail), y en la app está el switch «Recibir mails de novedades» en Configuración. Las dos cosas escriben en `email_unsubscribes`, y el envío a todos saltea a quien está ahí. Los avisos críticos de la cuenta, si algún día se agregan, no deben pasar por este filtro.
+
 ### Versión
 
 La versión de la app es el **número del último PR mergeado a `main`** (más el commit exacto). `bin/deploy.sh` la saca de git y la pasa al build como `APP_VERSION`/`APP_COMMIT`; `docker/version-assets.php` la escribe en `/version.json` y en `index.html`. Un `docker compose up -d --build` a mano no la calcula y queda `dev`, así que para redeployar usá `bin/deploy.sh prod`.
