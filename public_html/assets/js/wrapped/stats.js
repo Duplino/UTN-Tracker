@@ -137,7 +137,8 @@ function unlockedThisYear(universe, byCode, year) {
 
 // Personalidad del año: la primera regla que se cumple. Los textos son neutros.
 function personality(s) {
-  if (s.statuses.promocionadas >= 2 && s.statuses.promocionadas * 2 >= s.subjects.count) {
+  // Al menos 2 promocionadas y que sean 3 de cada 4 materias del año.
+  if (s.statuses.promocionadas >= 2 && s.statuses.promocionadas * 4 >= s.subjects.count * 3) {
     return { title: 'Promoción serial', text: 'Para vos los finales son una leyenda urbana.' };
   }
   if (s.comeback && s.comeback.success) {
