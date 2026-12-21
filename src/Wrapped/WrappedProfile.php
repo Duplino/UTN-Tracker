@@ -19,7 +19,7 @@ final class WrappedProfile
 {
     // Parte de las materias del año que tiene que estar promocionada para
     // "Promoción serial" (con un mínimo de 2).
-    public const PROMO_SHARE = 0.75;
+    public const PROMO_SHARE = 0.5;
 
     public const TITLES = [
         'Promoción serial',

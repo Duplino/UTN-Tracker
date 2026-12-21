@@ -28,7 +28,7 @@ final class WrappedProfileTest extends TestCase
         $this->assertSame($case['expected'], WrappedProfile::compute($case['enrollments'], 2026));
     }
 
-    public function testOldThresholdStillCountsHalf(): void
+    public function testThresholdIsAParameter(): void
     {
         $p = ['status' => 'Promocionada', 'enrollmentYear' => 2026, 'partials' => [1 => [1 => 9], 2 => [1 => 9]]];
         $r = ['status' => 'Regularizada', 'enrollmentYear' => 2026];

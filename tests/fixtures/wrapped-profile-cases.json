@@ -156,7 +156,7 @@
   "expected": "Promoción serial"
  },
  {
-  "name": "2 de 4 promocionadas ya no alcanza (promedio 9)",
+  "name": "2 de 4 promocionadas alcanza",
   "enrollments": [
    {
     "subjectCode": "A",
@@ -247,7 +247,7 @@
     "recursedCount": 0
    }
   ],
-  "expected": "Cuadro de honor"
+  "expected": "Promoción serial"
  },
  {
   "name": "una sola promocionada no es serial",
@@ -684,6 +684,122 @@
    },
    {
     "subjectCode": "C",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   }
+  ],
+  "expected": "Cuadro de honor"
+ },
+ {
+  "name": "2 de 5 promocionadas no alcanza",
+  "enrollments": [
+   {
+    "subjectCode": "A",
+    "enrollmentYear": 2026,
+    "status": "Promocionada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 9
+     },
+     "2": {
+      "1": 9
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "B",
+    "enrollmentYear": 2026,
+    "status": "Promocionada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 9
+     },
+     "2": {
+      "1": 9
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "C",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "D",
+    "enrollmentYear": 2026,
+    "status": "Regularizada",
+    "schemeConfig": {
+     "partials": 2,
+     "approve": {
+      "min_note": 6
+     }
+    },
+    "partials": {
+     "1": {
+      "1": 6
+     },
+     "2": {
+      "1": 6
+     }
+    },
+    "finals": [],
+    "checklist": {},
+    "recursedCount": 0
+   },
+   {
+    "subjectCode": "E",
     "enrollmentYear": 2026,
     "status": "Regularizada",
     "schemeConfig": {
