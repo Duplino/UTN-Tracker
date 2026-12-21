@@ -119,9 +119,6 @@ export function initAuth({ initialUser = null, mockAuthEnabled = false, onLoginS
     }
 
     showUserSection(currentUser);
-    const profileModal = document.getElementById('profileModal');
-    const profileInstance = profileModal && window.bootstrap ? bootstrap.Modal.getInstance(profileModal) : null;
-    if (profileInstance) profileInstance.hide();
     if (typeof onLoginSuccess === 'function') await onLoginSuccess(currentUser);
     toast(`Sesión iniciada${currentUser && currentUser.name ? ` como ${currentUser.name}` : ''}.`, { variant: 'success' });
   }

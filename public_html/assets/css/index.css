@@ -980,3 +980,56 @@ body{
 .siu-table td{
   vertical-align: top;
 }
+
+/* Configuración (assets/js/settings.js): menú de secciones + contenido. En escritorio
+   van lado a lado; debajo de 992 px (modal a pantalla completa) se ve una cosa por vez:
+   la lista (data-view="list") o la sección elegida (data-view="section"). */
+.settings-layout{
+  display:grid;
+  grid-template-columns: 250px 1fr;
+  min-height: 460px;
+}
+.settings-nav{
+  border-right: 1px solid var(--bs-border-color);
+  padding: .5rem;
+  gap: 2px;
+}
+.settings-nav .settings-nav-item{
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  border: 0;
+  border-radius: .5rem;
+  padding: .55rem .75rem;
+}
+.settings-nav .settings-nav-item.active{
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+}
+.settings-nav-icon{ font-size: 1.1rem; }
+.settings-nav-text{ display:flex; flex-direction:column; min-width:0; flex:1; }
+.settings-nav-title{ font-weight: 500; }
+.settings-nav-desc{ font-size: .8rem; color: var(--bs-secondary-color); }
+.settings-nav-chevron{ color: var(--bs-secondary-color); }
+.settings-content{
+  padding: 1.25rem 1.5rem;
+  max-width: 640px;
+}
+.settings-section-title{
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+@media (min-width: 992px){
+  .settings-nav-desc, .settings-nav-chevron{ display:none; }
+}
+@media (max-width: 991.98px){
+  .settings-layout{ display:block; min-height:0; }
+  .settings-layout[data-view="list"] .settings-content{ display:none; }
+  .settings-layout[data-view="section"] .settings-nav{ display:none; }
+  .settings-nav{ border-right:0; padding:.5rem; }
+  .settings-nav .settings-nav-item{ padding: .8rem .75rem; }
+  .settings-nav-icon{ font-size: 1.35rem; color: var(--bs-primary); }
+  .settings-content{ padding: 1rem; max-width:none; }
+  /* El título de la sección ya está en el encabezado del modal. */
+  .settings-section-title{ display:none; }
+}
