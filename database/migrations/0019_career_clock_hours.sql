@@ -1,4 +1,4 @@
--- Preparación para sumar Civil, Eléctrica y Electrónica (0019-0021).
+-- Preparación para sumar Civil, Eléctrica y Electrónica (0020-0022).
 --
 -- 1) Horas reloj de la PPS por carrera. La PPS tiene el mismo código del SIU (231699)
 --    en Sistemas, Civil, Eléctrica y Electrónica, así que es una sola materia del
