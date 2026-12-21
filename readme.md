@@ -139,7 +139,7 @@ El esquema y los datos de carreras viven en `database/migrations/`, en archivos 
 
 Para cambiar el esquema o los datos de una carrera:
 
-1. Crear el archivo siguiente, por ejemplo `0008_agrega_columna_x.sql`. Nunca editar uno ya aplicado: no se vuelve a correr.
+1. Crear el archivo siguiente, por ejemplo `0025_agrega_columna_x.sql`. Nunca editar uno ya aplicado: no se vuelve a correr. El CI (`bin/check-migrations.sh`) falla si un cambio modifica, borra o renombra una migración existente.
 2. Probarlo localmente (`php bin/migrate.php`) y commitearlo.
 3. Al redeployar se aplica sola.
 
@@ -163,6 +163,10 @@ API_TEST_URL=http://127.0.0.1:8001 vendor/bin/phpunit --testsuite api
 ```
 
 GitHub Actions (`.github/workflows/ci.yml`) corre todo esto en cada push a `main`/`dev` y en cada PR, incluidas las migraciones sobre un MySQL vacío.
+
+## Contribuir
+
+Las mejoras son bienvenidas: abrí un issue o un pull request siguiendo [CONTRIBUTING.md](CONTRIBUTING.md). Las vulnerabilidades se reportan en privado según [SECURITY.md](SECURITY.md).
 
 ## Uso de inteligencia artificial
 
