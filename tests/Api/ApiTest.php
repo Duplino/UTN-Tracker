@@ -361,7 +361,7 @@ final class ApiTest extends TestCase
 
     public function testAdminPanelIsHiddenFromNonAdmins(): void
     {
-        foreach (['/api/admin/overview', '/api/admin/users'] as $path) {
+        foreach (['/api/admin/overview', '/api/admin/users', '/api/admin/wrapped-profiles'] as $path) {
             $this->assertSame(404, $this->request('GET', $path, null, false)['status'], $path);
         }
         $this->assertSame(404, $this->request('POST', '/api/admin/guarani-fetch', [], false)['status']);
@@ -492,5 +492,29 @@ final class ApiTest extends TestCase
         $found = array_values(array_filter($planned['body']['items'], fn ($f) => $f['id'] === $item['id']))[0] ?? null;
         $this->assertSame($url, $found['githubIssueUrl'] ?? null);
         $this->assertSame(404, $this->request('PATCH', '/api/admin/feedback/999999999', ['status' => 'done'])['status']);
+    }
+
+    public function testAdminWrappedProfiles(): void
+    {
+        $user = $this->login();
+        $res = $this->request('GET', '/api/admin/wrapped-profiles');
+        if (empty($user['isSuperadmin'])) {
+            $this->assertSame(404, $res['status']);
+            return;
+        }
+        $this->assertSame(200, $res['status']);
+        $this->assertSame([0.5, 0.75], $res['body']['shares']);
+        $this->assertCount(7, $res['body']['profiles']);
+        foreach ($res['body']['profiles'] as $profile) {
+            $this->assertCount(2, $profile['counts']);
+        }
+        // Cada umbral reparte a los mismos usuarios entre los perfiles.
+        $sums = [0, 0];
+        foreach ($res['body']['profiles'] as $profile) {
+            $sums[0] += $profile['counts'][0];
+            $sums[1] += $profile['counts'][1];
+        }
+        $this->assertSame($sums[0], $sums[1]);
+        $this->assertSame($res['body']['withData'], $sums[1]);
     }
 }

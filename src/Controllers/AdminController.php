@@ -9,6 +9,8 @@ use App\Guarani\ExamDateFetcher;
 use App\Http\Request;
 use App\Http\Response;
 use App\Repositories\AdminMetricsRepository;
+use App\Wrapped\WrappedProfile;
+use App\Wrapped\WrappedProfileReport;
 use DateTimeImmutable;
 use DateTimeZone;
 use PDO;
@@ -47,6 +49,16 @@ final class AdminController
             'guarani' => $repo->guaraniHealth() + ['cooldownSeconds' => self::FETCH_COOLDOWN_SECONDS],
             'version' => self::appVersion(),
         ]);
+    }
+
+    // Wrapped: cuántos usuarios caen en cada perfil del año, con el umbral de
+    // "Promoción serial" anterior (50%) y el actual (75%). Se calcula al pedirlo.
+    public function wrappedProfiles(Request $request): void
+    {
+        $admin = Superadmin::require($this->pdo);
+        (new AdminMetricsRepository($this->pdo))->audit((int) $admin['id'], 'wrapped_profiles');
+        $now = new DateTimeImmutable('now', new DateTimeZone('America/Argentina/Buenos_Aires'));
+        Response::json((new WrappedProfileReport($this->pdo))->build(WrappedProfile::year($now), [0.5, WrappedProfile::PROMO_SHARE]));
     }
 
     public function users(Request $request): void

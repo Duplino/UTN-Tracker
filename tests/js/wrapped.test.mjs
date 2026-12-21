@@ -112,3 +112,14 @@ test('promoción serial pide 3 de cada 4 materias del año promocionadas', () =>
   assert.equal(run([promo, promo, promo, reg]), 'Promoción serial');
   assert.notEqual(run([promo, promo, reg, reg]), 'Promoción serial');
 });
+
+// Mismos casos que tests/Unit/WrappedProfileTest.php (perfil calculado en el admin).
+test('perfiles: mismos casos que el cálculo del admin en PHP', async () => {
+  const { readFileSync } = await import('node:fs');
+  const cases = JSON.parse(readFileSync(new URL('../fixtures/wrapped-profile-cases.json', import.meta.url), 'utf8'));
+  for (const c of cases) {
+    const s = computeWrapped({ enrollments: c.enrollments, now: new Date(2026, 11, 22) });
+    const title = (s.subjects.count === 0 && s.finals.count === 0) ? null : s.personality.title;
+    assert.equal(title, c.expected, c.name);
+  }
+});
