@@ -171,7 +171,7 @@ function footer(models) {
 				</nav>
 				<div class="d-flex flex-wrap justify-content-between gap-2">
 					<span>UTN Tracker es un proyecto independiente, sin relación oficial con la Universidad Tecnológica Nacional.</span>
-					<a class="link-secondary" href="https://github.com/Duplino/UTN-Tracker">Código en GitHub</a>
+					<span class="d-flex flex-wrap gap-3"><a class="link-secondary" href="/terminos/">Términos y condiciones</a><a class="link-secondary" href="https://github.com/Duplino/UTN-Tracker">Código en GitHub</a></span>
 				</div>
 			</div>
 		</footer>
@@ -373,7 +373,7 @@ ${footer(models)}`;
 
 function sitemap(models) {
 	const today = new Date().toISOString().slice(0, 10);
-	const urls = ['/', '/carreras/', ...models.map(m => `/carreras/${m.slug}/`)];
+	const urls = ['/', '/carreras/', ...models.map(m => `/carreras/${m.slug}/`), '/terminos/'];
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `	<url>\n		<loc>${ORIGIN}${u}</loc>\n		<lastmod>${today}</lastmod>\n	</url>`).join('\n')}
