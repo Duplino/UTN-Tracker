@@ -158,3 +158,7 @@ GitHub Actions (`.github/workflows/ci.yml`) corre todo esto en cada push a `main
 ## Uso de inteligencia artificial
 
 Este proyecto usó fuertemente inteligencia artificial en su desarrollo, con intervención humana también.
+
+## Licencia
+
+UTN-Tracker es software libre bajo la [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Podés usarlo, estudiarlo, modificarlo y redistribuirlo, pero si publicás una versión modificada, incluso como servicio web, tenés que compartir su código fuente bajo la misma licencia.
