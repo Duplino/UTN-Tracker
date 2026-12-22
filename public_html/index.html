@@ -469,6 +469,27 @@
 							</span>
 						  </div>
 						</div>
+						<!-- Mis datos (con sesión): descargar todo y borrar la cuenta. Ver assets/js/auth.js -->
+						<div id="account-data" class="auth-section d-none">
+						  <hr class="my-3">
+						  <h6 class="mb-1">Mis datos</h6>
+						  <p class="small text-body-secondary mb-2">Bajá una copia de todo lo que guardamos de vos (materias, notas, fechas, horario, configuración), en un archivo JSON.</p>
+						  <a id="account-export-btn" class="btn btn-outline-secondary btn-sm" href="/api/account/export" download>
+							<i class="bi bi-download me-1" aria-hidden="true"></i>Descargar mis datos
+						  </a>
+						  <div class="mt-3">
+							<button id="account-delete-open" type="button" class="btn btn-link btn-sm link-danger p-0" aria-expanded="false" aria-controls="account-delete-form">Borrar mi cuenta</button>
+						  </div>
+						  <form id="account-delete-form" class="account-delete mt-2" hidden novalidate>
+							<p class="small mb-2">Se borran tu cuenta y todo tu progreso guardado en la nube, en todos tus dispositivos. <strong>No se puede deshacer.</strong> Si querés guardar una copia, descargá tus datos antes.</p>
+							<label class="form-label small" for="account-delete-confirm">Para confirmar, escribí tu mail: <strong id="account-delete-email"></strong></label>
+							<input type="email" class="form-control form-control-sm mb-2" id="account-delete-confirm" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+							<div class="d-flex gap-2">
+							  <button type="submit" id="account-delete-btn" class="btn btn-danger btn-sm" disabled>Borrar mi cuenta para siempre</button>
+							  <button type="button" id="account-delete-cancel" class="btn btn-outline-secondary btn-sm">Cancelar</button>
+							</div>
+						  </form>
+						</div>
 				  </section>
 				  <section class="settings-section" data-settings-section="carrera" aria-labelledby="settings-h-carrera" hidden>
 					<h6 class="settings-section-title" id="settings-h-carrera">Carrera</h6>
