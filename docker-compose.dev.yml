@@ -40,6 +40,10 @@ services:
       # como admin. Solo este compose pasa SUPERADMIN_ALLOW_MOCK (ver src/Auth/Superadmin.php).
       SUPERADMIN_GOOGLE_SUBS: ${SUPERADMIN_GOOGLE_SUBS:-mock-dev-user}
       SUPERADMIN_ALLOW_MOCK: "true"
+      # Push en desarrollo: generar claves con `php bin/vapid-keys.php` (localhost
+      # cuenta como origen seguro, así que el navegador deja activarlo).
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
     ports:
       - "${HOST_APP_PORT:-8080}:80"
     volumes:

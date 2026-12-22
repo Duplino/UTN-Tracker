@@ -62,6 +62,7 @@ function showSigninSection() {
   const user = document.getElementById('profile-user');
   if (signin) signin.classList.remove('d-none');
   if (user) user.classList.add('d-none');
+  renderAccountData(null);
 }
 
 function showUserSection(user) {
@@ -76,6 +77,37 @@ function showUserSection(user) {
   if (signin) signin.classList.add('d-none');
   const shareToggle = document.getElementById('settings-share-toggle');
   if (shareToggle) shareToggle.disabled = false;
+  renderAccountData(user);
+}
+
+// Si lo que escribió la persona coincide con el mail de la cuenta (sin importar
+// mayúsculas ni espacios). El servidor vuelve a chequearlo.
+export function confirmsEmail(typed, email) {
+  const a = String(typed || '').trim().toLowerCase();
+  return a !== '' && a === String(email || '').trim().toLowerCase();
+}
+
+// Configuración > Cuenta > Mis datos: solo con sesión. Al cambiar de usuario se
+// cierra el formulario de borrado, para que no quede abierto con el mail anterior.
+function renderAccountData(user) {
+  const section = document.getElementById('account-data');
+  if (section) section.classList.toggle('d-none', !user);
+  const emailEl = document.getElementById('account-delete-email');
+  if (emailEl) emailEl.textContent = (user && user.email) || '';
+  toggleDeleteForm(false);
+}
+
+function toggleDeleteForm(open) {
+  const form = document.getElementById('account-delete-form');
+  const opener = document.getElementById('account-delete-open');
+  const input = document.getElementById('account-delete-confirm');
+  const btn = document.getElementById('account-delete-btn');
+  if (!form) return;
+  form.hidden = !open;
+  if (opener) opener.setAttribute('aria-expanded', String(open));
+  if (input) input.value = '';
+  if (btn) btn.disabled = true;
+  if (open && input) input.focus();
 }
 
 async function buildGuestSnapshot() {
@@ -190,6 +222,40 @@ export function initAuth({ initialUser = null, mockAuthEnabled = false, onLoginS
       if (typeof onLogout === 'function') await onLogout();
       toast('Cerraste sesión. Ahora estás en modo invitado.', { variant: 'info' });
     }
+    // Borrar la cuenta: queda como al cerrar sesión, en modo invitado. Lo que había
+    // en este navegador como invitado antes de entrar no se toca.
+    const deleteForm = document.getElementById('account-delete-form');
+    const deleteInput = document.getElementById('account-delete-confirm');
+    const deleteBtn = document.getElementById('account-delete-btn');
+    document.getElementById('account-delete-open')?.addEventListener('click', () => toggleDeleteForm(!!deleteForm?.hidden));
+    document.getElementById('account-delete-cancel')?.addEventListener('click', () => toggleDeleteForm(false));
+    deleteInput?.addEventListener('input', () => {
+      if (deleteBtn) deleteBtn.disabled = !confirmsEmail(deleteInput.value, currentUser?.email);
+    });
+    deleteForm?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!currentUser || !confirmsEmail(deleteInput?.value, currentUser.email)) return;
+      setBusy(deleteBtn, true);
+      try {
+        await api.delete('/account', { confirm: deleteInput.value });
+      } catch (e) {
+        setBusy(deleteBtn, false);
+        if (e instanceof ApiError && e.status === 422) {
+          toast('El mail no coincide con el de tu cuenta.', { variant: 'danger' });
+        } else {
+          toastError('No se pudo borrar la cuenta', e);
+        }
+        return;
+      }
+      setBusy(deleteBtn, false);
+      currentUser = null;
+      showSigninSection();
+      const shareToggle = document.getElementById('settings-share-toggle');
+      if (shareToggle) { shareToggle.checked = false; shareToggle.disabled = true; }
+      if (typeof onLogout === 'function') await onLogout();
+      toast('Borramos tu cuenta y todos tus datos. Ahora estás en modo invitado.', { variant: 'info' });
+    });
+
     ['profile-signout-btn', 'menu-signout'].forEach((id) => {
       const btn = document.getElementById(id);
       if (btn) btn.addEventListener('click', signOut);

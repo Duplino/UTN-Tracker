@@ -572,4 +572,30 @@ final class ApiTest extends TestCase
         $this->assertSame($sums[0], $sums[1]);
         $this->assertSame($res['body']['withData'], $sums[1]);
     }
+
+    // Va al final: borra al usuario de prueba (el próximo mock-login lo vuelve a crear).
+    public function testAccountExportAndDelete(): void
+    {
+        $user = $this->login();
+
+        $export = $this->request('GET', '/api/account/export');
+        $this->assertSame(200, $export['status']);
+        $this->assertStringContainsString('attachment', $export['headers']['content-disposition'] ?? '');
+        $this->assertSame('utn-tracker-export', $export['body']['format']);
+        $this->assertSame($user['email'], $export['body']['user']['email']);
+        $this->assertIsArray($export['body']['enrollments']);
+        $this->assertArrayNotHasKey('endpoint', $export['body']['notifications']['push_devices'][0] ?? []);
+
+        $wrong = $this->request('DELETE', '/api/account', ['confirm' => 'otra@persona.com']);
+        $this->assertSame(422, $wrong['status']);
+        $this->assertSame(200, $this->request('GET', '/api/account/export')['status'], 'no tendría que haberla borrado');
+
+        $ok = $this->request('DELETE', '/api/account', ['confirm' => strtoupper($user['email'])]);
+        $this->assertSame(204, $ok['status']);
+        $this->assertFalse($this->request('GET', '/api/auth/me')['body']['authenticated']);
+        $this->assertSame(401, $this->request('GET', '/api/account/export')['status']);
+
+        $again = $this->login();
+        $this->assertNotSame($user['id'], $again['id'], 'el mock-login crea una cuenta nueva');
+    }
 }

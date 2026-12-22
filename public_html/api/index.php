@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 require __DIR__ . '/../../vendor/autoload.php';
 
+// Los avisos de PHP van al log, nunca a la respuesta: impresos antes del JSON lo rompen
+// (la imagen php:8.2-apache no trae php.ini y por defecto los muestra).
+ini_set('display_errors', '0');
+
 use App\Auth\AuthController;
 use App\Controllers\AdminController;
+use App\Controllers\AccountController;
 use App\Controllers\AdminMailController;
 use App\Config\Database;
 use App\Config\Env;
@@ -21,6 +26,7 @@ use App\Controllers\ExamDateController;
 use App\Controllers\GuaraniExamDateController;
 use App\Controllers\MailEventsController;
 use App\Controllers\MailUnsubscribeController;
+use App\Controllers\NotificationController;
 use App\Controllers\PreferencesController;
 use App\Controllers\PublicController;
 use App\Controllers\SubjectRetakeController;
@@ -93,6 +99,18 @@ $router->delete('/api/electives/{careerCode}/{subjectCode}', [$electives, 'remov
 $preferences = new PreferencesController($pdo);
 $router->get('/api/preferences', [$preferences, 'show']);
 $router->patch('/api/preferences', [$preferences, 'update']);
+
+// Notificaciones: qué recordatorios llegan por mail y por push, y los dispositivos con push
+$notifications = new NotificationController($pdo);
+$router->get('/api/notifications', [$notifications, 'show']);
+$router->patch('/api/notifications', [$notifications, 'update']);
+$router->post('/api/push/subscriptions', [$notifications, 'subscribe']);
+$router->delete('/api/push/subscriptions', [$notifications, 'unsubscribe']);
+$router->post('/api/push/test', [$notifications, 'test']);
+
+$account = new AccountController($pdo);
+$router->get('/api/account/export', [$account, 'export']);
+$router->delete('/api/account', [$account, 'delete']);
 
 $public = new PublicController($pdo);
 $router->get('/api/public/{identifier}', [$public, 'show']);

@@ -5,18 +5,85 @@ declare(strict_types=1);
 namespace App\Mail;
 
 use App\Config\Env;
+use App\Notifications\Concepts;
+use App\Notifications\PushSender;
 use App\Repositories\EmailRepository;
 use RuntimeException;
 
-// Manda los mails de un envío (email_campaigns). Lo usan el panel (mail de prueba, uno
-// solo y en el momento) y bin/mail-worker.php (envío a todos, de a uno, respetando el
-// límite por segundo de SES).
+// Manda un envío del panel (email_campaigns), por mail o por push. Lo usan el panel
+// (prueba a una persona, en el momento) y bin/mail-worker.php (envío a todos, de a uno,
+// respetando el límite por segundo de SES).
 final class CampaignSender
 {
     private const BATCH = 50;
 
-    public function __construct(private EmailRepository $repo, private Mailer $mailer, private MailVariables $variables)
+    public function __construct(
+        private EmailRepository $repo,
+        private Mailer $mailer,
+        private MailVariables $variables,
+        private ?PushSender $push = null,
+    ) {
+    }
+
+    // Link de baja de un mail del panel: el de esa categoría, o el de siempre para novedades.
+    public static function unsubscribeUrl(int $userId, string $category): string
     {
+        return $category === Concepts::NEWS ? Unsubscribe::url($userId) : Unsubscribe::url($userId, null, null, $category);
+    }
+
+    /**
+     * Título, texto y link de un push para una persona: las variables reemplazadas y sin
+     * el formato del mail (**negrita**).
+     *
+     * @return array{title: string, body: string, url: string}
+     */
+    public function pushContent(array $campaign, ?array $user): array
+    {
+        $title = (string) $campaign['subject'];
+        $body = (string) $campaign['body'];
+        $needed = MailVariables::used($title, $body);
+        $values = $needed === [] ? [] : $this->variables->forUser($user ?? [], $needed);
+        $plain = static fn (string $t): string => trim(preg_replace('/\*\*(.+?)\*\*/s', '$1', $t) ?? $t);
+        return [
+            'title' => $plain(MailVariables::apply($title, $values)),
+            'body' => $plain(MailVariables::apply($body, $values)),
+            'url' => self::pushPath($campaign['cta_url'] ?? null),
+        ];
+    }
+
+    // El push abre la app: un camino de la app ("/#agenda") o un link a la app entera
+    // (APP_URL/...), que se pasa a camino. Cualquier otra cosa abre el inicio.
+    public static function pushPath(?string $url, ?string $base = null): string
+    {
+        $url = trim((string) $url);
+        $base = rtrim($base ?? Unsubscribe::baseUrl(), '/');
+        if ($url !== '' && str_starts_with($url, $base . '/')) {
+            $url = substr($url, strlen($base));
+        }
+        return preg_match('~^/(?!/)~', $url) === 1 ? $url : '/';
+    }
+
+    public static function isPushLink(string $url, ?string $base = null): bool
+    {
+        $base = rtrim($base ?? Unsubscribe::baseUrl(), '/');
+        return preg_match('~^/(?!/)~', $url) === 1 || str_starts_with($url, $base . '/') || $url === $base;
+    }
+
+    /**
+     * Manda un push a una persona (a todos sus dispositivos). Devuelve null si le llegó a
+     * alguno, o el error.
+     */
+    public function pushTo(array $campaign, array $recipient, ?array $dataUser = null): ?string
+    {
+        if ($this->push === null || !$this->push->isEnabled()) {
+            $error = 'push apagado en el servidor (VAPID_*)';
+        } else {
+            $content = $this->pushContent($campaign, $dataUser ?? $recipient);
+            $sent = $this->push->sendToUser((int) $recipient['id'], $content + ['tag' => 'campaign:' . $campaign['id']]);
+            $error = $sent > 0 ? null : 'ningún dispositivo lo recibió';
+        }
+        $this->repo->recordDelivery((int) $campaign['id'], (int) $recipient['id'], (string) $recipient['email'], $error);
+        return $error;
     }
 
     /**
@@ -54,7 +121,7 @@ final class CampaignSender
     public function sendTo(array $campaign, ?array $recipient, string $email, ?array $dataUser = null): ?string
     {
         $userId = $recipient !== null ? (int) $recipient['id'] : null;
-        $unsubscribeUrl = $userId !== null ? Unsubscribe::url($userId) : null;
+        $unsubscribeUrl = $userId !== null ? self::unsubscribeUrl($userId, EmailRepository::categoryOf($campaign)) : null;
         try {
             $content = $this->content($campaign, $dataUser ?? $recipient, $unsubscribeUrl);
             // El header vuelve en los avisos de SES: así se sabe de qué envío es cada uno.
@@ -76,23 +143,28 @@ final class CampaignSender
     public function runBroadcast(array $campaign, callable $log): void
     {
         $id = (int) $campaign['id'];
-        $perSecond = max(1, (int) Env::get('MAIL_RATE_PER_SECOND', '5'));
+        $channel = EmailRepository::channelOf($campaign);
+        $category = EmailRepository::categoryOf($campaign);
+        // El límite por segundo es de SES; los servicios de push aguantan mucho más.
+        $perSecond = $channel === 'push' ? 20 : max(1, (int) Env::get('MAIL_RATE_PER_SECOND', '5'));
         $pause = (int) (1_000_000 / $perSecond);
         $sent = 0;
         $failed = 0;
-        $log("envío #{$id} «{$campaign['subject']}»: arranca ({$campaign['recipients_total']} destinatarios)");
+        $log("envío #{$id} ({$channel}, {$category}) «{$campaign['subject']}»: arranca ({$campaign['recipients_total']} destinatarios)");
 
         while (true) {
             if ($this->repo->status($id) !== 'sending') {
                 $log("envío #{$id}: cancelado ({$sent} enviados en esta corrida)");
                 return;
             }
-            $batch = $this->repo->pendingRecipients($id, self::BATCH, EmailRepository::normalizeAudience($campaign['audience'] ?? null));
+            $batch = $this->repo->pendingRecipients($id, self::BATCH, EmailRepository::normalizeAudience($campaign['audience'] ?? null), $channel, $category);
             if ($batch === []) {
                 break;
             }
             foreach ($batch as $recipient) {
-                $error = $this->sendTo($campaign, $recipient, $recipient['email']);
+                $error = $channel === 'push'
+                    ? $this->pushTo($campaign, $recipient)
+                    : $this->sendTo($campaign, $recipient, $recipient['email']);
                 if ($error === null) {
                     $sent++;
                 } else {

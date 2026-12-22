@@ -3,9 +3,11 @@
     "description": "Backend PHP (sin framework) de UTN-Tracker",
     "license": "AGPL-3.0-only",
     "require": {
-        "php": ">=8.1",
+        "php": ">=8.2",
         "firebase/php-jwt": "^7.1",
-        "phpmailer/phpmailer": "^7.4"
+        "phpmailer/phpmailer": "^7.4",
+        "minishlink/web-push": "^11.0",
+        "guzzlehttp/guzzle": "^8.8"
     },
     "autoload": {
         "psr-4": {
@@ -24,5 +26,10 @@
         "test": "phpunit --testsuite unit",
         "test:api": "phpunit --testsuite api",
         "migrate": "php bin/migrate.php"
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": false
+        }
     }
 }

@@ -1,7 +1,9 @@
-// Service worker de UTN Tracker. Hace dos cosas, nada más:
+// Service worker de UTN Tracker. Hace tres cosas, nada más:
 //
 // 1. Que la app sea instalable (Chrome/Android piden un service worker con `fetch`).
-// 2. Que abra sin conexión (el modo invitado funciona entero sin red; con sesión se
+// 2. Mostrar las notificaciones push (recordatorios de parciales y finales, ver
+//    assets/js/notifications.js y src/Notifications/) y abrir la app al tocarlas.
+// 3. Que abra sin conexión (el modo invitado funciona entero sin red; con sesión se
 //    ve la última copia del tablero, ver bootCache.js):
 //    - Páginas: primero la red; si no hay, la última copia guardada.
 //    - Assets versionados (`?v=<hash>`, ver docker/version-assets.php): de la caché
@@ -113,3 +115,41 @@ async function networkFirst(req) {
     throw err;
   }
 }
+
+// --- Notificaciones push ---
+
+// El servidor manda {title, body, url, tag} (ver src/Notifications/PushSender.php).
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : '' }; }
+  const title = data.title || 'UTN Tracker';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: data.body || '',
+    icon: '/assets/icons/icon-192.png',
+    badge: '/assets/icons/badge-96.png',
+    tag: data.tag || undefined,
+    data: { url: data.url || '/' },
+    lang: 'es-AR',
+  }));
+});
+
+// Al tocar la notificación: si la app ya está abierta la trae al frente y la lleva a
+// la ruta (por ejemplo #agenda); si no, la abre.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (new URL(client.url).origin === target.origin && 'focus' in client) {
+        await client.focus();
+        if ('navigate' in client) {
+          try { await client.navigate(target.href); } catch (e) { /* ya está en la app */ }
+        }
+        return;
+      }
+    }
+    await self.clients.openWindow(target.href);
+  })());
+});
