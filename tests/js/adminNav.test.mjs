@@ -28,3 +28,12 @@ test('cada sección del HTML está en SECTIONS y al revés', async () => {
   assert.deepEqual(inHtml, SECTIONS);
   assert.deepEqual(inNav, SECTIONS);
 });
+
+test('subrutas: #usuarios/12 es la sección Usuarios con «12»', async () => {
+  const { subFromHash } = await import('../../public_html/assets/js/adminNav.js');
+  assert.equal(sectionFromHash('#usuarios/12'), 'usuarios');
+  assert.equal(subFromHash('#usuarios/12'), '12');
+  assert.equal(subFromHash('#usuarios'), null);
+  assert.equal(subFromHash('#nada/12'), null);
+  assert.equal(viewFor('#usuarios/12', true), 'usuarios');
+});

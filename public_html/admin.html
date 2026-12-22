@@ -173,6 +173,7 @@
 					</section>
 
 					<section class="adm-section" data-adm-section="usuarios" aria-labelledby="adm-h-usuarios" hidden>
+						<div id="adm-users-list">
 						<div class="adm-section-head">
 							<h2 id="adm-h-usuarios" class="adm-section-title me-auto"><span class="adm-section-name">Usuarios</span> <span class="text-body-secondary fw-normal fs-6" id="adm-users-total"></span></h2>
 							<input type="search" class="form-control form-control-sm adm-search" id="adm-users-q" placeholder="Buscar por nombre o email" aria-label="Buscar usuarios">
@@ -204,6 +205,12 @@
 							<button type="button" class="btn btn-sm btn-outline-secondary" id="adm-users-next">Siguiente</button>
 						</nav>
 						</div></div>
+						</div>
+						<!-- Ficha de un usuario (#usuarios/12, ver assets/js/adminUser.js). -->
+						<div id="adm-user-detail" hidden>
+							<a href="#usuarios" class="btn btn-sm btn-link px-0 mb-2" data-adm-up="usuarios"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Todos los usuarios</a>
+							<div id="adm-user-body"></div>
+						</div>
 					</section>
 
 					<section class="adm-section" data-adm-section="pedidos" aria-labelledby="adm-h-pedidos" hidden>

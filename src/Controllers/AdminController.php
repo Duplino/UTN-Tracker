@@ -9,6 +9,7 @@ use App\Guarani\ExamDateFetcher;
 use App\Http\Request;
 use App\Http\Response;
 use App\Repositories\AdminMetricsRepository;
+use App\Repositories\AdminUserRepository;
 use App\Wrapped\WrappedProfile;
 use App\Wrapped\WrappedProfileReport;
 use DateTimeImmutable;
@@ -74,6 +75,21 @@ final class AdminController
         $repo = new AdminMetricsRepository($this->pdo);
         $repo->audit((int) $admin['id'], 'users', "q={$query} sort={$sort} page={$page}");
         Response::json($repo->users($query, $sort, $page));
+    }
+
+    // Ficha de un usuario: cuenta, carreras, uso, actividad, sesiones, mails y pedidos.
+    public function user(Request $request, array $params): void
+    {
+        $admin = Superadmin::require($this->pdo);
+        $id = (int) ($params['id'] ?? 0);
+        (new AdminMetricsRepository($this->pdo))->audit((int) $admin['id'], 'user', "id={$id}");
+
+        $today = new DateTimeImmutable((string) $this->pdo->query('SELECT CURDATE()')->fetchColumn());
+        $user = $id > 0 ? (new AdminUserRepository($this->pdo))->find($id, $today) : null;
+        if ($user === null) {
+            Response::json(['error' => 'not_found'], 404);
+        }
+        Response::json($user);
     }
 
     public function fetchGuarani(Request $request): void

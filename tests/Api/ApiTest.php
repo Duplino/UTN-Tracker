@@ -361,7 +361,7 @@ final class ApiTest extends TestCase
 
     public function testAdminPanelIsHiddenFromNonAdmins(): void
     {
-        foreach (['/api/admin/overview', '/api/admin/users', '/api/admin/wrapped-profiles'] as $path) {
+        foreach (['/api/admin/overview', '/api/admin/users', '/api/admin/users/1', '/api/admin/wrapped-profiles'] as $path) {
             $this->assertSame(404, $this->request('GET', $path, null, false)['status'], $path);
         }
         $this->assertSame(404, $this->request('POST', '/api/admin/guarani-fetch', [], false)['status']);
@@ -372,6 +372,26 @@ final class ApiTest extends TestCase
         $this->assertSame(404, $this->request('POST', '/api/admin/mail/broadcast', [], false)['status']);
         $this->assertSame(404, $this->request('GET', '/api/admin/mail/audience', null, false)['status']);
         $this->assertSame(404, $this->request('GET', '/api/admin/mail/users?q=ab', null, false)['status']);
+    }
+
+    public function testAdminUserDetail(): void
+    {
+        $user = $this->login();
+        $res = $this->request('GET', '/api/admin/users/' . $user['id']);
+        if (empty($user['isSuperadmin'])) {
+            $this->assertSame(404, $res['status']);
+            return;
+        }
+        $this->assertSame(200, $res['status']);
+        $body = $res['body'];
+        $this->assertSame($user['id'], $body['id']);
+        foreach (['email', 'careers', 'usage', 'activity', 'events', 'sessions', 'mails', 'feedback', 'emailNews'] as $key) {
+            $this->assertArrayHasKey($key, $body);
+        }
+        $this->assertCount(12, $body['activity']['weekly']);
+        $this->assertNotEmpty($body['sessions'], 'la sesión de este test tiene que aparecer');
+        $this->assertArrayNotHasKey('ip', $body['sessions'][0]);
+        $this->assertSame(404, $this->request('GET', '/api/admin/users/999999999')['status']);
     }
 
     public function testEmailNewsPreferenceAndUnsubscribeLink(): void
