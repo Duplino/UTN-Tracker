@@ -10,6 +10,7 @@ use App\Mail\MailVariables;
 use App\Mail\Unsubscribe;
 use App\Repositories\EnrollmentRepository;
 use App\Repositories\ExamDateRepository;
+use App\Repositories\GuaraniExamDateRepository;
 use App\Repositories\NotificationRepository;
 use DateTimeImmutable;
 use PDO;
@@ -18,6 +19,8 @@ use Throwable;
 
 // Manda los recordatorios del día y, los lunes, el resumen de la semana. Lo corre
 // bin/mail-worker.php una vez por día después de las 9 (hora de Buenos Aires).
+// runExamTables() avisa las mesas de final nuevas de Guaraní: el worker lo corre cada
+// hora de día, así una mesa que entra con el scrape de los lunes se avisa enseguida.
 //
 // Es seguro correrlo más de una vez el mismo día: cada aviso queda en
 // notification_log por persona, fecha y canal, y lo que ya salió no se repite.
@@ -52,6 +55,43 @@ final class ReminderRunner
             }
         }
         $this->repo->pruneLog();
+        return $stats;
+    }
+
+    /**
+     * Mesas de final nuevas para materias regularizadas (ver ExamTablePlanner).
+     *
+     * @param DateTimeImmutable $now hora de Buenos Aires
+     * @param callable(string): void $log
+     * @return array{users: int, mails: int, pushes: int}
+     */
+    public function runExamTables(DateTimeImmutable $now, callable $log): array
+    {
+        $tables = (new GuaraniExamDateRepository($this->pdo))->upcoming($now->format('Y-m-d'));
+        $userIds = $tables === [] ? [] : $this->repo->usersWithExamTablesAfter($now->format('Y-m-d'));
+        $names = $userIds === [] ? [] : $this->repo->subjectNames();
+        $stats = ['users' => 0, 'mails' => 0, 'pushes' => 0];
+        foreach ($userIds as $userId) {
+            try {
+                $user = $this->repo->user($userId);
+                if ($user === null) {
+                    continue;
+                }
+                $mine = ExamTablePlanner::tables((new EnrollmentRepository($this->pdo))->allForUser($userId), $tables, $names, $now);
+                if ($mine === []) {
+                    continue;
+                }
+                $stats['users']++;
+                $firstName = self::firstName($user);
+                $this->deliver($user, Concepts::EXAM_TABLES, $this->repo->settings($userId), array_column($mine, 'ref'),
+                    static function (array $refs) use ($mine, $now, $firstName) {
+                        $pending = array_values(array_filter($mine, static fn (array $t) => in_array($t['ref'], $refs, true)));
+                        return ExamTableMessages::build($pending, $now, $firstName);
+                    }, $stats, $log);
+            } catch (Throwable $e) {
+                $log("mesas: falló el usuario {$userId}: " . $e->getMessage());
+            }
+        }
         return $stats;
     }
 

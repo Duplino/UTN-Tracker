@@ -14,17 +14,19 @@ final class GuaraniExamDateRepository
     {
     }
 
-    /** Mesas de hoy en adelante, con el código de materia de la app. */
-    public function upcoming(): array
+    /** Mesas de hoy (o de $from) en adelante, con el código de materia de la app. */
+    public function upcoming(?string $from = null): array
     {
-        $rows = $this->pdo->query(
+        $stmt = $this->pdo->prepare(
             'SELECT s.code AS subject_code, g.exam_date, g.start_time, g.inscription_type, g.location,
                     g.inscription_start, g.inscription_end
              FROM guarani_exam_dates g
              JOIN subjects s ON s.id = g.subject_id
-             WHERE g.exam_date >= CURDATE()
+             WHERE g.exam_date >= COALESCE(:from, CURDATE())
              ORDER BY g.exam_date, s.code, g.inscription_type, g.location'
-        )->fetchAll();
+        );
+        $stmt->execute(['from' => $from]);
+        $rows = $stmt->fetchAll();
 
         return array_map(static fn (array $r): array => [
             'subjectCode' => $r['subject_code'],
