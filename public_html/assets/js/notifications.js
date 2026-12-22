@@ -16,7 +16,7 @@ import { api } from './apiClient.js';
 import { toast, toastError, setBusy } from './ui.js';
 import { isIOS, isStandalone } from './pwa.js';
 
-export const CONCEPTS = ['exam_reminders', 'weekly_digest', 'academic_dates', 'suggestions', 'news'];
+export const CONCEPTS = ['exam_reminders', 'weekly_digest', 'exam_tables', 'academic_dates', 'suggestions', 'news'];
 
 // ¿Se puede usar push en este navegador? 'ok', 'ios-install' (iPhone sin instalar la
 // app), 'insecure' (http que no es localhost) o 'unsupported'.

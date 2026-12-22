@@ -31,7 +31,7 @@ UTN Tracker puede mandarte correos a la dirección de tu cuenta de Google, desde
 
 ### 4.1 Correos opcionales
 
-Son los correos informativos: recordatorios de parciales y finales, el resumen de la semana, fechas de la facultad, sugerencias, novedades de la aplicación, resúmenes (como el Wrapped de fin de año) y otros avisos que no son imprescindibles para usar la cuenta.
+Son los correos informativos: recordatorios de parciales y finales, el resumen de la semana, avisos de mesas de final nuevas, fechas de la facultad, sugerencias, novedades de la aplicación, resúmenes (como el Wrapped de fin de año) y otros avisos que no son imprescindibles para usar la cuenta.
 
 - **Solo te los mandamos si estás suscripto** a ese tipo de correo.
 - **Por defecto estás suscripto a todos.** Al crear tu cuenta queda activada la suscripción.
@@ -50,7 +50,7 @@ Son los correos necesarios para la seguridad o el funcionamiento de tu cuenta, p
 
 ### 4.3 Notificaciones push
 
-Si las activás en un navegador o celular, UTN Tracker te manda ahí los avisos de las categorías que elijas: recordatorios de parciales y finales, el resumen de la semana, fechas de la facultad, sugerencias y novedades.
+Si las activás en un navegador o celular, UTN Tracker te manda ahí los avisos de las categorías que elijas: recordatorios de parciales y finales, el resumen de la semana, avisos de mesas de final nuevas, fechas de la facultad, sugerencias y novedades.
 
 - **Solo se activan si lo pedís** en cada dispositivo, y el navegador te pide permiso.
 - Elegís qué avisos recibir en Configuración > Notificaciones, y las podés desactivar ahí o en los permisos del navegador. Al cerrar sesión, ese dispositivo deja de recibirlas.

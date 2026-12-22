@@ -173,9 +173,25 @@ final class NotificationRepository
     }
 
     // El registro solo sirve para no repetir avisos de los últimos días.
-    public function pruneLog(int $days = 60): void
+    // Las mesas se publican con meses de anticipación a veces: su registro se guarda
+    // más tiempo, para no volver a avisar la misma mesa cuando se borre.
+    public function pruneLog(int $days = 60, int $examTableDays = 400): void
     {
-        $this->pdo->prepare('DELETE FROM notification_log WHERE created_at < UTC_TIMESTAMP() - INTERVAL :d DAY')
-            ->execute(['d' => $days]);
+        $this->pdo->prepare(
+            "DELETE FROM notification_log
+             WHERE created_at < UTC_TIMESTAMP() - INTERVAL IF(concept = 'exam_tables', :t, :d) DAY"
+        )->execute(['d' => $days, 't' => $examTableDays]);
+    }
+
+    /** Quiénes cursaron alguna materia que tiene mesa de final después de $after. */
+    public function usersWithExamTablesAfter(string $after): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT DISTINCT e.user_id FROM enrollments e
+             JOIN guarani_exam_dates g ON g.subject_id = e.subject_id
+             WHERE g.exam_date > :after'
+        );
+        $stmt->execute(['after' => $after]);
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
     }
 }

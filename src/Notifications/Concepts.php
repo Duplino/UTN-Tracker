@@ -6,7 +6,8 @@ namespace App\Notifications;
 
 // Las categorías de avisos que se pueden prender o apagar por canal en Configuración >
 // Notificaciones (mismo orden que la tabla).
-//   - exam_reminders y weekly_digest: automáticas, las manda ReminderRunner.
+//   - exam_reminders, weekly_digest y exam_tables: automáticas, las manda ReminderRunner
+//     (exam_tables: mesas de final nuevas en Guaraní de materias regularizadas).
 //   - academic_dates, suggestions y news: las manda el admin a mano desde el panel.
 // El mail de news es el de siempre (emailNews, la tabla email_unsubscribes, que es la
 // que usa el link de baja de los mails sin categoría): ver NotificationRepository.
@@ -14,6 +15,7 @@ final class Concepts
 {
     public const EXAM_REMINDERS = 'exam_reminders';
     public const WEEKLY_DIGEST = 'weekly_digest';
+    public const EXAM_TABLES = 'exam_tables';
     public const ACADEMIC_DATES = 'academic_dates';
     public const SUGGESTIONS = 'suggestions';
     public const NEWS = 'news';
@@ -26,6 +28,7 @@ final class Concepts
     private const DEFAULTS = [
         self::EXAM_REMINDERS => ['mail' => true, 'push' => true],
         self::WEEKLY_DIGEST => ['mail' => true, 'push' => true],
+        self::EXAM_TABLES => ['mail' => true, 'push' => true],
         self::ACADEMIC_DATES => ['mail' => true, 'push' => true],
         // Sugerencias por push es lo que más puede cansar: arranca apagado.
         self::SUGGESTIONS => ['mail' => true, 'push' => false],
@@ -85,6 +88,7 @@ final class Concepts
         return match ($concept) {
             self::EXAM_REMINDERS => 'recordatorios de parciales y finales',
             self::WEEKLY_DIGEST => 'resumen de la semana',
+            self::EXAM_TABLES => 'avisos de mesas de final',
             self::ACADEMIC_DATES => 'fechas de la facultad',
             self::SUGGESTIONS => 'sugerencias',
             self::NEWS => 'novedades y eventos',
@@ -98,6 +102,7 @@ final class Concepts
         return match ($concept) {
             self::EXAM_REMINDERS => 'Parciales y finales',
             self::WEEKLY_DIGEST => 'Resumen de la semana',
+            self::EXAM_TABLES => 'Mesas de final',
             self::ACADEMIC_DATES => 'Fechas de la facultad',
             self::SUGGESTIONS => 'Sugerencias',
             self::NEWS => 'Novedades y eventos',
