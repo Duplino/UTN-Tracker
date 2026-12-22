@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-// Los avisos que se pueden prender o apagar por canal en Configuración >
-// Notificaciones. Los mails de novedades (y el Wrapped) no están acá: son el switch
-// emailNews de las preferencias, que vive en email_unsubscribes.
+// Las categorías de avisos que se pueden prender o apagar por canal en Configuración >
+// Notificaciones (mismo orden que la tabla).
+//   - exam_reminders y weekly_digest: automáticas, las manda ReminderRunner.
+//   - academic_dates, suggestions y news: las manda el admin a mano desde el panel.
+// El mail de news es el de siempre (emailNews, la tabla email_unsubscribes, que es la
+// que usa el link de baja de los mails sin categoría): ver NotificationRepository.
 final class Concepts
 {
     public const EXAM_REMINDERS = 'exam_reminders';
     public const WEEKLY_DIGEST = 'weekly_digest';
+    public const ACADEMIC_DATES = 'academic_dates';
+    public const SUGGESTIONS = 'suggestions';
+    public const NEWS = 'news';
 
     public const CHANNELS = ['mail', 'push'];
 
@@ -20,6 +26,10 @@ final class Concepts
     private const DEFAULTS = [
         self::EXAM_REMINDERS => ['mail' => true, 'push' => true],
         self::WEEKLY_DIGEST => ['mail' => true, 'push' => true],
+        self::ACADEMIC_DATES => ['mail' => true, 'push' => true],
+        // Sugerencias por push es lo que más puede cansar: arranca apagado.
+        self::SUGGESTIONS => ['mail' => true, 'push' => false],
+        self::NEWS => ['mail' => true, 'push' => true],
     ];
 
     /** @return list<string> */
@@ -48,6 +58,9 @@ final class Concepts
         return match ($concept) {
             self::EXAM_REMINDERS => 'recordatorios de parciales y finales',
             self::WEEKLY_DIGEST => 'resumen de la semana',
+            self::ACADEMIC_DATES => 'fechas de la facultad',
+            self::SUGGESTIONS => 'sugerencias',
+            self::NEWS => 'novedades y eventos',
             default => $concept,
         };
     }

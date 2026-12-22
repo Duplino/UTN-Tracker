@@ -1,10 +1,10 @@
 // Configuración > Notificaciones: tabla de qué avisos llegan por push y por mail.
 //
-// - Filas "Parciales y finales" y "Resumen de la semana": se guardan en el servidor
-//   por concepto y canal (GET/PATCH /api/notifications). Los manda bin/mail-worker.php.
-// - Fila "Novedades y eventos": solo mail (incluye el Wrapped, sin nombrarlo para no spoilearlo). Su checkbox es #settings-email-news, que
-//   sigue manejando index.js con preferences.emailNews (así el link de baja de esos
-//   mails y la app quedan de acuerdo).
+// Cada fila es una categoría (src/Notifications/Concepts.php) y se guarda en el
+// servidor por categoría y canal (GET/PATCH /api/notifications). Parciales y finales
+// y el resumen de la semana los manda bin/mail-worker.php; fechas de la facultad,
+// sugerencias y novedades, el admin desde el panel. "Novedades y eventos" incluye el
+// Wrapped (sin nombrarlo, para no spoilearlo).
 //
 // Push es por dispositivo: el navegador da una suscripción (una URL de su servicio de
 // push más dos claves) que se registra en POST /api/push/subscriptions. Las casillas
@@ -16,7 +16,7 @@ import { api } from './apiClient.js';
 import { toast, toastError, setBusy } from './ui.js';
 import { isIOS, isStandalone } from './pwa.js';
 
-export const CONCEPTS = ['exam_reminders', 'weekly_digest'];
+export const CONCEPTS = ['exam_reminders', 'weekly_digest', 'academic_dates', 'suggestions', 'news'];
 
 // ¿Se puede usar push en este navegador? 'ok', 'ios-install' (iPhone sin instalar la
 // app), 'insecure' (http que no es localhost) o 'unsupported'.

@@ -26,11 +26,22 @@ final class NotificationRepository
                 $out[$row['concept']][$row['channel']] = (bool) $row['enabled'];
             }
         }
+        // Novedades por mail: la baja vive en email_unsubscribes (ver Concepts).
+        $unsubscribed = $this->pdo->prepare('SELECT 1 FROM email_unsubscribes WHERE user_id = :uid');
+        $unsubscribed->execute(['uid' => $userId]);
+        $out[Concepts::NEWS]['mail'] = $unsubscribed->fetchColumn() === false;
         return $out;
     }
 
     public function setSetting(int $userId, string $concept, string $channel, bool $enabled): void
     {
+        if ($concept === Concepts::NEWS && $channel === 'mail') {
+            $sql = $enabled
+                ? 'DELETE FROM email_unsubscribes WHERE user_id = :uid'
+                : 'INSERT IGNORE INTO email_unsubscribes (user_id) VALUES (:uid)';
+            $this->pdo->prepare($sql)->execute(['uid' => $userId]);
+            return;
+        }
         $this->pdo->prepare(
             'INSERT INTO notification_settings (user_id, concept, channel, enabled) VALUES (:uid, :c, :ch, :en)
              ON DUPLICATE KEY UPDATE enabled = VALUES(enabled)'

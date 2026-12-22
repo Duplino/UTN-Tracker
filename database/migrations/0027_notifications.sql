@@ -15,11 +15,14 @@ CREATE TABLE IF NOT EXISTS notification_settings (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Quien ya se había dado de baja de los mails opcionales (cuando la baja era una sola
--- para todos) tampoco recibe los recordatorios por mail hasta que los prenda.
+-- para todos) tampoco recibe por mail las categorías nuevas hasta que las prenda.
 INSERT IGNORE INTO notification_settings (user_id, concept, channel, enabled)
 SELECT user_id, c.concept, 'mail', 0
 FROM email_unsubscribes
-CROSS JOIN (SELECT 'exam_reminders' AS concept UNION ALL SELECT 'weekly_digest') c;
+CROSS JOIN (
+  SELECT 'exam_reminders' AS concept UNION ALL SELECT 'weekly_digest'
+  UNION ALL SELECT 'academic_dates' UNION ALL SELECT 'suggestions'
+) c;
 
 -- Un navegador o celular donde la persona activó las notificaciones push. El endpoint
 -- es la URL del servicio de push del navegador (Google, Mozilla, Apple); p256dh y auth
