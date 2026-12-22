@@ -1,6 +1,6 @@
 # Términos y condiciones de UTN Tracker
 
-Última actualización: 21 de diciembre de 2026.
+Última actualización: 22 de diciembre de 2026.
 
 Estos términos aplican a quienes usan UTN Tracker en [utntracker.com.ar](https://utntracker.com.ar) y en [app.utntracker.com.ar](https://app.utntracker.com.ar). Al iniciar sesión y usar la aplicación aceptás estos términos. Si no estás de acuerdo, no uses la aplicación.
 
@@ -17,12 +17,44 @@ UTN Tracker es una herramienta gratuita para planificar y seguir el avance de la
 
 ## 3. Tus datos
 
-- Guardamos los datos de tu cuenta de Google que hacen falta para identificarte (nombre, dirección de correo y foto de perfil) y la información que cargás en la aplicación: carrera, materias, notas, fechas, horarios y preferencias.
-- Los PDF del SIU Guaraní que importás (historia académica, comprobante de inscripción) se leen en tu navegador y **no se suben al servidor**. Solo se guarda lo que confirmás al importar.
+Este apartado explica qué datos personales guardamos, para qué, quién puede verlos y cómo ejercer tus derechos, según la Ley 25.326 de Protección de los Datos Personales.
+
+### 3.1 Qué datos guardamos
+
+- **Tu cuenta de Google:** nombre y apellido, dirección de correo y foto de perfil. Hacen falta para identificarte.
+- **Lo que cargás en la aplicación:** carrera, año de ingreso, materias, notas, fechas, horarios, planificación, electivas y preferencias.
+- **Cómo usás la aplicación:** los días en que la usaste, cuándo fue la última vez y algunas acciones puntuales con su fecha (importar del SIU, importar el comprobante de cursada, abrir o compartir el Wrapped, pasar tus datos de invitado a una cuenta). No registramos qué pantallas mirás ni lo que escribís.
+- **Tus sesiones:** el navegador y el tipo de dispositivo (lo que informa tu navegador), la dirección IP desde la que iniciaste sesión y cuándo empezó, se usó por última vez y vence cada sesión. Una sesión dura hasta 30 días y se borra al cerrar sesión.
+- **Los correos que te mandamos:** cuáles, cuándo y lo que nos informa el servicio de envío (si se entregó, si rebotó o si lo marcaste como spam). Si una dirección rebota de forma permanente o marca un correo como spam, dejamos de mandarle correos.
+- **Los pedidos que nos mandás** desde «Mejoras y requests», junto con la versión de la aplicación, el tipo de dispositivo y la carrera que tenías abierta.
+
+Si usás la aplicación como invitado, sin iniciar sesión, lo que cargás queda solo en tu navegador. De los invitados solo contamos algunas de esas acciones puntuales, sin saber quién las hizo.
+
+Los PDF del SIU Guaraní que importás (historia académica, comprobante de inscripción) se leen en tu navegador y **no se suben al servidor**. Solo se guarda lo que confirmás al importar.
+
+### 3.2 Para qué los usamos
+
+- Para que la aplicación funcione y guarde lo que cargás.
+- Para mandarte los correos descriptos en la sección 4.
+- Para cuidar la seguridad de tu cuenta, dar soporte y resolver errores.
+- Para estadísticas internas de uso que nos ayudan a decidir qué mejorar.
+
+No vendemos ni cedemos tus datos a terceros. Usamos proveedores para operar el servicio (por ejemplo, Google para el inicio de sesión y Amazon Web Services para el envío de correos), que procesan los datos mínimos necesarios para esa función y pueden hacerlo fuera de Argentina.
+
+### 3.3 Quién puede verlos
+
 - Tu perfil es privado salvo que actives el perfil público. Si lo activás, cualquiera con el link puede ver el progreso que ese perfil muestra.
-- No vendemos ni cedemos tus datos a terceros. Se usan únicamente para que la aplicación funcione, para mandarte los correos descriptos en la sección 4 y para estadísticas internas de uso.
-- Usamos proveedores para operar el servicio (por ejemplo, Google para el inicio de sesión y Amazon Web Services para el envío de correos), que procesan los datos mínimos necesarios para esa función.
-- Si querés que borremos tu cuenta y tus datos, pedilo desde «Mejoras y requests» en el menú de usuario o abriendo un issue en GitHub.
+- Quienes administran UTN Tracker pueden ver los datos de cada cuenta descriptos en 3.1 desde un panel interno, para dar soporte, resolver problemas y armar estadísticas. En ese panel se ven cantidades (por ejemplo, cuántas materias cargaste), no tus notas. Cada consulta queda registrada.
+
+### 3.4 Cuánto tiempo los guardamos
+
+Mientras tengas tu cuenta. Si la borrás, borramos tus datos. Las copias de seguridad del servidor se borran solas al cabo de unas semanas.
+
+### 3.5 Tus derechos
+
+- Darnos los datos de tu cuenta de Google es necesario para tener una cuenta; sin ellos podés usar la aplicación como invitado. Todo lo demás que cargás es opcional.
+- Podés pedirnos acceso a tus datos, que los corrijamos o que los borremos, junto con tu cuenta. Pedilo desde «Mejoras y requests» en el menú de usuario. Respondemos los pedidos de acceso dentro de los 10 días corridos y los de corrección o borrado dentro de los 5 días hábiles, como indica la ley.
+- El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326. La Agencia de Acceso a la Información Pública, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.
 
 ## 4. Correos electrónicos
 
@@ -68,8 +100,13 @@ El código de UTN Tracker es software libre bajo la licencia [GNU AGPL-3.0](LICE
 
 ## 8. Cambios en estos términos
 
-Podemos actualizar estos términos. La fecha de arriba indica la última versión. Si el cambio es importante, te avisamos por correo (es un correo crítico, ver sección 4.2) o con un aviso en la aplicación. Seguir usando la aplicación después del cambio implica que aceptás la nueva versión.
+Podemos actualizar estos términos. La fecha de arriba indica la versión vigente.
+
+- **Cambios importantes**, por ejemplo en qué datos guardamos, para qué los usamos o qué derechos tenés: te avisamos por correo (es un correo crítico, ver sección 4.2) y con un aviso en la aplicación, **al menos 15 días antes** de que empiecen a regir. Si no estás de acuerdo, podés dejar de usar la aplicación y pedir que borremos tu cuenta y tus datos, sin ningún costo.
+- **Cambios menores**, como correcciones de redacción, aclaraciones o cambios que no reducen tus derechos, se publican sin aviso previo y rigen desde que se publican.
+
+Las versiones anteriores quedan en el historial del repositorio en [GitHub](https://github.com/Duplino/UTN-Tracker/commits/main/TERMINOS.md).
 
 ## 9. Contacto
 
-Para consultas sobre estos términos o sobre tus datos, escribinos desde «Mejoras y requests» en el menú de usuario de la aplicación o abrí un issue en [github.com/Duplino/UTN-Tracker](https://github.com/Duplino/UTN-Tracker/issues).
+Para consultas sobre estos términos, escribinos desde «Mejoras y requests» en el menú de usuario de la aplicación o abrí un issue en [github.com/Duplino/UTN-Tracker](https://github.com/Duplino/UTN-Tracker/issues). Para pedidos sobre tus datos usá «Mejoras y requests», que es privado: los issues de GitHub son públicos.
