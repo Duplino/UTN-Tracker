@@ -68,9 +68,9 @@
 						<span class="badge rounded-pill text-bg-primary d-none" id="adm-nav-pedidos-badge"></span>
 						<i class="bi bi-chevron-right adm-nav-chevron" aria-hidden="true"></i>
 					</a>
-					<a href="#mails" class="list-group-item list-group-item-action adm-nav-item" data-adm-nav="mails" data-adm-title="Mails">
+					<a href="#mails" class="list-group-item list-group-item-action adm-nav-item" data-adm-nav="mails" data-adm-title="Mails y push">
 						<i class="bi bi-envelope adm-nav-icon" aria-hidden="true"></i>
-						<span class="adm-nav-text"><span class="adm-nav-title">Mails</span><span class="adm-nav-desc">Envíos a todos y pruebas</span></span>
+						<span class="adm-nav-text"><span class="adm-nav-title">Mails y push</span><span class="adm-nav-desc">Envíos a todos y pruebas</span></span>
 						<i class="bi bi-chevron-right adm-nav-chevron" aria-hidden="true"></i>
 					</a>
 					<a href="#guarani" class="list-group-item list-group-item-action adm-nav-item" data-adm-nav="guarani" data-adm-title="Mesas de Guaraní">
@@ -231,28 +231,44 @@
 
 					<section class="adm-section" data-adm-section="mails" aria-labelledby="adm-h-mails" hidden>
 						<div class="adm-section-head">
-							<h2 id="adm-h-mails" class="adm-section-title me-auto"><span class="adm-section-name">Mails</span></h2>
+							<h2 id="adm-h-mails" class="adm-section-title me-auto"><span class="adm-section-name">Mails y push</span></h2>
 							<select class="form-select form-select-sm w-auto" id="adm-mail-templates" aria-label="Cargar una plantilla"></select>
 						</div>
-						<!-- Prueba a una persona y envío a todos, ahora o programado (ver adminMail.js). -->
+						<!-- Prueba a una persona y envío a todos, por mail o push, ahora o programado (ver adminMail.js). -->
 						<div class="card"><div class="card-body">
 							<p class="small text-body-secondary mb-2" id="adm-mail-status">Cargando…</p>
 						<div id="adm-mail-note" class="d-none" role="status"></div>
 						<form id="adm-mail-form" class="row g-2 mb-3" novalidate>
+							<div class="col-12 d-flex flex-wrap align-items-end gap-3">
+								<div>
+									<span class="form-label small mb-1 d-block" id="adm-mail-channel-label">Canal</span>
+									<div class="btn-group btn-group-sm" role="group" aria-labelledby="adm-mail-channel-label">
+										<input type="radio" class="btn-check" name="channel" id="adm-mail-channel-mail" value="mail" checked>
+										<label class="btn btn-outline-primary" for="adm-mail-channel-mail"><i class="bi bi-envelope me-1" aria-hidden="true"></i>Mail</label>
+										<input type="radio" class="btn-check" name="channel" id="adm-mail-channel-push" value="push">
+										<label class="btn btn-outline-primary" for="adm-mail-channel-push"><i class="bi bi-bell me-1" aria-hidden="true"></i>Push</label>
+									</div>
+								</div>
+								<div>
+									<label class="form-label small mb-1" for="adm-mail-category">Categoría</label>
+									<select class="form-select form-select-sm" id="adm-mail-category" name="category"></select>
+								</div>
+								<div class="form-text mt-0 align-self-center" id="adm-mail-category-note">Le llega solo a quien tiene esa categoría prendida en ese canal (Configuración &gt; Notificaciones).</div>
+							</div>
 							<div class="col-12">
-								<label class="form-label small mb-1" for="adm-mail-subject">Asunto</label>
+								<label class="form-label small mb-1" for="adm-mail-subject" data-mail-label="subject">Asunto</label>
 								<input type="text" class="form-control form-control-sm" id="adm-mail-subject" name="subject" maxlength="200" required>
 							</div>
 							<div class="col-12">
 								<div class="d-flex flex-wrap align-items-end gap-1 mb-1">
-									<label class="form-label small mb-0 me-auto" for="adm-mail-body">Mensaje</label>
+									<label class="form-label small mb-0 me-auto" for="adm-mail-body" data-mail-label="body">Mensaje</label>
 									<select class="form-select form-select-sm w-auto" id="adm-mail-variables" aria-label="Insertar una variable"></select>
-									<button type="button" class="btn btn-sm btn-outline-secondary" data-mail-snippet="list" title="Lista"><i class="bi bi-list-ul" aria-hidden="true"></i><span class="visually-hidden">Lista</span></button>
-									<button type="button" class="btn btn-sm btn-outline-secondary" data-mail-snippet="separator" title="Separador"><i class="bi bi-dash-lg" aria-hidden="true"></i><span class="visually-hidden">Separador</span></button>
-									<button type="button" class="btn btn-sm btn-outline-secondary" data-mail-snippet="image" title="Imagen"><i class="bi bi-image" aria-hidden="true"></i><span class="visually-hidden">Imagen</span></button>
+									<button type="button" class="btn btn-sm btn-outline-secondary" data-mail-only data-mail-snippet="list" title="Lista"><i class="bi bi-list-ul" aria-hidden="true"></i><span class="visually-hidden">Lista</span></button>
+									<button type="button" class="btn btn-sm btn-outline-secondary" data-mail-only data-mail-snippet="separator" title="Separador"><i class="bi bi-dash-lg" aria-hidden="true"></i><span class="visually-hidden">Separador</span></button>
+									<button type="button" class="btn btn-sm btn-outline-secondary" data-mail-only data-mail-snippet="image" title="Imagen"><i class="bi bi-image" aria-hidden="true"></i><span class="visually-hidden">Imagen</span></button>
 								</div>
 								<textarea class="form-control form-control-sm font-monospace" id="adm-mail-body" name="body" rows="9" required></textarea>
-								<details class="form-text adm-mail-help">
+								<details class="form-text adm-mail-help" data-mail-only>
 									<summary>¿Cómo se escribe?</summary>
 									<ul class="mb-0 mt-1 ps-3">
 										<li>Línea en blanco: párrafo nuevo. <code>**así**</code>: negrita. Los links se arman solos.</li>
@@ -263,12 +279,13 @@
 									</ul>
 								</details>
 							</div>
-							<div class="col-sm-5">
+							<div class="col-12 form-text mt-0 d-none" data-push-only>Push: título de hasta 80 caracteres y texto de hasta 250, sin formato. Se pueden usar variables como <code>{nombre}</code>.</div>
+							<div class="col-sm-5" data-mail-only>
 								<label class="form-label small mb-1" for="adm-mail-cta-label">Botón (opcional)</label>
 								<input type="text" class="form-control form-control-sm" id="adm-mail-cta-label" name="ctaLabel" maxlength="80" placeholder="Ver mi Wrapped">
 							</div>
 							<div class="col-sm-7">
-								<label class="form-label small mb-1" for="adm-mail-cta-url">Link del botón</label>
+								<label class="form-label small mb-1" for="adm-mail-cta-url" data-mail-label="ctaUrl">Link del botón</label>
 								<input type="url" class="form-control form-control-sm" id="adm-mail-cta-url" name="ctaUrl" maxlength="500" placeholder="https://app.utntracker.com.ar/…">
 							</div>
 							<div class="col-12 d-flex flex-wrap align-items-end gap-2 border-top pt-2 mt-2">
@@ -304,9 +321,10 @@
 						</form>
 						<p class="small mb-1 d-none" id="adm-mail-preview-subject"></p>
 						<iframe class="adm-mail-preview d-none mb-3" id="adm-mail-preview" title="Vista previa del mail" sandbox></iframe>
+						<div class="adm-push-preview d-none mb-3" id="adm-push-preview" aria-live="polite"></div>
 						<div class="table-responsive">
 							<table class="table table-sm align-middle mb-0">
-								<thead><tr><th>Cuándo</th><th>Asunto</th><th>A quién</th><th>Estado</th><th></th></tr></thead>
+								<thead><tr><th>Cuándo</th><th>Asunto o título</th><th>A quién</th><th>Estado</th><th></th></tr></thead>
 								<tbody id="adm-mail-campaigns"></tbody>
 							</table>
 						</div>

@@ -32,6 +32,9 @@ final class Concepts
         self::NEWS => ['mail' => true, 'push' => true],
     ];
 
+    // Las que se mandan a mano desde el panel de admin (mail o push).
+    public const MANUAL = [self::ACADEMIC_DATES, self::SUGGESTIONS, self::NEWS];
+
     /** @return list<string> */
     public static function all(): array
     {
@@ -52,6 +55,30 @@ final class Concepts
         return self::DEFAULTS;
     }
 
+    public static function defaultFor(string $concept, string $channel): bool
+    {
+        return self::DEFAULTS[$concept][$channel] ?? false;
+    }
+
+    /**
+     * Condición SQL sobre la fila `u` de users: la persona tiene esa categoría prendida en
+     * ese canal (con el default si nunca la tocó). El mail de novedades es
+     * email_unsubscribes. Solo arma SQL con categorías y canales conocidos.
+     */
+    public static function enabledSql(string $concept, string $channel): string
+    {
+        if (!self::isValid($concept, $channel)) {
+            throw new \InvalidArgumentException("categoría inválida: {$concept}/{$channel}");
+        }
+        if ($concept === self::NEWS && $channel === 'mail') {
+            return 'NOT EXISTS (SELECT 1 FROM email_unsubscribes eu WHERE eu.user_id = u.id)';
+        }
+        $match = "SELECT 1 FROM notification_settings ns WHERE ns.user_id = u.id AND ns.concept = '{$concept}' AND ns.channel = '{$channel}'";
+        return self::defaultFor($concept, $channel)
+            ? "NOT EXISTS ({$match} AND ns.enabled = 0)"
+            : "EXISTS ({$match} AND ns.enabled = 1)";
+    }
+
     // Nombre para la página de baja de los mails.
     public static function label(string $concept): string
     {
@@ -61,6 +88,19 @@ final class Concepts
             self::ACADEMIC_DATES => 'fechas de la facultad',
             self::SUGGESTIONS => 'sugerencias',
             self::NEWS => 'novedades y eventos',
+            default => $concept,
+        };
+    }
+
+    // Nombre para el panel de admin.
+    public static function title(string $concept): string
+    {
+        return match ($concept) {
+            self::EXAM_REMINDERS => 'Parciales y finales',
+            self::WEEKLY_DIGEST => 'Resumen de la semana',
+            self::ACADEMIC_DATES => 'Fechas de la facultad',
+            self::SUGGESTIONS => 'Sugerencias',
+            self::NEWS => 'Novedades y eventos',
             default => $concept,
         };
     }

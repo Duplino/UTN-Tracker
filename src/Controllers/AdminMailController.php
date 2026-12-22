@@ -13,16 +13,20 @@ use App\Mail\EmailTemplate;
 use App\Mail\Mailer;
 use App\Mail\MailVariables;
 use App\Mail\Unsubscribe;
+use App\Notifications\Concepts;
+use App\Notifications\PushSender;
 use App\Repositories\AdminMetricsRepository;
 use App\Repositories\EmailRepository;
+use App\Repositories\NotificationRepository;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
 use PDO;
 
-// Mails desde el panel de superadmin.
-//   GET  /api/admin/mail               envíos recientes, variables y a cuántos les llegaría uno a todos
-//   GET  /api/admin/mail/audience      ?subjects=&activity= -> {count}: a cuántos les llega con esos filtros
+// Mails y push desde el panel de superadmin. Cada envío tiene canal (mail o push) y
+// categoría (Concepts::MANUAL): le llega solo a quien la tiene prendida en ese canal.
+//   GET  /api/admin/mail               envíos recientes, variables y categorías
+//   GET  /api/admin/mail/audience      ?channel=&category=&subjects=&activity= -> {count}: a cuántos les llega
 //   GET  /api/admin/mail/users         ?q= -> usuarios para "Ver como" en la vista previa
 //   POST /api/admin/mail/preview       {subject, body, ctaLabel?, ctaUrl?, previewUserId?} -> {subject, html, text, previewUser}
 //   POST /api/admin/mail/test          {..., to, previewUserId?}: manda uno de prueba ya mismo
@@ -52,6 +56,11 @@ final class AdminMailController
             'from' => $mailer->fromAddress(),
             'adminEmail' => $admin['email'] ?? null,
             'audience' => $repo->audienceCount(),
+            'pushEnabled' => PushSender::publicKey() !== null,
+            'categories' => array_map(
+                static fn (string $c): array => ['key' => $c, 'label' => Concepts::title($c)],
+                Concepts::MANUAL,
+            ),
             'unsubscribed' => $repo->unsubscribedCount(),
             'suppressed' => $repo->suppressedCount(),
             // Los avisos de SES solo llegan si está configurado el tema de SNS.
@@ -73,7 +82,8 @@ final class AdminMailController
             'subjects' => $request->query('subjects', 'any'),
             'activity' => $request->query('activity', 'any'),
         ]);
-        Response::json(['count' => (new EmailRepository($this->pdo))->audienceCount($audience)]);
+        [$channel, $category] = self::channelAndCategory($request->query('channel', 'mail'), $request->query('category', Concepts::NEWS));
+        Response::json(['count' => (new EmailRepository($this->pdo))->audienceCount($audience, $channel, $category)]);
     }
 
     public function users(Request $request): void
@@ -89,6 +99,12 @@ final class AdminMailController
         $data = self::validated($request);
         $repo = new EmailRepository($this->pdo);
         $dataUser = $this->previewUser($request, $repo) ?? $repo->findUser((int) $admin['id']);
+        if ($data['channel'] === 'push') {
+            Response::json([
+                'push' => $this->sender($repo)->pushContent(self::campaignRow($data), $dataUser),
+                'previewUser' => self::previewUserJson($dataUser),
+            ]);
+        }
         $content = $this->sender($repo)->content(
             self::campaignRow($data),
             $dataUser,
@@ -98,12 +114,13 @@ final class AdminMailController
             'subject' => $content['subject'],
             'html' => $content['html'],
             'text' => $content['text'],
-            'previewUser' => $dataUser === null ? null : [
-                'id' => (int) $dataUser['id'],
-                'email' => $dataUser['email'],
-                'name' => $dataUser['display_name'],
-            ],
+            'previewUser' => self::previewUserJson($dataUser),
         ]);
+    }
+
+    private static function previewUserJson(?array $user): ?array
+    {
+        return $user === null ? null : ['id' => (int) $user['id'], 'email' => $user['email'], 'name' => $user['display_name']];
     }
 
     public function test(Request $request): void
@@ -117,10 +134,19 @@ final class AdminMailController
 
         $repo = new EmailRepository($this->pdo);
         $user = $repo->findUserByEmail($to);
-        if ($user !== null && $repo->isUnsubscribed((int) $user['id'])) {
+        $notifications = new NotificationRepository($this->pdo);
+        if ($user !== null && !$notifications->settings((int) $user['id'])[$data['category']][$data['channel']]) {
             Response::error('unsubscribed', 409);
         }
-        if ($repo->isSuppressed($to)) {
+        if ($data['channel'] === 'push') {
+            // Push va a los dispositivos de una cuenta: la prueba tiene que ser a un usuario.
+            if ($user === null) {
+                Response::error('push_unknown_user', 422);
+            }
+            if ($notifications->pushDeviceCount((int) $user['id']) === 0) {
+                Response::error('push_no_devices', 409);
+            }
+        } elseif ($repo->isSuppressed($to)) {
             Response::error('suppressed', 409);
         }
 
@@ -130,7 +156,9 @@ final class AdminMailController
 
         $campaign = $repo->find($id);
         $dataUser = $this->previewUser($request, $repo) ?? $user ?? $repo->findUser((int) $admin['id']);
-        $error = $this->sender($repo)->sendTo($campaign, $user, $to, $dataUser);
+        $error = $data['channel'] === 'push'
+            ? $this->sender($repo)->pushTo($campaign, $user, $dataUser)
+            : $this->sender($repo)->sendTo($campaign, $user, $to, $dataUser);
         $repo->finish($id, $error === null ? 'sent' : 'failed');
         if ($error !== null) {
             Response::json(['id' => $id, 'error' => 'send_failed', 'detail' => $error], 502);
@@ -148,8 +176,8 @@ final class AdminMailController
         $repo = new EmailRepository($this->pdo);
         $id = $repo->create('broadcast', $data, 'scheduled', $scheduledAt, (int) $admin['id']);
         $filters = $data['audience'] === null ? 'todos' : json_encode($data['audience']);
-        (new AdminMetricsRepository($this->pdo))->audit((int) $admin['id'], 'mail_broadcast', "campaign={$id} at={$scheduledAt} audience={$filters}");
-        Response::json(['id' => $id, 'scheduledAt' => $scheduledAt, 'audience' => $repo->audienceCount($data['audience'])], 201);
+        (new AdminMetricsRepository($this->pdo))->audit((int) $admin['id'], 'mail_broadcast', "campaign={$id} channel={$data['channel']} category={$data['category']} at={$scheduledAt} audience={$filters}");
+        Response::json(['id' => $id, 'scheduledAt' => $scheduledAt, 'audience' => $repo->audienceCount($data['audience'], $data['channel'], $data['category'])], 201);
     }
 
     /** Un envío con sus destinatarios y lo que pasó con cada uno. */
@@ -180,13 +208,45 @@ final class AdminMailController
         Response::noContent();
     }
 
-    /** @return array{subject:string, body:string, ctaLabel:?string, ctaUrl:?string} */
+    /** @return array{0: string, 1: string} canal y categoría válidos (o corta con 422) */
+    public static function channelAndCategory(mixed $channel, mixed $category): array
+    {
+        if (!in_array($channel, EmailRepository::CHANNELS, true)) {
+            Response::error('invalid_channel', 422);
+        }
+        if (!in_array($category, Concepts::MANUAL, true)) {
+            Response::error('invalid_category', 422);
+        }
+        return [$channel, $category];
+    }
+
+    /** @return array{channel:string, category:string, subject:string, body:string, ctaLabel:?string, ctaUrl:?string} */
     public static function validated(Request $request): array
     {
+        [$channel, $category] = self::channelAndCategory($request->input('channel', 'mail'), $request->input('category', Concepts::NEWS));
         $subject = trim(preg_replace('/\s+/u', ' ', (string) $request->input('subject', '')) ?? '');
         $body = trim(str_replace(["\r\n", "\r"], "\n", (string) $request->input('body', '')));
         $ctaLabel = trim((string) $request->input('ctaLabel', ''));
         $ctaUrl = trim((string) $request->input('ctaUrl', ''));
+
+        if ($channel === 'push') {
+            // Push: título, texto y, opcional, a qué parte de la app lleva al tocarlo.
+            if ($subject === '' || mb_strlen($subject) > EmailRepository::PUSH_TITLE_MAX) {
+                Response::error('invalid_push_title', 422);
+            }
+            if ($body === '' || mb_strlen($body) > EmailRepository::PUSH_BODY_MAX) {
+                Response::error('invalid_push_body', 422);
+            }
+            if ($ctaUrl !== '' && (mb_strlen($ctaUrl) > EmailRepository::CTA_URL_MAX || !CampaignSender::isPushLink($ctaUrl))) {
+                Response::error('invalid_push_url', 422);
+            }
+            $unknown = MailVariables::unknown($subject, $body);
+            if ($unknown !== []) {
+                Response::json(['error' => 'unknown_variable', 'detail' => implode(', ', array_map(static fn ($v) => '{' . $v . '}', $unknown))], 422);
+            }
+            return ['channel' => $channel, 'category' => $category, 'subject' => $subject, 'body' => $body,
+                'ctaLabel' => null, 'ctaUrl' => $ctaUrl !== '' ? $ctaUrl : null];
+        }
 
         if ($subject === '' || mb_strlen($subject) > EmailRepository::SUBJECT_MAX) {
             Response::error('invalid_subject', 422);
@@ -208,6 +268,8 @@ final class AdminMailController
         }
 
         return [
+            'channel' => $channel,
+            'category' => $category,
             'subject' => $subject,
             'body' => $body,
             'ctaLabel' => $ctaLabel !== '' ? $ctaLabel : null,
@@ -230,12 +292,13 @@ final class AdminMailController
     /** Lo validado, con la forma de una fila de email_campaigns (para CampaignSender::content). */
     private static function campaignRow(array $data): array
     {
-        return ['subject' => $data['subject'], 'body' => $data['body'], 'cta_label' => $data['ctaLabel'], 'cta_url' => $data['ctaUrl']];
+        return ['id' => 0, 'channel' => $data['channel'], 'category' => $data['category'], 'subject' => $data['subject'],
+            'body' => $data['body'], 'cta_label' => $data['ctaLabel'], 'cta_url' => $data['ctaUrl']];
     }
 
     private function sender(EmailRepository $repo): CampaignSender
     {
-        return new CampaignSender($repo, Mailer::fromEnv(), new MailVariables($this->pdo));
+        return new CampaignSender($repo, Mailer::fromEnv(), new MailVariables($this->pdo), PushSender::fromEnv(new NotificationRepository($this->pdo)));
     }
 
     private function previewUser(Request $request, EmailRepository $repo): ?array
