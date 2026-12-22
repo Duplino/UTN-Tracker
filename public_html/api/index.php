@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 require __DIR__ . '/../../vendor/autoload.php';
 
+// Los avisos de PHP van al log, nunca a la respuesta: impresos antes del JSON lo rompen
+// (la imagen php:8.2-apache no trae php.ini y por defecto los muestra).
+ini_set('display_errors', '0');
+
 use App\Auth\AuthController;
 use App\Controllers\AdminController;
 use App\Controllers\AdminMailController;
