@@ -2,7 +2,7 @@
 //
 // - Filas "Parciales y finales" y "Resumen de la semana": se guardan en el servidor
 //   por concepto y canal (GET/PATCH /api/notifications). Los manda bin/mail-worker.php.
-// - Fila "Novedades y Wrapped": solo mail. Su checkbox es #settings-email-news, que
+// - Fila "Novedades y eventos": solo mail (incluye el Wrapped, sin nombrarlo para no spoilearlo). Su checkbox es #settings-email-news, que
 //   sigue manejando index.js con preferences.emailNews (así el link de baja de esos
 //   mails y la app quedan de acuerdo).
 //
