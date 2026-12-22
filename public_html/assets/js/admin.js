@@ -9,6 +9,7 @@ import { api, ApiError } from './apiClient.js';
 import { REPO } from './version.js';
 import { initMailSection } from './adminMail.js';
 import { initAdminNav, setPedidosBadge } from './adminNav.js';
+import { initUserDetail, userIdFromSub } from './adminUser.js';
 // Wrapped del año (se saca junto con el wrapped).
 import { initWrappedProfiles } from './wrapped/adminProfiles.js';
 
@@ -231,7 +232,7 @@ async function loadUsers() {
     return `<tr>
       <td><div class="d-flex align-items-center gap-2">
         ${u.avatar ? `<img class="adm-avatar" src="${escapeHtml(u.avatar)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : '<span class="adm-avatar d-inline-block"></span>'}
-        <div class="lh-sm"><div>${escapeHtml(u.name || '(sin nombre)')}</div><div class="small text-body-secondary">${escapeHtml(u.email)}</div></div>
+        <div class="lh-sm"><a class="adm-user-link" href="#usuarios/${u.id}">${escapeHtml(u.name || '(sin nombre)')}</a><div class="small text-body-secondary">${escapeHtml(u.email)}</div></div>
       </div></td>
       <td class="text-nowrap" title="${escapeHtml(formatDateTime(u.createdAt))}">${escapeHtml(formatDate(u.createdAt))}</td>
       <td class="text-nowrap" title="${escapeHtml(formatDateTime(u.lastSeenAt))}">${escapeHtml(relativeTime(u.lastSeenAt))}</td>
@@ -425,7 +426,10 @@ async function loadOverview() {
 
 async function main() {
   if (!(await loadOverview())) return;
-  initAdminNav();
+  const userDetail = initUserDetail({ escapeHtml, formatDate, formatDateTime, relativeTime, columns, FEEDBACK_KINDS, FEEDBACK_STATUSES });
+  initAdminNav({
+    onRoute: (section, sub) => userDetail.show(section === 'usuarios' ? userIdFromSub(sub) : null),
+  });
   await loadUsers().catch((err) => console.error(err));
   initFeedbackSection();
   initWrappedProfiles();
@@ -447,6 +451,12 @@ async function main() {
     usersState.page = 1;
     loadUsers().catch((err) => console.error(err));
   });
+  // Toda la fila abre la ficha (el nombre ya es un link, para el teclado y abrir en otra pestaña).
+  document.getElementById('adm-users').addEventListener('click', (ev) => {
+    if (ev.target.closest('a')) return;
+    const link = ev.target.closest('tr')?.querySelector('.adm-user-link');
+    if (link) location.hash = link.getAttribute('href');
+  });
   document.getElementById('adm-users-prev').addEventListener('click', () => { usersState.page--; loadUsers().catch((err) => console.error(err)); });
   document.getElementById('adm-users-next').addEventListener('click', () => { usersState.page++; loadUsers().catch((err) => console.error(err)); });
 
@@ -457,6 +467,7 @@ async function main() {
     await loadUsers().catch((err) => console.error(err));
     await loadFeedback().catch((err) => console.error(err));
     await mail.reload().catch((err) => console.error(err));
+    await userDetail.reload();
     refresh.disabled = false;
   });
 

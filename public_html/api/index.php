@@ -126,6 +126,7 @@ $router->post('/api/feedback', [$feedback, 'create']);
 $admin = new AdminController($pdo);
 $router->get('/api/admin/overview', [$admin, 'overview']);
 $router->get('/api/admin/users', [$admin, 'users']);
+$router->get('/api/admin/users/{id}', [$admin, 'user']);
 $router->get('/api/admin/wrapped-profiles', [$admin, 'wrappedProfiles']);
 $router->post('/api/admin/guarani-fetch', [$admin, 'fetchGuarani']);
 $router->get('/api/admin/feedback', [$feedback, 'adminIndex']);

@@ -4,15 +4,24 @@
 // se ve la lista de secciones y al tocar una se entra, con la flecha (o atrás) para volver.
 //
 // Cada sección tiene su hash (admin.html#mails) para volver directo ahí o recargar sin
-// perder el lugar. Sin hash: Resumen en escritorio, la lista en el celular.
+// perder el lugar. Sin hash: Resumen en escritorio, la lista en el celular. Una sección
+// puede tener subrutas, como la ficha de un usuario (#usuarios/12): onRoute(sección, sub)
+// avisa cada vez que cambia.
 
 export const SECTIONS = ['resumen', 'uso', 'usuarios', 'pedidos', 'mails', 'guarani', 'wrapped'];
 export const DEFAULT_SECTION = 'resumen';
 
-// '#Mails' o 'mails' -> 'mails'; cualquier otra cosa -> null.
+// '#Mails' o 'mails' -> 'mails'; '#usuarios/12' -> 'usuarios'; cualquier otra cosa -> null.
 export function sectionFromHash(hash) {
-  const s = String(hash || '').replace(/^#/, '').trim().toLowerCase();
+  const s = String(hash || '').replace(/^#/, '').split('/')[0].trim().toLowerCase();
   return SECTIONS.includes(s) ? s : null;
+}
+
+// Lo que va después de la sección: '#usuarios/12' -> '12'; sin nada -> null.
+export function subFromHash(hash) {
+  if (!sectionFromHash(hash)) return null;
+  const rest = String(hash).replace(/^#/, '').split('/').slice(1).join('/').trim();
+  return rest || null;
 }
 
 // Qué mostrar para un hash: el nombre de una sección, o 'list' (solo en el celular).
@@ -22,7 +31,7 @@ export function viewFor(hash, mobile) {
 
 const MOBILE_QUERY = '(max-width: 991.98px)'; // debajo de lg, igual que Configuración
 
-export function initAdminNav() {
+export function initAdminNav({ onRoute } = {}) {
   const layout = document.getElementById('adm-content');
   const title = document.getElementById('adm-title');
   const home = document.getElementById('adm-home');
@@ -48,13 +57,20 @@ export function initAdminNav() {
     const label = links.find((a) => a.dataset.admNav === view)?.dataset.admTitle;
     title.textContent = inSection && label ? label : 'Panel de admin';
     document.title = `UTN Tracker - ${label && !showList ? `${label} · ` : ''}Panel de admin`;
+    onRoute?.(showList ? null : view, showList ? null : subFromHash(location.hash));
   }
 
   // Los links del menú son <a href="#seccion">: el navegador agrega la entrada al
-  // historial y avisa con hashchange. Solo hace falta volver arriba al cambiar.
-  links.forEach((a) => a.addEventListener('click', () => {
-    if (a.getAttribute('href') !== location.hash) window.scrollTo(0, 0);
-  }));
+  // historial y avisa con hashchange.
+  // Volver a la sección desde una subruta (por ejemplo, de la ficha de un usuario a la
+  // lista): atrás si se llegó desde ahí, así no se apilan entradas en el historial.
+  layout.addEventListener('click', (ev) => {
+    const up = ev.target.closest('[data-adm-up]');
+    if (!up) return;
+    ev.preventDefault();
+    if (history.state?.admFromSection === up.dataset.admUp) history.back();
+    else location.hash = `#${up.dataset.admUp}`;
+  });
 
   back.addEventListener('click', () => {
     // Si se llegó desde la lista, volver atrás (así la flecha y el atrás del teléfono
@@ -68,10 +84,18 @@ export function initAdminNav() {
   });
 
   window.addEventListener('hashchange', (ev) => {
-    // Marcar las entradas abiertas desde la lista del celular (ver la flecha de arriba).
-    if (isMobile() && sectionFromHash(location.hash) && !sectionFromHash(new URL(ev.oldURL).hash)) {
-      history.replaceState({ admFromList: true }, '');
+    const oldHash = new URL(ev.oldURL).hash;
+    const section = sectionFromHash(location.hash);
+    // Marcar las entradas abiertas desde la lista del celular (ver la flecha de arriba)
+    // y las subrutas abiertas desde su sección (ver data-adm-up).
+    if (!history.state) {
+      if (isMobile() && section && !sectionFromHash(oldHash)) {
+        history.replaceState({ admFromList: true }, '');
+      } else if (section && subFromHash(location.hash) && sectionFromHash(oldHash) === section && !subFromHash(oldHash)) {
+        history.replaceState({ admFromSection: section }, '');
+      }
     }
+    if (section !== sectionFromHash(oldHash)) window.scrollTo(0, 0);
     render();
   });
 
