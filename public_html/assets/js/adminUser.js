@@ -36,14 +36,18 @@ export function renderUserDetail(u, h) {
       <h3 class="h6 card-title d-flex align-items-center gap-2">${title}${extra}</h3>${body}</div></div>`;
 
   const shareUrl = u.isPublic && u.shareToken ? `share.html?uid=${encodeURIComponent(u.shareToken)}` : null;
+  const SUPPRESSED = { bounce: 'su dirección rebotó', complaint: 'marcó un mail como spam' };
   const badges = [
+    u.suppressed
+      ? `<span class="badge text-bg-danger" title="${e(formatDateTime(u.suppressed.at))}"><i class="bi bi-envelope-x me-1" aria-hidden="true"></i>No se le mandan más mails: ${e(SUPPRESSED[u.suppressed.reason] || u.suppressed.reason)}</span>`
+      : '',
     u.emailNews
       ? '<span class="badge bg-success-subtle text-success-emphasis"><i class="bi bi-envelope-check me-1" aria-hidden="true"></i>Recibe mails</span>'
       : `<span class="badge text-bg-secondary" title="${e(formatDateTime(u.unsubscribedAt))}"><i class="bi bi-envelope-slash me-1" aria-hidden="true"></i>Se dio de baja de los mails${u.unsubscribedAt ? ` el ${e(formatDate(u.unsubscribedAt))}` : ''}</span>`,
     shareUrl
       ? `<a class="badge text-bg-primary text-decoration-none" href="${e(shareUrl)}" target="_blank" rel="noopener"><i class="bi bi-globe me-1" aria-hidden="true"></i>Perfil público</a>`
       : '<span class="badge bg-body-secondary border text-body-secondary">Perfil privado</span>',
-  ].join(' ');
+  ].filter(Boolean).join(' ');
 
   const facts = [
     ['Alta', `${formatDate(u.createdAt)}`],

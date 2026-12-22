@@ -27,11 +27,12 @@ final class AdminUserRepository
             'SELECT u.id, u.email, u.display_name, u.given_name, u.family_name, u.avatar_url,
                     u.created_at, u.last_seen_at,
                     p.year_started, p.is_public, p.share_token, c.name AS active_career,
-                    un.created_at AS unsubscribed_at
+                    un.created_at AS unsubscribed_at, sp.reason AS suppressed_reason, sp.created_at AS suppressed_at
              FROM users u
              LEFT JOIN user_preferences p ON p.user_id = u.id
              LEFT JOIN careers c ON c.id = p.active_career_id
              LEFT JOIN email_unsubscribes un ON un.user_id = u.id
+             LEFT JOIN email_suppressions sp ON sp.email = u.email
              WHERE u.id = :id'
         );
         $stmt->execute(['id' => $id]);
@@ -55,6 +56,8 @@ final class AdminUserRepository
             'shareToken' => $u['is_public'] ? $u['share_token'] : null,
             'emailNews' => $u['unsubscribed_at'] === null,
             'unsubscribedAt' => $u['unsubscribed_at'],
+            // Dirección bloqueada por SES (rebote permanente o marcó spam): no se le manda más.
+            'suppressed' => $u['suppressed_reason'] === null ? null : ['reason' => $u['suppressed_reason'], 'at' => $u['suppressed_at']],
             'careers' => $this->careers($id),
             'usage' => $this->usage($id),
             'activity' => $this->activity($id, $today),
@@ -179,7 +182,7 @@ final class AdminUserRepository
     private function mails(int $id): array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT d.campaign_id, d.status, d.error, d.created_at, c.subject, c.kind
+            'SELECT d.campaign_id, d.status, d.error, d.outcome, d.outcome_detail, d.outcome_at, d.created_at, c.subject, c.kind
              FROM email_deliveries d JOIN email_campaigns c ON c.id = d.campaign_id
              WHERE d.user_id = :id ORDER BY d.id DESC LIMIT ' . self::MAILS_LIMIT
         );
@@ -190,6 +193,10 @@ final class AdminUserRepository
             'kind' => $r['kind'],
             'status' => $r['status'],
             'error' => $r['error'],
+            // Lo que avisó SES después (entregado, rebotó, spam...), si avisó.
+            'outcome' => $r['outcome'],
+            'outcomeDetail' => $r['outcome_detail'],
+            'outcomeAt' => $r['outcome_at'],
             'sentAt' => $r['created_at'],
         ], $stmt->fetchAll());
     }
