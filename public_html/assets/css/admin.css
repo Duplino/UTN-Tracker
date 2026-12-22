@@ -54,6 +54,21 @@
 	background: #fff;
 }
 
+/* Vista previa de un push: una notificación genérica, no la de ningún sistema en particular. */
+.adm-push-preview .adm-push-card {
+	display: flex;
+	gap: .75rem;
+	max-width: 380px;
+	padding: .75rem .9rem;
+	border: 1px solid var(--bs-border-color);
+	border-radius: .75rem;
+	background: var(--bs-body-bg);
+	box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .08);
+}
+.adm-push-preview .adm-push-card img { width: 36px; height: 36px; border-radius: 50%; }
+.adm-push-preview .adm-push-title { font-weight: 600; }
+.adm-push-preview .adm-push-body { font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 /* Secciones (assets/js/adminNav.js): menú + contenido, como Configuración. En escritorio
    van lado a lado y el menú queda fijo al bajar; debajo de 992 px se ve una cosa por vez:
    la lista (data-view="list") o la sección elegida (data-view="section"). */

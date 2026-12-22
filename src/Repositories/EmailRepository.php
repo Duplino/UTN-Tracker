@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Auth\Superadmin;
+use App\Notifications\Concepts;
 use App\Mail\DeliveryOutcomes;
 use PDO;
 
@@ -26,11 +27,18 @@ final class EmailRepository implements DeliveryOutcomes
     }
 
     // A quién le llega un envío a todos: cuentas reales (no el usuario del login de
-    // prueba) que no se dieron de baja.
+    // prueba) que tienen prendida la categoría del envío en su canal (ver
+    // Concepts::enabledSql). Por mail, además, sin direcciones bloqueadas; por push, con
+    // al menos un dispositivo.
     private const AUDIENCE_WHERE = "u.google_sub <> '" . Superadmin::MOCK_SUB . "'
-        AND u.email LIKE '%_@_%'
-        AND NOT EXISTS (SELECT 1 FROM email_unsubscribes eu WHERE eu.user_id = u.id)
-        AND NOT EXISTS (SELECT 1 FROM email_suppressions es WHERE es.email = u.email)";
+        AND u.email LIKE '%_@_%'";
+    private const MAIL_WHERE = 'NOT EXISTS (SELECT 1 FROM email_suppressions es WHERE es.email = u.email)';
+    private const PUSH_WHERE = 'EXISTS (SELECT 1 FROM push_subscriptions ps WHERE ps.user_id = u.id)';
+
+    public const CHANNELS = ['mail', 'push'];
+    // Push: título y texto cortos, como los muestra el celular.
+    public const PUSH_TITLE_MAX = 80;
+    public const PUSH_BODY_MAX = 250;
 
     // Qué pisa a qué cuando llegan varios avisos de SES para el mismo mail (pueden llegar
     // desordenados): una queja o un rebote valen más que "entregado", y "demorado" no pisa nada.
@@ -92,18 +100,20 @@ final class EmailRepository implements DeliveryOutcomes
         return true;
     }
 
-    private static function audienceWhere(?array $audience): string
+    private static function audienceWhere(?array $audience, string $channel = 'mail', string $category = Concepts::NEWS): string
     {
-        $where = self::AUDIENCE_WHERE;
+        $where = self::AUDIENCE_WHERE
+            . ' AND ' . ($channel === 'push' ? self::PUSH_WHERE : self::MAIL_WHERE)
+            . ' AND ' . Concepts::enabledSql($category, $channel === 'push' ? 'push' : 'mail');
         foreach (self::normalizeAudience($audience) ?? [] as $key => $value) {
             $where .= ' AND ' . self::AUDIENCE_FILTERS[$key][$value];
         }
         return $where;
     }
 
-    public function audienceCount(?array $audience = null): int
+    public function audienceCount(?array $audience = null, string $channel = 'mail', string $category = Concepts::NEWS): int
     {
-        return (int) $this->pdo->query('SELECT COUNT(*) FROM users u WHERE ' . self::audienceWhere($audience))->fetchColumn();
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM users u WHERE ' . self::audienceWhere($audience, $channel, $category))->fetchColumn();
     }
 
     public function suppressedCount(): int
@@ -211,11 +221,11 @@ final class EmailRepository implements DeliveryOutcomes
      *
      * @return list<array<string, mixed>> filas de users (USER_COLUMNS)
      */
-    public function pendingRecipients(int $campaignId, int $limit, ?array $audience = null): array
+    public function pendingRecipients(int $campaignId, int $limit, ?array $audience = null, string $channel = 'mail', string $category = Concepts::NEWS): array
     {
         $stmt = $this->pdo->prepare(
             'SELECT ' . self::USER_COLUMNS . ' FROM users u
-             WHERE ' . self::audienceWhere($audience) . '
+             WHERE ' . self::audienceWhere($audience, $channel, $category) . '
                AND NOT EXISTS (SELECT 1 FROM email_deliveries d WHERE d.campaign_id = :campaign AND d.email = u.email)
              ORDER BY u.id
              LIMIT ' . max(1, $limit)
@@ -257,13 +267,27 @@ final class EmailRepository implements DeliveryOutcomes
         return $row ?: null;
     }
 
+    // Canal y categoría de una fila de email_campaigns (las de antes de 0028: mail de novedades).
+    public static function channelOf(array $campaign): string
+    {
+        return ($campaign['channel'] ?? 'mail') === 'push' ? 'push' : 'mail';
+    }
+
+    public static function categoryOf(array $campaign): string
+    {
+        $category = (string) ($campaign['category'] ?? Concepts::NEWS);
+        return in_array($category, Concepts::MANUAL, true) ? $category : Concepts::NEWS;
+    }
+
     public function create(string $kind, array $data, string $status, string $scheduledAtUtc, int $adminId): int
     {
         $this->pdo->prepare(
-            'INSERT INTO email_campaigns (kind, subject, body, cta_label, cta_url, audience, status, scheduled_at, created_by)
-             VALUES (:kind, :subject, :body, :cta_label, :cta_url, :audience, :status, :scheduled_at, :created_by)'
+            'INSERT INTO email_campaigns (kind, channel, category, subject, body, cta_label, cta_url, audience, status, scheduled_at, created_by)
+             VALUES (:kind, :channel, :category, :subject, :body, :cta_label, :cta_url, :audience, :status, :scheduled_at, :created_by)'
         )->execute([
             'kind' => $kind,
+            'channel' => $data['channel'] ?? 'mail',
+            'category' => $data['category'] ?? Concepts::NEWS,
             'audience' => ($a = self::normalizeAudience($data['audience'] ?? null)) === null ? null : json_encode($a),
             'subject' => $data['subject'],
             'body' => $data['body'],
@@ -301,6 +325,8 @@ final class EmailRepository implements DeliveryOutcomes
         return array_map(static fn (array $r): array => [
             'id' => (int) $r['id'],
             'kind' => $r['kind'],
+            'channel' => self::channelOf($r),
+            'category' => self::categoryOf($r),
             'subject' => $r['subject'],
             'body' => $r['body'],
             'ctaLabel' => $r['cta_label'],
@@ -364,17 +390,17 @@ final class EmailRepository implements DeliveryOutcomes
         );
         $campaign = $this->find((int) $id);
         $audience = self::normalizeAudience($campaign['audience'] ?? null);
-        $stmt->execute(['id' => $id, 'pending' => $this->pendingCount((int) $id, $audience)]);
+        $stmt->execute(['id' => $id, 'pending' => $this->pendingCount((int) $id, $audience, self::channelOf($campaign), self::categoryOf($campaign))]);
         if ($stmt->rowCount() === 0 && $this->status((int) $id) !== 'sending') {
             return null; // lo cancelaron justo
         }
         return $this->find((int) $id);
     }
 
-    private function pendingCount(int $campaignId, ?array $audience): int
+    private function pendingCount(int $campaignId, ?array $audience, string $channel, string $category): int
     {
         $stmt = $this->pdo->prepare(
-            'SELECT COUNT(*) FROM users u WHERE ' . self::audienceWhere($audience) . '
+            'SELECT COUNT(*) FROM users u WHERE ' . self::audienceWhere($audience, $channel, $category) . '
                AND NOT EXISTS (SELECT 1 FROM email_deliveries d WHERE d.campaign_id = :campaign AND d.email = u.email)'
         );
         $stmt->execute(['campaign' => $campaignId]);

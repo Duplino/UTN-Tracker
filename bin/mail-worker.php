@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Manda los envíos a todos que se armaron en el panel de admin (email_campaigns),
+// Manda los envíos a todos (mail o push) que se armaron en el panel de admin (email_campaigns),
 // cuando les llega la hora. Además, una vez por día a partir de las 9 (hora de Buenos
 // Aires), los recordatorios de parciales y finales por mail y push, y los lunes el
 // resumen de la semana (ver src/Notifications/ReminderRunner.php). Es el proceso del servicio `mailer` de docker-compose.yml:
@@ -50,7 +50,8 @@ while (true) {
     try {
         $pdo = Database::connection();
         $repo = new EmailRepository($pdo);
-        $sender = new CampaignSender($repo, $mailer, new MailVariables($pdo));
+        $notifications = new NotificationRepository($pdo);
+        $sender = new CampaignSender($repo, $mailer, new MailVariables($pdo), PushSender::fromEnv($notifications));
         while (($campaign = $repo->claimDue()) !== null) {
             $sender->runBroadcast($campaign, $log);
         }
@@ -58,7 +59,6 @@ while (true) {
         $now = new DateTimeImmutable('now', $tz);
         $today = $now->format('Y-m-d');
         if ($remindersNow || ($remindersDoneFor !== $today && $now->format('H:i') >= REMINDERS_TIME)) {
-            $notifications = new NotificationRepository($pdo);
             $runner = new ReminderRunner($pdo, $notifications, $mailer, PushSender::fromEnv($notifications));
             $stats = $runner->run($now->setTime(0, 0), $log);
             $log("recordatorios del {$today}: {$stats['users']} personas con fechas, {$stats['mails']} mails, {$stats['pushes']} push");
