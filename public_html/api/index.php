@@ -19,6 +19,7 @@ use App\Controllers\EventController;
 use App\Controllers\FeedbackController;
 use App\Controllers\ExamDateController;
 use App\Controllers\GuaraniExamDateController;
+use App\Controllers\MailEventsController;
 use App\Controllers\MailUnsubscribeController;
 use App\Controllers\PreferencesController;
 use App\Controllers\PublicController;
@@ -118,11 +119,13 @@ $router->get('/api/admin/mail/users', [$adminMail, 'users']);
 $router->post('/api/admin/mail/preview', [$adminMail, 'preview']);
 $router->post('/api/admin/mail/test', [$adminMail, 'test']);
 $router->post('/api/admin/mail/broadcast', [$adminMail, 'broadcast']);
+$router->get('/api/admin/mail/{id}', [$adminMail, 'show']);
 $router->post('/api/admin/mail/{id}/cancel', [$adminMail, 'cancel']);
 
 // Baja de los mails (link al pie de cada mail): público, va firmado.
 $unsubscribe = new MailUnsubscribeController($pdo);
 $router->get('/api/mail/unsubscribe', [$unsubscribe, 'show']);
 $router->post('/api/mail/unsubscribe', [$unsubscribe, 'confirm']);
+$router->post('/api/mail/ses-events', [new MailEventsController($pdo), 'sns']);
 
 $router->dispatch($request);
