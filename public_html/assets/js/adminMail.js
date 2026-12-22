@@ -22,6 +22,7 @@ const ERRORS = {
   not_cancellable: 'Ese envío ya terminó.',
   invalid_audience: 'Los filtros de a quién le llega no son válidos.',
   invalid_preview_user: 'No encontré al usuario de «Ver como».',
+  suppressed: 'Esa dirección rebotó o marcó un mail como spam: no se le manda más.',
 };
 
 // Filtros de a quién le llega un envío a todos (EmailRepository::AUDIENCE_FILTERS).
@@ -107,6 +108,38 @@ export function insertAt(text, start, end, snippet, { block = false } = {}) {
     if (after !== '' && !after.startsWith('\n')) insert = `${insert}\n`;
   }
   return { text: before + insert + after, cursor: (before + insert).length };
+}
+
+// Qué pasó con cada mail según SES (email_deliveries.outcome).
+const OUTCOMES = {
+  delivered: ['Entregado', 'success'],
+  bounced: ['Rebotó', 'danger'],
+  complained: ['Spam', 'danger'],
+  rejected: ['Rechazado', 'danger'],
+  delayed: ['Demorado', 'warning'],
+};
+
+export function outcomeBadge(delivery) {
+  if (delivery.status === 'failed') return '<span class="badge text-bg-danger">No salió</span>';
+  const [label, variant] = OUTCOMES[delivery.outcome] || ['Enviado', 'secondary'];
+  return `<span class="badge text-bg-${variant}">${label}</span>`;
+}
+
+// Resumen de los últimos 30 días: "12 enviados · 11 entregados (92%) · 1 rebotó".
+export function statsLine(stats, eventsEnabled) {
+  if (!stats || !stats.sent && !stats.failed) return 'Todavía no se mandó ningún mail en los últimos 30 días.';
+  const pct = (n) => (stats.sent ? ` (${Math.round((n * 100) / stats.sent)}%)` : '');
+  const parts = [`${stats.sent} ${stats.sent === 1 ? 'enviado' : 'enviados'}`];
+  if (eventsEnabled) {
+    parts.push(`${stats.delivered} ${stats.delivered === 1 ? 'entregado' : 'entregados'}${pct(stats.delivered)}`);
+    if (stats.bounced) parts.push(`${stats.bounced} ${stats.bounced === 1 ? 'rebotó' : 'rebotaron'}${pct(stats.bounced)}`);
+    if (stats.complained) parts.push(`${stats.complained} como spam${pct(stats.complained)}`);
+    if (stats.rejected) parts.push(`${stats.rejected} ${stats.rejected === 1 ? 'rechazado' : 'rechazados'}`);
+    if (stats.delayed) parts.push(`${stats.delayed} ${stats.delayed === 1 ? 'demorado' : 'demorados'}`);
+    if (stats.pending) parts.push(`${stats.pending} sin aviso todavía`);
+  }
+  if (stats.failed) parts.push(`${stats.failed} no ${stats.failed === 1 ? 'salió' : 'salieron'}`);
+  return `Últimos 30 días: ${parts.join(' · ')}.`;
 }
 
 export function statusBadge(status) {
@@ -205,7 +238,14 @@ export function initMailSection({ escapeHtml, formatDateTime, parseDbDate }) {
     const who = c.kind === 'test'
       ? `Prueba a ${escapeHtml(c.testEmail || '—')}`
       : `${escapeHtml(audienceLabel(c.audience))}${c.recipientsTotal ? ` · ${c.sentCount}/${c.recipientsTotal}` : ''}${c.failedCount ? ` · ${c.failedCount} fallidos` : ''}`;
+    const outcomes = [
+      c.deliveredCount ? `${c.deliveredCount} entregados` : '',
+      c.bouncedCount ? `<span class="text-danger">${c.bouncedCount} rebotaron</span>` : '',
+      c.complainedCount ? `<span class="text-danger">${c.complainedCount} spam</span>` : '',
+      c.rejectedCount ? `<span class="text-danger">${c.rejectedCount} rechazados</span>` : '',
+    ].filter(Boolean).join(' · ');
     const actions = [
+      c.status !== 'scheduled' ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-mail-detail="${c.id}">Detalle</button>` : '',
       `<button type="button" class="btn btn-sm btn-outline-secondary" data-mail-reuse="${c.id}">Reusar</button>`,
       c.kind === 'broadcast' && (c.status === 'scheduled' || c.status === 'sending')
         ? `<button type="button" class="btn btn-sm btn-outline-danger" data-mail-cancel="${c.id}">Cancelar</button>` : '',
@@ -213,7 +253,7 @@ export function initMailSection({ escapeHtml, formatDateTime, parseDbDate }) {
     return `<tr>
       <td class="text-nowrap">${escapeHtml(formatDateTime(when))}</td>
       <td>${escapeHtml(c.subject)}</td>
-      <td class="small">${who}</td>
+      <td class="small">${who}${outcomes ? `<div class="text-body-secondary">${outcomes}</div>` : ''}</td>
       <td>${statusBadge(c.status)}</td>
       <td class="text-end text-nowrap">${actions}</td>
     </tr>`;
@@ -229,9 +269,14 @@ export function initMailSection({ escapeHtml, formatDateTime, parseDbDate }) {
   const render = (data) => {
     campaigns = data.campaigns;
     const status = document.getElementById('adm-mail-status');
-    status.innerHTML = data.enabled
-      ? `Salen desde <strong>${escapeHtml(data.from)}</strong>. Hay <strong>${people(data.audience)}</strong> suscriptas${data.unsubscribed ? ` (${data.unsubscribed} se dieron de baja)` : ''}.`
-      : `<span class="text-warning-emphasis">Los mails están apagados en el servidor (MAIL_ENABLED): se anotan en el log pero no sale ninguno.</span>`;
+    const off = [];
+    if (data.unsubscribed) off.push(`${data.unsubscribed} se dieron de baja`);
+    if (data.suppressed) off.push(`${data.suppressed} ${data.suppressed === 1 ? 'dirección bloqueada' : 'direcciones bloqueadas'} por rebote o spam`);
+    status.innerHTML = (data.enabled
+      ? `Salen desde <strong>${escapeHtml(data.from)}</strong>. Hay <strong>${people(data.audience)}</strong> suscriptas${off.length ? ` (${off.join(', ')})` : ''}.`
+      : `<span class="text-warning-emphasis">Los mails están apagados en el servidor (MAIL_ENABLED): se anotan en el log pero no sale ninguno.</span>`)
+      + `<br>${escapeHtml(statsLine(data.stats, data.eventsEnabled))}`
+      + (data.eventsEnabled ? '' : ' <span class="text-body-secondary">Sin los avisos de SES (MAIL_SNS_TOPIC_ARN) no se sabe si llegaron o rebotaron.</span>');
     if (!field('to').value && data.adminEmail) field('to').value = data.adminEmail;
     renderVariables(data.variables);
     list.innerHTML = campaigns.length
@@ -373,7 +418,42 @@ export function initMailSection({ escapeHtml, formatDateTime, parseDbDate }) {
     });
   });
 
+  const detail = document.getElementById('adm-mail-detail');
+  const showDetail = async (id) => {
+    const c = campaigns.find((x) => String(x.id) === String(id));
+    detail.classList.remove('d-none');
+    detail.innerHTML = '<p class="small text-body-secondary mb-0">Cargando…</p>';
+    try {
+      const res = await api.get(`/admin/mail/${id}`);
+      const rows = res.deliveries.map((d) => `<tr>
+          <td>${escapeHtml(d.email)}${d.name ? `<div class="small text-body-secondary">${escapeHtml(d.name)}</div>` : ''}</td>
+          <td>${outcomeBadge(d)}</td>
+          <td class="small text-body-secondary">${escapeHtml(d.status === 'failed' ? (d.error || '') : (d.outcomeDetail || ''))}</td>
+          <td class="small text-nowrap">${escapeHtml(formatDateTime(d.outcomeAt || d.sentAt))}</td>
+        </tr>`).join('');
+      detail.innerHTML = `<div class="d-flex align-items-center gap-2 mb-2">
+          <h3 class="h6 mb-0 me-auto">${escapeHtml(c ? c.subject : `Envío #${id}`)}: ${people(res.deliveries.length).replace('persona', 'destinatario')}</h3>
+          <button type="button" class="btn-close" aria-label="Cerrar detalle" data-mail-detail-close></button>
+        </div>
+        <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Destinatario</th><th>Estado</th><th>Detalle</th><th>Cuándo</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="4" class="small text-body-secondary">Sin destinatarios todavía.</td></tr>'}</tbody>
+        </table></div>`;
+      detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (err) {
+      detail.innerHTML = `<p class="small text-danger mb-0">${escapeHtml(errorMessage(err, 'No se pudo cargar el detalle.'))}</p>`;
+    }
+  };
+  detail.addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-mail-detail-close]')) detail.classList.add('d-none');
+  });
+
   list.addEventListener('click', async (ev) => {
+    const detailBtn = ev.target.closest('[data-mail-detail]');
+    if (detailBtn) {
+      showDetail(detailBtn.dataset.mailDetail);
+      return;
+    }
     const reuse = ev.target.closest('[data-mail-reuse]');
     if (reuse) {
       const c = campaigns.find((x) => String(x.id) === reuse.dataset.mailReuse);

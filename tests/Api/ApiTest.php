@@ -404,6 +404,9 @@ final class ApiTest extends TestCase
         $this->assertSame(422, $this->request('PATCH', '/api/preferences', ['emailNews' => 'no'])['status']);
         $this->assertTrue($this->request('PATCH', '/api/preferences', ['emailNews' => true])['body']['emailNews']);
 
+        // Sin MAIL_SNS_TOPIC_ARN (como en CI) la ruta de avisos de SES no existe.
+        $this->assertSame(404, $this->request('POST', '/api/mail/ses-events', ['Type' => 'Notification'], false)['status']);
+
         // Un link de baja adulterado no da de baja a nadie.
         $this->assertSame(400, $this->request('GET', '/api/mail/unsubscribe?u=1&t=nada', null, false)['status']);
         $this->assertSame(400, $this->request('POST', '/api/mail/unsubscribe?u=1&t=nada', [], false)['status']);
@@ -453,6 +456,13 @@ final class ApiTest extends TestCase
         $this->assertSame(422, $this->request('POST', '/api/admin/mail/test', $content + ['to' => 'no-es-mail'])['status']);
         $test = $this->request('POST', '/api/admin/mail/test', $content + ['to' => 'prueba@example.com']);
         $this->assertSame(201, $test['status']);
+        $detail = $this->request('GET', '/api/admin/mail/' . $test['body']['id']);
+        $this->assertSame(200, $detail['status']);
+        $this->assertSame('prueba@example.com', $detail['body']['deliveries'][0]['email'] ?? null);
+        $this->assertSame('sent', $detail['body']['deliveries'][0]['status'] ?? null);
+        $this->assertSame(404, $this->request('GET', '/api/admin/mail/999999999')['status']);
+        $stats = $this->request('GET', '/api/admin/mail')['body']['stats'];
+        $this->assertGreaterThanOrEqual(1, $stats['sent']);
 
         $future = gmdate('Y-m-d\TH:i:s\Z', time() + 86400 * 30);
         $this->assertSame(422, $this->request('POST', '/api/admin/mail/broadcast', $content + ['scheduledAt' => '2099-01-01T00:00:00Z'])['status']);

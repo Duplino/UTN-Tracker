@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Auth\Superadmin;
+use App\Mail\DeliveryOutcomes;
 use PDO;
 
 // Envíos de mails del panel de admin, quién los recibió y quién se dio de baja
 // (ver database/migrations/0019_email.sql). Fechas en UTC.
-final class EmailRepository
+final class EmailRepository implements DeliveryOutcomes
 {
     public const SUBJECT_MAX = 200;
     public const BODY_MAX = 10000;
@@ -28,7 +29,12 @@ final class EmailRepository
     // prueba) que no se dieron de baja.
     private const AUDIENCE_WHERE = "u.google_sub <> '" . Superadmin::MOCK_SUB . "'
         AND u.email LIKE '%_@_%'
-        AND NOT EXISTS (SELECT 1 FROM email_unsubscribes eu WHERE eu.user_id = u.id)";
+        AND NOT EXISTS (SELECT 1 FROM email_unsubscribes eu WHERE eu.user_id = u.id)
+        AND NOT EXISTS (SELECT 1 FROM email_suppressions es WHERE es.email = u.email)";
+
+    // Qué pisa a qué cuando llegan varios avisos de SES para el mismo mail (pueden llegar
+    // desordenados): una queja o un rebote valen más que "entregado", y "demorado" no pisa nada.
+    private const OUTCOME_RANK = "FIELD(%s, 'delayed', 'delivered', 'rejected', 'bounced', 'complained')";
 
     // Filtros del panel para achicar un envío a todos. Cada opción es un pedazo de SQL
     // fijo: lo que manda el navegador solo elige la clave, nunca entra al SQL.
@@ -98,6 +104,100 @@ final class EmailRepository
     public function audienceCount(?array $audience = null): int
     {
         return (int) $this->pdo->query('SELECT COUNT(*) FROM users u WHERE ' . self::audienceWhere($audience))->fetchColumn();
+    }
+
+    public function suppressedCount(): int
+    {
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM email_suppressions')->fetchColumn();
+    }
+
+    public function isSuppressed(string $email): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT 1 FROM email_suppressions WHERE email = :email');
+        $stmt->execute(['email' => $email]);
+        return $stmt->fetchColumn() !== false;
+    }
+
+    public function suppress(string $email, string $reason, ?string $detail): void
+    {
+        // Una queja pisa a un rebote (es más grave); al revés, no.
+        $this->pdo->prepare(
+            "INSERT INTO email_suppressions (email, reason, detail) VALUES (:email, :reason, :detail)
+             ON DUPLICATE KEY UPDATE detail = IF(VALUES(reason) = 'complaint' OR reason = 'bounce', VALUES(detail), detail),
+                                     reason = IF(VALUES(reason) = 'complaint', 'complaint', reason)"
+        )->execute(['email' => mb_substr($email, 0, 255), 'reason' => $reason, 'detail' => $detail]);
+    }
+
+    /** Quien marca un mail como spam queda dado de baja, como si hubiera tocado el link. */
+    public function unsubscribeEmail(string $email): void
+    {
+        $this->pdo->prepare('INSERT IGNORE INTO email_unsubscribes (user_id) SELECT id FROM users WHERE email = :email')
+            ->execute(['email' => $email]);
+    }
+
+    /** Lo que avisó SES de un mail. Si ya había un aviso "más fuerte", no lo pisa. */
+    public function recordOutcome(int $campaignId, string $email, string $outcome, ?string $detail, string $atUtc): void
+    {
+        $this->pdo->prepare(
+            'UPDATE email_deliveries SET outcome = :outcome, outcome_detail = :detail, outcome_at = :at
+             WHERE campaign_id = :campaign AND email = :email
+               AND (outcome IS NULL OR ' . sprintf(self::OUTCOME_RANK, 'outcome') . ' <= ' . sprintf(self::OUTCOME_RANK, ':outcome2') . ')'
+        )->execute([
+            'outcome' => $outcome,
+            'outcome2' => $outcome,
+            'detail' => $detail,
+            'at' => $atUtc,
+            'campaign' => $campaignId,
+            'email' => $email,
+        ]);
+    }
+
+    /**
+     * Totales de los últimos $days días, para el resumen de arriba de la sección.
+     *
+     * @return array{sent:int, failed:int, delivered:int, bounced:int, complained:int, rejected:int, delayed:int, pending:int}
+     */
+    public function stats(int $days = 30): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT
+               SUM(status = 'sent') AS sent, SUM(status = 'failed') AS failed,
+               SUM(outcome = 'delivered') AS delivered, SUM(outcome = 'bounced') AS bounced,
+               SUM(outcome = 'complained') AS complained, SUM(outcome = 'rejected') AS rejected,
+               SUM(outcome = 'delayed') AS `delayed`, SUM(status = 'sent' AND outcome IS NULL) AS pending
+             FROM email_deliveries WHERE created_at >= UTC_TIMESTAMP() - INTERVAL :days DAY"
+        );
+        $stmt->execute(['days' => $days]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        $out = [];
+        foreach (['sent', 'failed', 'delivered', 'bounced', 'complained', 'rejected', 'delayed', 'pending'] as $key) {
+            $out[$key] = (int) ($row[$key] ?? 0);
+        }
+        return $out;
+    }
+
+    /** Destinatarios de un envío con lo que pasó con cada uno (detalle del panel). */
+    public function deliveries(int $campaignId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT d.email, d.user_id, d.status, d.error, d.outcome, d.outcome_detail, d.outcome_at, d.created_at,
+                    u.display_name
+             FROM email_deliveries d LEFT JOIN users u ON u.id = d.user_id
+             WHERE d.campaign_id = :id
+             ORDER BY ' . sprintf(self::OUTCOME_RANK, 'd.outcome') . ' DESC, d.status, d.email'
+        );
+        $stmt->execute(['id' => $campaignId]);
+        return array_map(static fn (array $r): array => [
+            'email' => $r['email'],
+            'userId' => $r['user_id'] !== null ? (int) $r['user_id'] : null,
+            'name' => $r['display_name'],
+            'status' => $r['status'],
+            'error' => $r['error'],
+            'outcome' => $r['outcome'],
+            'outcomeDetail' => $r['outcome_detail'],
+            'outcomeAt' => $r['outcome_at'],
+            'sentAt' => $r['created_at'],
+        ], $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
     public function unsubscribedCount(): int
@@ -187,8 +287,15 @@ final class EmailRepository
     public function list(): array
     {
         $rows = $this->pdo->query(
-            'SELECT c.*, u.email AS test_email FROM email_campaigns c
-             LEFT JOIN email_deliveries u ON c.kind = \'test\' AND u.campaign_id = c.id
+            'SELECT c.*,
+                    (SELECT MIN(t.email) FROM email_deliveries t WHERE c.kind = \'test\' AND t.campaign_id = c.id) AS test_email,
+                    o.delivered, o.bounced, o.complained, o.rejected
+             FROM email_campaigns c
+             LEFT JOIN (
+               SELECT campaign_id, SUM(outcome = \'delivered\') AS delivered, SUM(outcome = \'bounced\') AS bounced,
+                      SUM(outcome = \'complained\') AS complained, SUM(outcome = \'rejected\') AS rejected
+               FROM email_deliveries GROUP BY campaign_id
+             ) o ON o.campaign_id = c.id
              ORDER BY c.id DESC LIMIT ' . self::LIST_LIMIT
         )->fetchAll(PDO::FETCH_ASSOC);
         return array_map(static fn (array $r): array => [
@@ -207,6 +314,10 @@ final class EmailRepository
             'sentCount' => (int) $r['sent_count'],
             'failedCount' => (int) $r['failed_count'],
             'testEmail' => $r['test_email'],
+            'deliveredCount' => (int) ($r['delivered'] ?? 0),
+            'bouncedCount' => (int) ($r['bounced'] ?? 0),
+            'complainedCount' => (int) ($r['complained'] ?? 0),
+            'rejectedCount' => (int) ($r['rejected'] ?? 0),
             'createdAt' => $r['created_at'],
         ], $rows);
     }

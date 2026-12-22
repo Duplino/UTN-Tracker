@@ -45,9 +45,10 @@ final class Mailer
 
     /**
      * @param array{html: string, text: string} $content
+     * @param array<string, string> $headers headers extra (por ejemplo X-UTN-Campaign, ver SesEvents)
      * @throws RuntimeException si el servidor rechaza el mail.
      */
-    public function send(string $to, ?string $toName, string $subject, array $content, ?string $unsubscribeUrl): void
+    public function send(string $to, ?string $toName, string $subject, array $content, ?string $unsubscribeUrl, array $headers = []): void
     {
         if (!$this->isEnabled()) {
             error_log("mail (MAIL_ENABLED apagado, no se manda): to={$to} subject={$subject}");
@@ -82,6 +83,9 @@ final class Mailer
             if ($unsubscribeUrl !== null) {
                 $mail->addCustomHeader('List-Unsubscribe', '<' . $unsubscribeUrl . '>');
                 $mail->addCustomHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+            }
+            foreach ($headers as $name => $value) {
+                $mail->addCustomHeader($name, $value);
             }
             if ($this->config['configurationSet'] !== '') {
                 $mail->addCustomHeader('X-SES-CONFIGURATION-SET', (string) $this->config['configurationSet']);

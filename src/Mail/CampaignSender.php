@@ -57,7 +57,9 @@ final class CampaignSender
         $unsubscribeUrl = $userId !== null ? Unsubscribe::url($userId) : null;
         try {
             $content = $this->content($campaign, $dataUser ?? $recipient, $unsubscribeUrl);
-            $this->mailer->send($email, $recipient['display_name'] ?? null, $content['subject'], $content, $unsubscribeUrl);
+            // El header vuelve en los avisos de SES: así se sabe de qué envío es cada uno.
+            $headers = [SesEvents::CAMPAIGN_HEADER => (string) $campaign['id']];
+            $this->mailer->send($email, $recipient['display_name'] ?? null, $content['subject'], $content, $unsubscribeUrl, $headers);
             $error = null;
         } catch (RuntimeException $e) {
             $error = $e->getMessage() !== '' ? $e->getMessage() : 'error';
