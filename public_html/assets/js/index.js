@@ -19,6 +19,7 @@ import { initFeedback } from './feedback.js';
 import { initSiuImport } from './siuImport.js';
 import { initRouter } from './router.js';
 import { initSettings } from './settings.js';
+import { initNotifications } from './notifications.js';
 import {
   OFFICIAL_LAYOUT, PLAN_LAYOUT, applySubjectLayout, layoutOptions, layoutPrefFor, withLayoutPref,
 } from './subjectLayouts.js';
@@ -3546,6 +3547,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Initialize year started input
   initYearStartedInput();
 
+  // Configuración > Notificaciones (ver notifications.js). Se arma en initApp().
+  let notificationsCtl = { refresh(){}, forgetDevice(){} };
+
   // --- "Compartir públicamente" toggle: ligado a user_preferences.isPublic/shareToken ---
   function initShareToggleUI(){
     const toggle = document.getElementById('settings-share-toggle');
@@ -3556,7 +3560,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const emailToggle = document.getElementById('settings-email-news');
     const emailNote = document.getElementById('settings-email-news-note');
-    const EMAIL_NOTE = 'Novedades de la app y tu Wrapped de fin de año. Los avisos importantes de tu cuenta te llegan igual.';
+    const EMAIL_NOTE = 'Los avisos importantes de tu cuenta te llegan igual.';
 
     function applyEmailState(prefs){
       if (!emailToggle) return;
@@ -3586,6 +3590,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function applyState(prefs){
       applyEmailState(prefs);
+      notificationsCtl.refresh(activeStore === apiStore && !!prefs);
       const isPublic = !!(prefs && prefs.isPublic);
       toggle.checked = isPublic;
       toggle.disabled = activeStore !== apiStore;
@@ -3630,6 +3635,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // NOTA: no llamar a esta función "bootstrap" — colisiona con el objeto global `bootstrap`
   // de Bootstrap JS (window.bootstrap.Modal, etc.) usado en todo este archivo.
   async function initApp(){
+    notificationsCtl = initNotifications();
     const shareToggleCtl = initShareToggleUI();
 
     // 1) Dibujar algo ya, sin esperar a la red: la copia local del último arranque
@@ -3675,6 +3681,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       onLogout: async () => {
         clearBootCache();
         currentUser = null;
+        notificationsCtl.forgetDevice();
         await loadGuestState();
         renderFromState();
         shareToggleCtl.applyState(null);

@@ -1,6 +1,6 @@
 # Términos y condiciones de UTN Tracker
 
-Última actualización: 21 de diciembre de 2026.
+Última actualización: 22 de diciembre de 2026.
 
 Estos términos aplican a quienes usan UTN Tracker en [utntracker.com.ar](https://utntracker.com.ar) y en [app.utntracker.com.ar](https://app.utntracker.com.ar). Al iniciar sesión y usar la aplicación aceptás estos términos. Si no estás de acuerdo, no uses la aplicación.
 
@@ -21,7 +21,7 @@ UTN Tracker es una herramienta gratuita para planificar y seguir el avance de la
 - Los PDF del SIU Guaraní que importás (historia académica, comprobante de inscripción) se leen en tu navegador y **no se suben al servidor**. Solo se guarda lo que confirmás al importar.
 - Tu perfil es privado salvo que actives el perfil público. Si lo activás, cualquiera con el link puede ver el progreso que ese perfil muestra.
 - No vendemos ni cedemos tus datos a terceros. Se usan únicamente para que la aplicación funcione, para mandarte los correos descriptos en la sección 4 y para estadísticas internas de uso.
-- Usamos proveedores para operar el servicio (por ejemplo, Google para el inicio de sesión y Amazon Web Services para el envío de correos), que procesan los datos mínimos necesarios para esa función.
+- Usamos proveedores para operar el servicio (por ejemplo, Google para el inicio de sesión, Amazon Web Services para el envío de correos y el servicio de notificaciones de tu navegador para las notificaciones push), que procesan los datos mínimos necesarios para esa función.
 - Si querés que borremos tu cuenta y tus datos, pedilo desde «Mejoras y requests» en el menú de usuario o abriendo un issue en GitHub.
 
 ## 4. Correos electrónicos
@@ -30,11 +30,11 @@ UTN Tracker puede mandarte correos a la dirección de tu cuenta de Google, desde
 
 ### 4.1 Correos opcionales
 
-Son los correos informativos: novedades de la aplicación, recordatorios, resúmenes (como el Wrapped de fin de año) y otros avisos que no son imprescindibles para usar la cuenta.
+Son los correos informativos: recordatorios de parciales y finales, el resumen de la semana, novedades de la aplicación, resúmenes (como el Wrapped de fin de año) y otros avisos que no son imprescindibles para usar la cuenta.
 
-- **Solo te los mandamos si estás suscripto** a los correos opcionales.
+- **Solo te los mandamos si estás suscripto** a ese tipo de correo.
 - **Por defecto estás suscripto a todos.** Al crear tu cuenta queda activada la suscripción.
-- Podés desuscribirte cuando quieras desde el link «Dejar de recibir estos mails» que viene en cada correo opcional, o desde la opción «Recibir mails de novedades» en Configuración dentro de la aplicación. La baja aplica a todos los correos opcionales juntos. La baja corre desde ese momento y podés volver a suscribirte cuando quieras.
+- Elegís qué tipos de correo opcional recibir en Configuración > Notificaciones, dentro de la aplicación. Además, cada correo opcional trae el link «Dejar de recibir estos mails», que da de baja ese tipo de correo. La baja corre desde ese momento y podés volver a suscribirte cuando quieras.
 
 ### 4.2 Correos críticos
 
@@ -46,6 +46,14 @@ Son los correos necesarios para la seguridad o el funcionamiento de tu cuenta, p
 - avisos de interrupción o cierre del servicio que te afecten.
 
 **Los correos críticos se mandan aunque te hayas desuscripto de todos los correos opcionales.** No se pueden desactivar mientras tengas una cuenta. No usamos esta categoría para mandar publicidad ni novedades.
+
+### 4.3 Notificaciones push
+
+Si las activás en un navegador o celular, UTN Tracker te manda ahí los mismos recordatorios que por correo (parciales, finales y el resumen de la semana).
+
+- **Solo se activan si lo pedís** en cada dispositivo, y el navegador te pide permiso.
+- Elegís qué avisos recibir en Configuración > Notificaciones, y las podés desactivar ahí o en los permisos del navegador. Al cerrar sesión, ese dispositivo deja de recibirlas.
+- Para entregarlas usamos el servicio de notificaciones de tu navegador (Google, Mozilla, Apple o Microsoft, según cuál uses), que recibe el aviso cifrado.
 
 ## 5. Uso aceptable
 
