@@ -424,7 +424,7 @@
 				  </button>
 				  <button type="button" class="list-group-item list-group-item-action settings-nav-item" data-settings-nav="notificaciones" data-settings-title="Notificaciones">
 					<i class="bi bi-bell settings-nav-icon" aria-hidden="true"></i>
-					<span class="settings-nav-text"><span class="settings-nav-title">Notificaciones</span><span class="settings-nav-desc">Mails de novedades</span></span>
+					<span class="settings-nav-text"><span class="settings-nav-title">Notificaciones</span><span class="settings-nav-desc">Recordatorios por push y mail</span></span>
 					<i class="bi bi-chevron-right settings-nav-chevron" aria-hidden="true"></i>
 				  </button>
 				  <button type="button" class="list-group-item list-group-item-action settings-nav-item" data-settings-nav="app" data-settings-title="App y ayuda">
@@ -546,12 +546,63 @@
 				  </section>
 				  <section class="settings-section" data-settings-section="notificaciones" aria-labelledby="settings-h-notificaciones" hidden>
 					<h6 class="settings-section-title" id="settings-h-notificaciones">Notificaciones</h6>
-						<!-- Mails opcionales: novedades y Wrapped (user_preferences.emailNews, lo maneja index.js). -->
-						<div class="form-check form-switch mb-3">
-						  <input class="form-check-input" type="checkbox" id="settings-email-news" role="switch" disabled>
-						  <label class="form-check-label" for="settings-email-news">Recibir mails de novedades</label>
-						  <div class="form-text" id="settings-email-news-note">Novedades de la app y tu Wrapped de fin de año. Los avisos importantes de tu cuenta te llegan igual. Requiere iniciar sesión.</div>
+						<!-- Qué avisos llegan por push y por mail (assets/js/notifications.js). -->
+						<p class="form-text mt-0 mb-2">Elegí qué te avisamos y por dónde. Los recordatorios salen a las 9 de la mañana, a partir de las fechas que cargás en la agenda.</p>
+						<div class="table-responsive">
+						  <table class="table align-middle mb-2 settings-notif-table" id="settings-notif-table">
+							<thead>
+							  <tr>
+								<th scope="col">Concepto</th>
+								<th scope="col" class="text-center settings-notif-col">Push</th>
+								<th scope="col" class="text-center settings-notif-col">Mail</th>
+							  </tr>
+							</thead>
+							<tbody>
+							  <tr>
+								<th scope="row" class="fw-normal">
+								  <div class="fw-semibold">Parciales y finales</div>
+								  <div class="form-text mt-0">Una semana antes y el día anterior a cada fecha.</div>
+								</th>
+								<td class="text-center"><div class="form-check form-switch d-inline-block m-0"><input class="form-check-input" type="checkbox" role="switch" data-concept="exam_reminders" data-channel="push" aria-label="Parciales y finales por push" disabled></div></td>
+								<td class="text-center"><div class="form-check form-switch d-inline-block m-0"><input class="form-check-input" type="checkbox" role="switch" data-concept="exam_reminders" data-channel="mail" aria-label="Parciales y finales por mail" disabled></div></td>
+							  </tr>
+							  <tr>
+								<th scope="row" class="fw-normal">
+								  <div class="fw-semibold">Resumen de la semana</div>
+								  <div class="form-text mt-0">Los lunes: qué rendís esa semana y las notas que te faltan cargar. Solo si hay algo.</div>
+								</th>
+								<td class="text-center"><div class="form-check form-switch d-inline-block m-0"><input class="form-check-input" type="checkbox" role="switch" data-concept="weekly_digest" data-channel="push" aria-label="Resumen de la semana por push" disabled></div></td>
+								<td class="text-center"><div class="form-check form-switch d-inline-block m-0"><input class="form-check-input" type="checkbox" role="switch" data-concept="weekly_digest" data-channel="mail" aria-label="Resumen de la semana por mail" disabled></div></td>
+							  </tr>
+							  <tr>
+								<th scope="row" class="fw-normal">
+								  <div class="fw-semibold">Fechas de la facultad</div>
+								  <div class="form-text mt-0">Inscripciones, cierres y fechas importantes del calendario académico.</div>
+								</th>
+								<td class="text-center"><div class="form-check form-switch d-inline-block m-0"><input class="form-check-input" type="checkbox" role="switch" data-concept="academic_dates" data-channel="push" aria-label="Fechas de la facultad por push" disabled></div></td>
+								<td class="text-center"><div class="form-check form-switch d-inline-block m-0"><input class="form-check-input" type="checkbox" role="switch" data-concept="academic_dates" data-channel="mail" aria-label="Fechas de la facultad por mail" disabled></div></td>
+							  </tr>
+							  <tr>
+								<th scope="row" class="fw-normal">
+								  <div class="fw-semibold">Sugerencias</div>
+								  <div class="form-text mt-0">Ideas para tener tu tablero al día y sacarle más jugo a la app.</div>
+								</th>
+								<td class="text-center"><div class="form-check form-switch d-inline-block m-0"><input class="form-check-input" type="checkbox" role="switch" data-concept="suggestions" data-channel="push" aria-label="Sugerencias por push" disabled></div></td>
+								<td class="text-center"><div class="form-check form-switch d-inline-block m-0"><input class="form-check-input" type="checkbox" role="switch" data-concept="suggestions" data-channel="mail" aria-label="Sugerencias por mail" disabled></div></td>
+							  </tr>
+							  <tr>
+								<th scope="row" class="fw-normal">
+								  <div class="fw-semibold">Novedades y eventos</div>
+								  <div class="form-text mt-0">Funciones nuevas de la app y eventos especiales.</div>
+								</th>
+								<td class="text-center"><div class="form-check form-switch d-inline-block m-0"><input class="form-check-input" type="checkbox" role="switch" data-concept="news" data-channel="push" aria-label="Novedades y eventos por push" disabled></div></td>
+								<td class="text-center"><div class="form-check form-switch d-inline-block m-0"><input class="form-check-input" type="checkbox" role="switch" data-concept="news" data-channel="mail" aria-label="Novedades y eventos por mail" disabled></div></td>
+							  </tr>
+							</tbody>
+						  </table>
 						</div>
+						<div class="small mb-2" id="settings-push-device" aria-live="polite"></div>
+						<div class="form-text">Los avisos importantes de tu cuenta te llegan siempre por mail.</div>
 				  </section>
 				  <section class="settings-section" data-settings-section="app" aria-labelledby="settings-h-app" hidden>
 					<h6 class="settings-section-title" id="settings-h-app">App y ayuda</h6>

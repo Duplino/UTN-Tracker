@@ -71,6 +71,11 @@ services:
       MAIL_UNSUBSCRIBE_SECRET: ${MAIL_UNSUBSCRIBE_SECRET:-}
       MAIL_SNS_TOPIC_ARN: ${MAIL_SNS_TOPIC_ARN:-}
       APP_URL: ${APP_URL:-https://app.utntracker.com.ar}
+      # Notificaciones push (Web Push, sin Firebase). Las claves salen de
+      # `php bin/vapid-keys.php`, una sola vez. Vacías = push apagado. Ver .env.example.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:notificaciones@utntracker.com.ar}
     networks:
       - default
       - caddy_net

@@ -1019,6 +1019,12 @@ body{
   font-size: 1.1rem;
   margin-bottom: 1rem;
 }
+/* Configuración > Notificaciones: concepto + una columna angosta por canal. */
+.settings-notif-table{ --bs-table-bg: transparent; }
+.settings-notif-table thead th{ font-size: .8rem; font-weight: 600; color: var(--bs-secondary-color); text-transform: uppercase; letter-spacing: .03em; }
+.settings-notif-table .settings-notif-col{ width: 4.5rem; }
+.settings-notif-table .form-switch{ padding-left: 0; }
+.settings-notif-table .form-switch .form-check-input{ float: none; margin-left: 0; }
 @media (min-width: 992px){
   .settings-nav-desc, .settings-nav-chevron{ display:none; }
 }
