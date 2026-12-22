@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 require __DIR__ . '/../../vendor/autoload.php';
 
+// Los avisos de PHP van al log, nunca a la respuesta: impresos antes del JSON lo rompen
+// (la imagen php:8.2-apache no trae php.ini y por defecto los muestra).
+ini_set('display_errors', '0');
+
 use App\Auth\AuthController;
 use App\Controllers\AdminController;
+use App\Controllers\AccountController;
 use App\Controllers\AdminMailController;
 use App\Config\Database;
 use App\Config\Env;
@@ -102,6 +107,10 @@ $router->patch('/api/notifications', [$notifications, 'update']);
 $router->post('/api/push/subscriptions', [$notifications, 'subscribe']);
 $router->delete('/api/push/subscriptions', [$notifications, 'unsubscribe']);
 $router->post('/api/push/test', [$notifications, 'test']);
+
+$account = new AccountController($pdo);
+$router->get('/api/account/export', [$account, 'export']);
+$router->delete('/api/account', [$account, 'delete']);
 
 $public = new PublicController($pdo);
 $router->get('/api/public/{identifier}', [$public, 'show']);

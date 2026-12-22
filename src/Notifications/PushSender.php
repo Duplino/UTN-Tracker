@@ -10,6 +10,8 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
+use Psr\Log\AbstractLogger;
+use Stringable;
 use Throwable;
 
 // Manda notificaciones push estándar (Web Push con claves VAPID), sin Firebase: el
@@ -110,6 +112,16 @@ final class PushSender
                 new Client(['timeout' => 15, 'connect_timeout' => 10, 'http_errors' => false]),
                 $factory,
                 $factory,
+                null,
+                // Sin logger, web-push avisa con trigger_error (por ejemplo "instalá GMP o
+                // BCMath"), y en la API ese aviso salía impreso antes del JSON: la app no
+                // podía leer la respuesta aunque el push hubiera salido.
+                new class extends AbstractLogger {
+                    public function log($level, string|Stringable $message, array $context = []): void
+                    {
+                        error_log("web-push {$level}: {$message}");
+                    }
+                },
             );
             $this->webPush->setReuseVAPIDHeaders(true);
         }

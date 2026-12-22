@@ -22,7 +22,8 @@ UTN Tracker es una herramienta gratuita para planificar y seguir el avance de la
 - Tu perfil es privado salvo que actives el perfil público. Si lo activás, cualquiera con el link puede ver el progreso que ese perfil muestra.
 - No vendemos ni cedemos tus datos a terceros. Se usan únicamente para que la aplicación funcione, para mandarte los correos descriptos en la sección 4 y para estadísticas internas de uso.
 - Usamos proveedores para operar el servicio (por ejemplo, Google para el inicio de sesión, Amazon Web Services para el envío de correos y el servicio de notificaciones de tu navegador para las notificaciones push), que procesan los datos mínimos necesarios para esa función.
-- Si querés que borremos tu cuenta y tus datos, pedilo desde «Mejoras y requests» en el menú de usuario o abriendo un issue en GitHub.
+- Tenés derecho a acceder a tus datos, corregirlos y pedir que los borremos (Ley 25.326 de Protección de Datos Personales). Desde **Configuración > Cuenta > Mis datos** podés descargar una copia de todo lo que guardamos de vos y borrar tu cuenta. El borrado es inmediato y definitivo: se eliminan tu cuenta, tu progreso, tus preferencias y tu historial de envíos. Solo conservamos, sin vincularla a ninguna cuenta, la dirección de correo que haya rebotado o marcado nuestros correos como spam, para no volver a escribirle.
+- El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326. La Agencia de Acceso a la Información Pública, en su carácter de órgano de control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.
 
 ## 4. Correos electrónicos
 
