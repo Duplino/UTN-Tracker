@@ -72,6 +72,9 @@ function showPopup(year) {
   if (!Modal) return;
   // No tapar otro modal (por ejemplo, si se entró con un link a la agenda).
   if (document.querySelector('.modal.show')) return;
+  // Ni a quien recién llega y está eligiendo carrera (bienvenida, sin datos para
+  // un resumen): queda sin marcar como visto, así le aparece en otra visita.
+  if (document.body.classList.contains('app-welcome')) return;
   const el = document.createElement('div');
   el.className = 'modal fade wrapped-promo';
   el.tabIndex = -1;

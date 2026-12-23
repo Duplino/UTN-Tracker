@@ -8,6 +8,7 @@ La aplicación está disponible en **[utntracker.com.ar](https://utntracker.com.
 
 ## Funcionalidades
 
+- Bienvenida para quien entra por primera vez: elige sus carreras (una o más) y su año de ingreso, y ve qué gana con una cuenta y que al crearla acepta los términos. Nadie arranca en una carrera que no eligió; lo elegido como invitado pasa a la cuenta nueva al iniciar sesión.
 - Tablero por módulos/años con las materias de la carrera y sus correlativas.
 - Carga de parciales (con recuperatorios), finales y checklist de TPs/labs, según el esquema de evaluación de cada materia.
 - Cálculo automático del estado de cada materia, con opción de forzarlo manualmente.
