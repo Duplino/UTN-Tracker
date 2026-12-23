@@ -89,6 +89,11 @@ export function renderWelcome(container, {
         <p class="welcome-card-sub">Podés elegir más de una. Después las cambiás cuando quieras desde Perfil y carreras.</p>
         <div class="welcome-careers" role="group" aria-labelledby="welcome-h-careers">
           ${careerButtons || '<div class="alert alert-info mb-0">No hay carreras disponibles todavía.</div>'}
+          <div class="welcome-career-soon">
+            <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+            <span class="welcome-career-name">Más carreras en camino</span>
+            <span class="welcome-career-plan">Vamos sumando los planes de otras carreras de la UTN.</span>
+          </div>
         </div>
         <div class="welcome-year">
           <label for="welcome-year" class="form-label">¿En qué año empezaste? <span class="text-body-secondary">(opcional)</span></label>
