@@ -11,13 +11,16 @@
 //   instalar; el modal pide abrir la página en Safari o Chrome.
 //
 // El modal (#pwaInstallModal) sale solo en celular/tablet, desde la segunda visita (la
-// primera ya tiene la bienvenida y el onboarding), nunca encima de otro modal, y si lo
-// cierran no vuelve por 14 días. En Configuración queda siempre el botón para instalarla.
+// primera ya tiene la bienvenida y el onboarding), después de un rato de uso, nunca
+// encima de otro modal, y si lo cierran no vuelve por 14 días. En iOS sale solo con
+// sesión iniciada: la app instalada no comparte el almacenamiento de Safari, así que un
+// invitado la abriría vacía. En el menú de usuario y en Configuración queda siempre la
+// opción para instalarla.
 
 const DISMISS_KEY = 'utn.pwa.installDismissedAt';
 const VISITS_KEY = 'utn.pwa.visits';
 const DISMISS_DAYS = 14;
-const SHOW_DELAY_MS = 4000;
+const SHOW_DELAY_MS = 45000;
 
 let deferredPrompt = null;
 let modalScheduled = false;
@@ -97,6 +100,7 @@ function showModal(mode) {
   const modal = modalInstance();
   if (!modal || !mode) return;
   setMode(mode);
+  el('pwa-ios-guest-note')?.classList.toggle('d-none', !mode.startsWith('ios') || isSignedIn());
   modal.show();
 }
 
@@ -104,10 +108,15 @@ function hideModal() {
   modalInstance()?.hide();
 }
 
+function isSignedIn() {
+  // auth.js muestra los .menu-signed-in solo con sesión iniciada.
+  return !!document.querySelector('.menu-signed-in:not(.d-none)');
+}
+
 function syncSettings() {
-  const wrap = el('settings-install-wrap');
-  if (!wrap) return;
-  wrap.classList.toggle('d-none', isStandalone() || !currentMode());
+  const hidden = isStandalone() || !currentMode();
+  el('settings-install-wrap')?.classList.toggle('d-none', hidden);
+  el('menu-install-item')?.classList.toggle('d-none', hidden);
 }
 
 function dismiss() {
@@ -141,7 +150,9 @@ function scheduleModal() {
   setTimeout(() => whenNoModal(() => {
     // Tampoco encima de la bienvenida (todavía no eligió carrera): queda para la próxima.
     if (document.querySelector('.welcome')) return;
-    showModal(currentMode());
+    const mode = currentMode();
+    if (mode?.startsWith('ios') && !isSignedIn()) return;
+    showModal(mode);
   }), SHOW_DELAY_MS);
 }
 
@@ -153,13 +164,14 @@ export function initPwa() {
 
   document.querySelectorAll('[data-pwa-install]').forEach((b) => b.addEventListener('click', promptInstall));
   document.querySelectorAll('[data-pwa-dismiss]').forEach((b) => b.addEventListener('click', dismiss));
-  el('settings-install-btn')?.addEventListener('click', () => {
-    // Cierra Configuración: el diálogo del navegador o el modal de pasos no quedan detrás.
+  // Menú de usuario y Configuración: abren el diálogo del navegador o el modal de pasos.
+  document.querySelectorAll('[data-pwa-open]').forEach((b) => b.addEventListener('click', () => {
+    // Cierra Configuración si estaba abierta, para que no quede delante.
     const settings = el('settingsModal');
     if (settings && window.bootstrap) window.bootstrap.Modal.getInstance(settings)?.hide();
     if (deferredPrompt) promptInstall();
     else whenNoModal(() => showModal(currentMode()));
-  });
+  }));
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault(); // en vez de la mini barra de Chrome, usamos nuestro modal
