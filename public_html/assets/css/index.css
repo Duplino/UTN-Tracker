@@ -112,26 +112,41 @@ body{
   }
   /* Los avisos no quedan tapados por la barra de abajo. */
   .app-toasts,
-  .pwa-install-banner,
   .requirements-toast-container{
     margin-bottom: calc(4.25rem + env(safe-area-inset-bottom));
   }
 }
 
-/* Aviso "Instalá UTN Tracker" (assets/js/pwa.js): abajo, encima de la barra de
-   secciones en celular y debajo de los modales. */
-.pwa-install-banner{
-  position: fixed;
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: calc(0.75rem + env(safe-area-inset-bottom));
-  z-index: 1035;
-  max-width: 28rem;
-  margin-left: auto;
-  margin-right: auto;
+/* Modal "Instalá UTN Tracker" (assets/js/pwa.js). */
+.pwa-install-icon{
+  border-radius: 22%;
+  box-shadow: 0 0.25rem 0.75rem rgba(0,0,0,.15);
 }
-.pwa-install-banner .card-body{
-  padding: 0.85rem;
+.pwa-install-steps li{
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--bs-border-color-translucent);
+}
+.pwa-install-steps li:first-child{
+  border-top: 0;
+}
+.pwa-install-steps .bi{
+  color: var(--bs-primary);
+}
+.pwa-step-num{
+  flex-shrink: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  font-weight: 600;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Barra superior */

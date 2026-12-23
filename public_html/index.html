@@ -636,11 +636,11 @@
 				  <section class="settings-section" data-settings-section="app" aria-labelledby="settings-h-app" hidden>
 					<h6 class="settings-section-title" id="settings-h-app">App y ayuda</h6>
 						<!-- Instalar la app (PWA): lo muestra assets/js/pwa.js solo si el navegador la
-						     puede instalar (botón) o si es iPhone/iPad (instrucciones manuales). -->
+						     puede instalar o si es iPhone/iPad. Abre el diálogo del navegador o el modal
+						     con los pasos. -->
 						<div id="settings-install-wrap" class="mb-3 d-none">
 						  <div class="form-label mb-1">App</div>
-						  <button type="button" class="btn btn-outline-primary w-100 d-none" id="settings-install-btn"><i class="bi bi-download me-1" aria-hidden="true"></i>Instalar UTN Tracker</button>
-						  <div class="form-text mt-0 d-none" id="settings-install-ios">Para instalarla en el iPhone o iPad: tocá <i class="bi bi-box-arrow-up" aria-label="Compartir"></i> <strong>Compartir</strong> y después <strong>Agregar a inicio</strong>.</div>
+						  <button type="button" class="btn btn-outline-primary w-100" id="settings-install-btn"><i class="bi bi-download me-1" aria-hidden="true"></i>Instalar UTN Tracker</button>
 						</div>
 						<div class="mb-3">
 						  <div class="form-label mb-1">Ayuda y sugerencias</div>
@@ -665,21 +665,39 @@
 		  </div>
 		</div>
 
-		<!-- Aviso para instalar la app en el celular (lo maneja assets/js/pwa.js).
-		     data-pwa-mode: "prompt" = botón Instalar (Android/Chrome), "ios" = instrucciones. -->
-		<div id="pwa-install-banner" class="pwa-install-banner card shadow d-none" role="region" aria-labelledby="pwa-install-title">
-		  <div class="card-body d-flex gap-3 align-items-start">
-			<img src="assets/icons/icon-192.png" alt="" width="44" height="44" class="flex-shrink-0">
-			<div class="flex-grow-1">
-			  <div class="fw-semibold" id="pwa-install-title">Instalá UTN Tracker</div>
-			  <div class="small text-body-secondary" data-pwa-mode="prompt">Tenela en la pantalla de inicio y abrila como cualquier app, a pantalla completa.</div>
-			  <div class="small text-body-secondary d-none" data-pwa-mode="ios">Tocá <i class="bi bi-box-arrow-up" aria-label="Compartir"></i> <strong>Compartir</strong> y después <strong>Agregar a inicio</strong>.</div>
-			  <div class="d-flex gap-2 mt-2">
-				<button type="button" class="btn btn-primary btn-sm" data-pwa-mode="prompt" data-pwa-install>Instalar</button>
-				<button type="button" class="btn btn-outline-secondary btn-sm" data-pwa-dismiss><span data-pwa-mode="prompt">Ahora no</span><span data-pwa-mode="ios" class="d-none">Entendido</span></button>
+		<!-- Invitación a instalar la app (lo maneja assets/js/pwa.js).
+		     data-pwa-mode: "prompt" = botón Instalar que abre el diálogo del navegador
+		     (Android/Chrome/Edge/Samsung), "ios" = pasos en Safari, "ios-chrome" = pasos
+		     en Chrome/Edge/Firefox de iPhone, "inapp" = navegador de Instagram, WhatsApp,
+		     etc., donde no se puede instalar. -->
+		<div class="modal fade" id="pwaInstallModal" tabindex="-1" aria-labelledby="pwaInstallModalLabel" aria-hidden="true">
+		  <div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+			  <div class="modal-body text-center pt-4 pb-3 px-4">
+				<button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-pwa-dismiss aria-label="Cerrar"></button>
+				<img src="assets/icons/icon-192.png" alt="" width="72" height="72" class="pwa-install-icon mb-3">
+				<h5 class="modal-title mb-1" id="pwaInstallModalLabel">Instalá UTN Tracker</h5>
+				<p class="text-body-secondary small mb-3">Tenela en la pantalla de inicio y abrila como cualquier app: a pantalla completa, más rápida y con avisos de parciales y mesas.</p>
+
+				<ol class="pwa-install-steps text-start list-unstyled mb-0 d-none" data-pwa-mode="ios">
+				  <li><span class="pwa-step-num">1</span><span>Tocá <i class="bi bi-box-arrow-up" aria-hidden="true"></i> <strong>Compartir</strong> en la barra de Safari (abajo, o arriba en el iPad).</span></li>
+				  <li><span class="pwa-step-num">2</span><span>Bajá y elegí <i class="bi bi-plus-square" aria-hidden="true"></i> <strong>Agregar a inicio</strong>.</span></li>
+				  <li><span class="pwa-step-num">3</span><span>Tocá <strong>Agregar</strong> arriba a la derecha.</span></li>
+				</ol>
+				<ol class="pwa-install-steps text-start list-unstyled mb-0 d-none" data-pwa-mode="ios-chrome">
+				  <li><span class="pwa-step-num">1</span><span>Tocá <i class="bi bi-box-arrow-up" aria-hidden="true"></i> <strong>Compartir</strong> en la barra de direcciones (arriba a la derecha).</span></li>
+				  <li><span class="pwa-step-num">2</span><span>Elegí <i class="bi bi-plus-square" aria-hidden="true"></i> <strong>Agregar a inicio</strong> (si no está, tocá <strong>Más</strong>).</span></li>
+				  <li><span class="pwa-step-num">3</span><span>Tocá <strong>Agregar</strong>.</span></li>
+				</ol>
+				<div class="alert alert-warning small text-start mb-0 d-none" data-pwa-mode="inapp">
+				  Desde este navegador no se puede instalar. Abrí <strong>utntracker.com.ar</strong> en <strong>Safari</strong> (o en Chrome si estás en Android) y vas a ver la opción.
+				</div>
+			  </div>
+			  <div class="modal-footer border-0 pt-0 px-4 pb-4 d-flex flex-column gap-2">
+				<button type="button" class="btn btn-primary w-100 m-0" data-pwa-mode="prompt" data-pwa-install><i class="bi bi-download me-1" aria-hidden="true"></i>Instalar</button>
+				<button type="button" class="btn btn-link text-body-secondary w-100 m-0" data-pwa-dismiss><span data-pwa-mode="prompt">Ahora no</span><span class="d-none" data-pwa-mode="ios ios-chrome inapp">Entendido</span></button>
 			  </div>
 			</div>
-			<button type="button" class="btn-close" data-pwa-dismiss aria-label="Cerrar"></button>
 		  </div>
 		</div>
 
