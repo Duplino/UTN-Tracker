@@ -29,6 +29,8 @@ const ENROLLED_CAREERS_KEY = 'enrolledCareers';
 const PREFERENCES_KEY = 'preferences';
 const EXAM_DATES_KEY = 'examDates';
 const CLASS_SCHEDULE_KEY = 'classSchedule';
+// '1' cuando el invitado eligió sus carreras a mano (ver getUserCareers).
+const CAREERS_CHOSEN_KEY = 'careersChosen';
 
 const DEFAULT_SELECTED_STATS = ['horasSemanales', 'promedio', 'materiasAprobadas', 'finalesPendientes', 'materiasCursables'];
 
@@ -114,6 +116,23 @@ function listAllEnrollmentCodes() {
     out.push(rest);
   }
   return out;
+}
+
+// Carreras del invitado. Quien entra por primera vez no tiene ninguna, así el tablero
+// arranca con la bienvenida y la elección de carrera (index.js, renderWelcome). Antes
+// se anotaba solo al invitado en todas las carreras del catálogo: esa lista automática
+// (la que no se eligió a mano, sin CAREERS_CHOSEN_KEY) solo se respeta si el invitado
+// ya tenía materias cargadas, para no esconderle su tablero.
+async function readEnrolledCareers() {
+  const stored = readJson(ENROLLED_CAREERS_KEY, null);
+  const list = Array.isArray(stored) ? stored : [];
+  if (localStorage.getItem(CAREERS_CHOSEN_KEY) === '1') return list;
+  if (listAllEnrollmentCodes().length === 0) return [];
+  if (list.length) return list;
+  const catalog = await getCareers();
+  const all = catalog.map((c) => ({ careerCode: c.code, showIntermediateTitle: false }));
+  writeJson(ENROLLED_CAREERS_KEY, all);
+  return all;
 }
 
 function normalizeFinalsInput(finals) {
@@ -297,16 +316,10 @@ export const localGuestStore = {
     writeJson(ELECTIVES_KEY, next);
   },
 
-  // --- Carreras: en cuáles está "anotado" el invitado (local nada más). Si todavía no
-  // eligió ninguna, se auto-anota en todas las carreras del catálogo (hoy solo hay una)
-  // para no romper la experiencia de quien ya usaba la app antes de esta feature. ---
+  // --- Carreras: en cuáles está "anotado" el invitado (local nada más, ver
+  // readEnrolledCareers). ---
   async getUserCareers() {
-    let list = readJson(ENROLLED_CAREERS_KEY, null);
-    if (!Array.isArray(list) || list.length === 0) {
-      const catalog = await getCareers();
-      list = catalog.map((c) => ({ careerCode: c.code, showIntermediateTitle: false }));
-      writeJson(ENROLLED_CAREERS_KEY, list);
-    }
+    const list = await readEnrolledCareers();
     const catalog = await getCareers();
     return list
       .map((entry) => {
@@ -324,17 +337,19 @@ export const localGuestStore = {
   },
 
   async enrollCareer(careerCode) {
-    const list = readJson(ENROLLED_CAREERS_KEY, []);
+    const list = await readEnrolledCareers();
     if (!list.some((e) => e.careerCode === careerCode)) {
       list.push({ careerCode, showIntermediateTitle: false });
-      writeJson(ENROLLED_CAREERS_KEY, list);
     }
+    writeJson(ENROLLED_CAREERS_KEY, list);
+    localStorage.setItem(CAREERS_CHOSEN_KEY, '1');
     return this.getUserCareers();
   },
 
   async unenrollCareer(careerCode) {
-    const list = readJson(ENROLLED_CAREERS_KEY, []);
+    const list = await readEnrolledCareers();
     writeJson(ENROLLED_CAREERS_KEY, list.filter((e) => e.careerCode !== careerCode));
+    localStorage.setItem(CAREERS_CHOSEN_KEY, '1');
   },
 
   async setShowIntermediateTitle(careerCode, value) {

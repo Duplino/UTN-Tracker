@@ -13,6 +13,10 @@ export const GOOGLE_CLIENT_ID = '791264678302-rfpc1qgq84g80eqlij67vt8ifjkdqf8u.a
 
 let wired = false;
 let currentUser = null;
+// GIS ya inicializado (lo resuelve initAuth) y el login de prueba si está habilitado:
+// los usa mountSigninButtons para poner los botones fuera de Configuración.
+let gsiReady = null;
+let mockLogin = null;
 
 function waitForGoogleIdentity(timeoutMs = 8000) {
   return new Promise((resolve, reject) => {
@@ -119,6 +123,32 @@ async function buildGuestSnapshot() {
   }
 }
 
+// Pone el botón de Google (y el de usuario de prueba, si está habilitado) en otro
+// lugar además de Configuración > Cuenta, ej. la bienvenida (index.js, renderWelcome).
+// Si initAuth todavía no corrió, los pone cuando corra.
+const pendingSigninMounts = [];
+export function mountSigninButtons(container) {
+  if (!container) return;
+  if (!wired) { pendingSigninMounts.push(container); return; }
+  container.innerHTML = '';
+  const googleSlot = document.createElement('div');
+  googleSlot.className = 'd-flex justify-content-center';
+  container.appendChild(googleSlot);
+  if (gsiReady) {
+    gsiReady.then((gsi) => {
+      if (gsi && googleSlot.isConnected) gsi.renderButton(googleSlot, { theme: 'outline', size: 'large', text: 'continue_with', width: 280, locale: 'es-419' });
+    }).catch(() => {});
+  }
+  if (mockLogin) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-outline-secondary btn-sm mt-2';
+    btn.textContent = 'Continuar como usuario de prueba';
+    btn.addEventListener('click', mockLogin);
+    container.appendChild(btn);
+  }
+}
+
 // Inicializa el flujo de auth. Debe llamarse una sola vez al cargar la página.
 // `initialUser`: usuario ya detectado por index.js vía GET /auth/me (o null).
 // `onLoginSuccess(user)`: index.js debe cambiar el store activo a apiStore y re-renderizar.
@@ -151,7 +181,7 @@ export function initAuth({ initialUser = null, mockAuthEnabled = false, onLoginS
     }
 
     showUserSection(currentUser);
-    if (typeof onLoginSuccess === 'function') await onLoginSuccess(currentUser);
+    if (typeof onLoginSuccess === 'function') await onLoginSuccess(currentUser, { justSignedIn: true });
     toast(`Sesión iniciada${currentUser && currentUser.name ? ` como ${currentUser.name}` : ''}.`, { variant: 'success' });
   }
 
@@ -181,7 +211,7 @@ export function initAuth({ initialUser = null, mockAuthEnabled = false, onLoginS
     wired = true;
 
     // Render del botón oficial de Google dentro del contenedor (reemplaza el botón custom).
-    waitForGoogleIdentity()
+    gsiReady = waitForGoogleIdentity()
       .then((gsi) => {
         if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID === 'PENDIENTE_CONFIGURAR') {
           console.warn('GOOGLE_CLIENT_ID no configurado todavía (ver assets/js/auth.js). El login con Google no va a funcionar hasta completarlo.');
@@ -192,8 +222,9 @@ export function initAuth({ initialUser = null, mockAuthEnabled = false, onLoginS
         });
         const container = document.getElementById('google-signin-btn');
         if (container) {
-          gsi.renderButton(container, { theme: 'outline', size: 'large', text: 'continue_with', width: 280 });
+          gsi.renderButton(container, { theme: 'outline', size: 'large', text: 'continue_with', width: 280, locale: 'es-419' });
         }
+        return gsi;
       })
       .catch((err) => {
         console.error('No se pudo inicializar Google Identity Services', err);
@@ -204,10 +235,12 @@ export function initAuth({ initialUser = null, mockAuthEnabled = false, onLoginS
       if (mockAuthEnabled) {
         mockSigninBtn.classList.remove('d-none');
         mockSigninBtn.addEventListener('click', handleMockLogin);
+        mockLogin = handleMockLogin;
       } else {
         mockSigninBtn.classList.add('d-none');
       }
     }
+    pendingSigninMounts.splice(0).forEach((el) => { if (el.isConnected) mountSigninButtons(el); });
 
     async function signOut() {
       try {

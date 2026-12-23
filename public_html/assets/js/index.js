@@ -4,7 +4,8 @@ import { getEvaluationSchemes } from './evaluationSchemes.js';
 import { getCareers, getCareerCurriculum } from './careers.js';
 import { localGuestStore } from './localGuestStore.js';
 import { apiStore } from './apiStore.js';
-import { initAuth } from './auth.js';
+import { initAuth, mountSigninButtons } from './auth.js';
+import { renderWelcome } from './welcome.js';
 import { toast, toastError, setBusy, confirmDialog } from './ui.js';
 import { readBootCache, writeBootCache, clearBootCache } from './bootCache.js';
 import { initThemeToggle } from './theme.js';
@@ -417,8 +418,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Carga el curriculum de la carrera activa (GET /api/careers/{code}/curriculum) y renderiza.
   // Anota al usuario en una carrera y, si no tenía ninguna activa todavía, la
-  // convierte en la actual y carga su tablero. Compartido entre el prompt del home
-  // (cuando no hay ninguna carrera anotada) y la lista "Mis carreras" del perfil.
+  // convierte en la actual y carga su tablero. Lo usa la lista "Mis carreras" del perfil.
   async function enrollInCareer(careerCode){
     userCareers = await activeStore.enrollCareer(careerCode);
     populateProgramSelect();
@@ -429,58 +429,85 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // Cuando el usuario (o invitado) no está anotado en ninguna carrera, en vez de
-  // mandarlo al perfil mostramos el listado de carreras disponibles directo en el
-  // home para que se anote ahí mismo.
-  async function renderCareerEnrollmentPrompt(){
+  // Sin ninguna carrera elegida (invitado que entra por primera vez en este
+  // dispositivo, o cuenta nueva) el tablero muestra la bienvenida (welcome.js): qué
+  // carreras estudia, año de ingreso y, a los invitados, qué gana con una cuenta.
+  // Lo elegido se guarda acá para no perderlo si inicia sesión desde la bienvenida.
+  let welcomeSelection = null;
+  async function renderWelcomeScreen(){
     if (!columnsContainer) return;
     columnsContainer.style.gridTemplateColumns = '1fr';
     const catalog = await getCareers();
-    columnsContainer.innerHTML = '';
-    const wrap = document.createElement('div');
-    wrap.className = 'p-4';
-    wrap.innerHTML = '<h5 class="mb-1">Todavía no estás anotado en ninguna carrera</h5><p class="text-muted">Elegí una para empezar a armar tu tablero:</p>';
-    const list = document.createElement('div');
-    list.className = 'list-group';
-    if (!catalog.length){
-      wrap.appendChild(Object.assign(document.createElement('div'), { className: 'alert alert-info', textContent: 'No hay carreras disponibles todavía.' }));
-    } else {
-      catalog.forEach(career => {
-        const item = document.createElement('div');
-        item.className = 'list-group-item d-flex justify-content-between align-items-center';
-        const label = document.createElement('span');
-        label.textContent = career.name;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn btn-success btn-sm';
-        btn.textContent = 'Anotarme';
-        btn.addEventListener('click', async () => {
-          btn.disabled = true;
-          try{
-            await enrollInCareer(career.code);
-          }catch(e){
-            console.error('Error anotándose a la carrera', e);
-            toastError('No se pudo anotar a la carrera', e);
-            btn.disabled = false;
-          }
-        });
-        item.appendChild(label);
-        item.appendChild(btn);
-        list.appendChild(item);
-      });
-      wrap.appendChild(list);
+    // Mientras se esperaba el catálogo pudo elegirse una carrera (ej. login).
+    if (currentCareer) return;
+    const signedIn = activeStore === apiStore && !!currentUser;
+    renderWelcome(columnsContainer, {
+      careers: catalog,
+      signedIn,
+      userName: signedIn ? (currentUser.name || '') : '',
+      selection: welcomeSelection,
+      onSelectionChange: sel => { welcomeSelection = sel; },
+      mountSignin: el => mountSigninButtons(el),
+      onStart: async sel => {
+        try{
+          await startWithCareers(sel);
+        }catch(e){
+          console.error('Error anotándose a la carrera', e);
+          toastError('No se pudo guardar la carrera', e);
+          throw e;
+        }
+      },
+    });
+  }
+
+  // Anota en las carreras elegidas en la bienvenida (la primera queda como la del
+  // tablero), guarda el año de ingreso y dibuja el tablero. Con sesión, después
+  // ofrece importar del SIU (maybeShowOnboarding).
+  async function startWithCareers({ careers, yearStarted }){
+    if (!careers || !careers.length) return;
+    for (const code of careers) userCareers = await activeStore.enrollCareer(code);
+    if (yearStarted){
+      saveYearStarted(yearStarted);
+      const yearInput = document.getElementById('profile-year-started');
+      if (yearInput) yearInput.value = yearStarted;
     }
-    columnsContainer.appendChild(wrap);
+    welcomeSelection = null;
+    saveCareer(careers[0]);
+    renderFromState();
+    if (activeStore === apiStore && currentUser) writeBootCache(currentStateAsBootstrap());
+    maybeShowOnboarding();
+  }
+
+  // Al iniciar sesión con una cuenta sin carreras (cuenta nueva), se llevan las que
+  // eligió como invitado o en la bienvenida, así no tiene que volver a elegirlas.
+  async function carryGuestCareersToAccount(){
+    if (activeStore !== apiStore || !currentUser || userCareers.length) return;
+    let careers = welcomeSelection && welcomeSelection.careers && welcomeSelection.careers.length
+      ? welcomeSelection.careers
+      : [];
+    if (!careers.length){
+      try{ careers = (await localGuestStore.getUserCareers()).map(c => c.code); }catch(e){ careers = []; }
+    }
+    if (!careers.length) return;
+    const guestYear = getYearStarted();
+    const yearStarted = (welcomeSelection && welcomeSelection.yearStarted)
+      || (lastPreferences && typeof lastPreferences.yearStarted === 'number' ? null : guestYear);
+    // La carrera que el invitado tenía abierta va primero.
+    const saved = getSavedCareer();
+    if (saved && careers.includes(saved)) careers = [saved, ...careers.filter(c => c !== saved)];
+    await startWithCareers({ careers, yearStarted });
   }
 
   function loadPlanData() {
+    // Sin carrera, la barra superior y las estadísticas no tienen nada que mostrar.
+    document.body.classList.toggle('app-welcome', !currentCareer);
     if (!currentCareer) {
       planData = null;
       rawPlanData = null;
       electivasList = [];
       syncSubjectLayoutControls();
       if (columnsContainer) columnsContainer.removeAttribute('aria-busy');
-      try{ renderCareerEnrollmentPrompt(); }catch(e){ console.error('Error mostrando el listado de carreras', e); }
+      try{ renderWelcomeScreen(); }catch(e){ console.error('Error mostrando la bienvenida', e); }
       try{ computeStats([]); }catch(e){}
       return;
     }
@@ -3641,10 +3668,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     initAuth({
       initialUser: activeStore === apiStore ? currentUser : null,
       mockAuthEnabled: !!(fresh && fresh.mockAuthEnabled),
-      onLoginSuccess: async () => {
+      onLoginSuccess: async (user, { justSignedIn = false } = {}) => {
         const synced = await syncFromServer({ forceRender: true });
         if (!synced) throw new TypeError('network_error');
         shareToggleCtl.applyState(lastPreferences);
+        if (justSignedIn){
+          try{ await carryGuestCareersToAccount(); }catch(e){ console.error('Error pasando las carreras del invitado a la cuenta', e); }
+        }
         maybeShowOnboarding();
       },
       onLogout: async () => {
@@ -3770,8 +3800,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Onboarding: la primera vez que alguien inicia sesión sin ninguna materia cargada
   // (en ninguna carrera), se le ofrece importar lo que ya cursó. Se muestra una sola
   // vez por usuario y navegador; después queda el botón en el perfil.
+  // Sin carrera todavía se espera: lo vuelve a llamar startWithCareers.
   function maybeShowOnboarding(){
-    if (activeStore !== apiStore || !currentUser) return;
+    if (activeStore !== apiStore || !currentUser || !currentCareer) return;
     if (Object.keys(enrollmentCache).length > 0) return;
     const key = 'utn.onboardingSeen.' + (currentUser.id ?? currentUser.email ?? 'user');
     try{ if (localStorage.getItem(key) === '1') return; localStorage.setItem(key, '1'); }catch(e){ return; }
