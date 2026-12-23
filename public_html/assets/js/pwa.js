@@ -140,7 +140,7 @@ function scheduleModal() {
   modalScheduled = true;
   setTimeout(() => whenNoModal(() => {
     // Tampoco encima de la bienvenida (todavía no eligió carrera): queda para la próxima.
-    if (document.querySelector('.welcome-career')) return;
+    if (document.querySelector('.welcome')) return;
     showModal(currentMode());
   }), SHOW_DELAY_MS);
 }
