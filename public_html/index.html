@@ -39,6 +39,8 @@
 		<link rel="modulepreload" href="assets/js/bootCache.js">
 		<link rel="modulepreload" href="assets/js/careers.js">
 		<link rel="modulepreload" href="assets/js/evaluationSchemes.js">
+		<link rel="modulepreload" href="assets/js/schemeStructure.js">
+		<link rel="modulepreload" href="assets/js/schemeEditor.js">
 		<link rel="modulepreload" href="assets/js/localGuestStore.js">
 		<link rel="modulepreload" href="assets/js/planner.js">
 		<link rel="modulepreload" href="assets/js/subjectLayouts.js">
@@ -1060,9 +1062,9 @@
 		      <!-- Panel de configuración: esquema de evaluación + año de cursada (oculto por defecto,
 		           se abre desde "Esquema, año y cursada…" del menú ⋯) -->
 		      <div id="subject-settings-panel" class="px-3 pt-3 d-none">
-		        <div class="mb-2">
-		          <label class="form-label small" for="subject-scheme-select">Esquema de evaluación</label>
-		          <select id="subject-scheme-select" class="form-select form-select-sm"></select>
+		        <div class="mb-3" id="subject-scheme-wrap">
+		          <div class="form-label small fw-semibold">Esquema de evaluación</div>
+		          <div id="subject-scheme-editor"></div>
 		        </div>
 		        <div class="mb-2">
 		          <label class="form-label small" for="subject-year-input">Año de cursada</label>

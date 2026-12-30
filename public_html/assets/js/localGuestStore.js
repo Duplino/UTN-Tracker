@@ -19,7 +19,8 @@
 //  - `classSchedule` -> array JSON con el horario semanal (mismo shape que GET /api/class-schedule)
 
 import { computeStatus } from './statusEngine.js';
-import { getEvaluationSchemes, findSchemeByCode } from './evaluationSchemes.js';
+import { getEvaluationSchemes } from './evaluationSchemes.js';
+import { configForCode } from './schemeStructure.js';
 import { getCareers } from './careers.js';
 
 const ENROLLMENT_PREFIX = 'subjectData:';
@@ -78,11 +79,20 @@ function writeRetakes(map) {
   writeJson(RETAKES_KEY, map);
 }
 
+function trimNumbered(map, max) {
+  const out = {};
+  for (const [k, v] of Object.entries(map || {})) {
+    if (Number(k) <= max) out[k] = v;
+  }
+  return out;
+}
+
 async function hydrate(subjectCode, raw) {
   if (!raw) return null;
   const schemes = await getEvaluationSchemes();
-  const scheme = findSchemeByCode(schemes, raw.schemeCode);
-  const config = scheme ? scheme.config : {};
+  // Un código "custom-…" (estructura armada a mano) se interpreta solo, sin
+  // necesidad de que exista en la lista de esquemas del servidor.
+  const config = configForCode(raw.schemeCode, schemes) || {};
   const partials = raw.partials || {};
   const finals = Array.isArray(raw.finals) ? raw.finals : [];
   const checklist = raw.checklist || {};
@@ -226,10 +236,15 @@ export const localGuestStore = {
     };
     if (schemeCode !== undefined && schemeCode !== null && schemeCode !== raw.schemeCode) {
       raw.schemeCode = schemeCode;
-      // Mismo criterio que el backend: cambiar de esquema borra los resultados cargados.
-      raw.partials = {};
-      raw.finals = [];
-      raw.checklist = {};
+      // Mismo criterio que el backend: se conservan las notas y solo se descartan las
+      // de parciales, TP o laboratorios que el esquema nuevo ya no tiene.
+      const config = configForCode(schemeCode, await getEvaluationSchemes()) || {};
+      raw.partials = trimNumbered(raw.partials, config.partials ?? 2);
+      raw.checklist = {
+        ...(raw.checklist || {}),
+        tp: trimNumbered(raw.checklist?.tp, config.tp ?? 0),
+        lab: trimNumbered(raw.checklist?.lab, config.labs ?? 0),
+      };
     }
     if (enrollmentYear !== undefined && enrollmentYear !== null) {
       raw.enrollmentYear = enrollmentYear;

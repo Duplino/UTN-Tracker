@@ -1,11 +1,24 @@
-// Calcula el estado de una inscripción a partir del `config` JSON del
-// evaluation_scheme y de los resultados crudos cargados. Generaliza el
-// algoritmo original (fijo a 2 parciales) a N parciales, con requisitos de
-// TP/laboratorios configurables por ítem y reglas de promoción con
-// "high_count" parcial (caso Paradigmas: sólo K de N parciales necesitan la
-// nota alta, el resto alcanza con la nota de regularización).
+// Calcula el estado de una inscripción a partir de la estructura del esquema
+// (cuántos parciales, TP y laboratorios, y para qué se piden) y de las notas
+// cargadas. Las notas y la regla de promoción son fijas en la UTN, iguales para
+// todas las materias; lo único que cambia de una materia a otra es la estructura
+// (ver schemeStructure.js). Si una cátedra hace algo distinto, está el override.
+//
+// Reglas:
+// - Cada parcial tiene hasta 3 instancias: el original y 2 recuperatorios.
+// - Regulariza: 6 o más en todos los parciales (en cualquier instancia) y los
+//   TP/labs que se piden para regularizar.
+// - Promociona: 8 o más en todos los parciales y los TP/labs que se piden para
+//   promocionar. Como mucho uno de esos 8 puede venir del primer recuperatorio;
+//   un 8 en el segundo recuperatorio no cuenta.
+// - Desaprueba la cursada: algún parcial con las 3 instancias desaprobadas.
+// - Aprueba: final con 6 o más.
 //
 // Espejo de src/Domain/StatusCalculator.php — mantener ambos sincronizados.
+
+export const PASS_NOTE = 6;
+export const PROMOTION_NOTE = 8;
+export const MAX_PROMOTION_RECOVERIES = 1;
 
 export function computeStatus(config, partials, finals, checklist, override) {
   if (override) {
@@ -19,15 +32,8 @@ export function computeStatus(config, partials, finals, checklist, override) {
   }
 
   const partialCount = config.partials ?? 2;
-  const regularizationMinNote = config.regularization?.min_note ?? 6;
-  const approveMinNote = config.approve?.min_note ?? 6;
-  const promotion = config.promotion ?? {};
-  const highNote = promotion.high_note ?? 8;
-  const requiredHighCount = promotion.high_count ?? partialCount;
-  const lowNote = promotion.low_note ?? regularizationMinNote;
-  const maxRecovery = promotion.max_recovery ?? 1;
 
-  const states = {};
+  const states = [];
   let allPartialSlotsEntered = true;
   let hardFail = false;
 
@@ -37,92 +43,50 @@ export function computeStatus(config, partials, finals, checklist, override) {
     const a2 = attempts[2] ?? null;
     const a3 = attempts[3] ?? null;
 
-    const entered = a1 !== null || a2 !== null || a3 !== null;
-    if (!entered) {
+    if (a1 === null && a2 === null && a3 === null) {
       allPartialSlotsEntered = false;
     }
 
     const effective = a3 ?? a2 ?? a1 ?? null;
-    if (a1 !== null && a2 !== null && a3 !== null && effective < 6) {
+    if (a1 !== null && a2 !== null && a3 !== null && effective < PASS_NOTE) {
       hardFail = true;
     }
 
-    states[p] = { first: a1, second: a2, effective };
+    states.push({ first: a1, second: a2, effective });
   }
 
   // Si hay parciales, todos tienen que tener al menos una nota cargada antes
-  // de seguir con el resto de los chequeos.
+  // de seguir con el resto de los chequeos. Sin parciales (libre), hace falta
+  // al menos un final.
   if (partialCount > 0 && !allPartialSlotsEntered) {
     return 'Faltan notas';
   }
-
-  if (partialCount === 0) {
-    allPartialSlotsEntered = false;
-    for (const final of finals) {
-      if (final.grade !== null && final.grade !== undefined) {
-        allPartialSlotsEntered = true;
-        break;
-      }
-    }
-  }
-
-  if (!allPartialSlotsEntered) {
+  if (partialCount === 0 && !finals.some((f) => f.grade !== null && f.grade !== undefined)) {
     return 'Faltan notas';
   }
 
   const checklistOk = makeChecklistGate(config, checklist);
 
-  // Sin parciales no hay nada que regularizar (no es "vacuously true": la
-  // regularización, como la promoción, no existe en un esquema "libre" — solo
-  // el final define el resultado).
-  let allRegularizedByGrades = partialCount > 0;
-  for (const p in states) {
-    const state = states[p];
-    if (state.effective === null || state.effective < regularizationMinNote) {
-      allRegularizedByGrades = false;
-      break;
-    }
-  }
-
-  const highSet = new Set();
-  const recoveryCandidates = [];
-  for (const p in states) {
-    const state = states[p];
-    if (state.first !== null && state.first >= highNote) {
-      highSet.add(p);
-    } else if (state.second !== null && state.second >= highNote) {
-      recoveryCandidates.push(p);
-    }
-  }
-  const usedRecovery = Math.min(recoveryCandidates.length, maxRecovery);
-  for (let i = 0; i < usedRecovery; i++) {
-    highSet.add(recoveryCandidates[i]);
-  }
-  const totalHigh = highSet.size;
-
-  let remainingOk = true;
-  for (const p in states) {
-    if (highSet.has(p)) {
+  // Promocionar es "eximirse del final por buenos parciales": sin parciales
+  // (esquema libre) no hay de qué eximirse.
+  let promotionByGrades = partialCount > 0;
+  let recoveriesUsed = 0;
+  for (const state of states) {
+    if (state.first !== null && state.first >= PROMOTION_NOTE) continue;
+    if (state.second !== null && state.second >= PROMOTION_NOTE) {
+      recoveriesUsed++;
       continue;
     }
-    const state = states[p];
-    if (state.effective === null || state.effective < lowNote) {
-      remainingOk = false;
-      break;
-    }
+    promotionByGrades = false;
   }
+  if (recoveriesUsed > MAX_PROMOTION_RECOVERIES) promotionByGrades = false;
 
-  // partialCount > 0: promocionar es "eximirse del final por buenos
-  // parciales" — sin parciales (esquema "libre") no hay de qué eximirse.
-  const promotionEligible =
-    partialCount > 0 && !hardFail && totalHigh >= requiredHighCount && remainingOk && checklistOk('promotion');
-
-  if (promotionEligible) {
+  if (promotionByGrades && !hardFail && checklistOk('promotion')) {
     return 'Promocionada';
   }
 
   for (const final of finals) {
-    if (final.grade !== null && final.grade !== undefined && final.grade >= approveMinNote) {
+    if (final.grade !== null && final.grade !== undefined && final.grade >= PASS_NOTE) {
       return 'Aprobada';
     }
   }
@@ -131,7 +95,10 @@ export function computeStatus(config, partials, finals, checklist, override) {
     return 'Desaprobada';
   }
 
-  if (allRegularizedByGrades && checklistOk('regularization')) {
+  // Sin parciales no hay nada que regularizar: solo el final define el resultado.
+  const regularizedByGrades =
+    partialCount > 0 && states.every((s) => s.effective !== null && s.effective >= PASS_NOTE);
+  if (regularizedByGrades && checklistOk('regularization')) {
     return 'Regularizada';
   }
 
@@ -163,12 +130,10 @@ function makeChecklistGate(config, checklist) {
 // las notas cargadas hasta ahora. Es lo que la UI usa para ofrecer el recuperatorio
 // opcional ("Puede promocionar") y para la etiqueta de las tarjetas: en vez de una
 // heurística propia, simula sacarse un 10 en ese recuperatorio y le pregunta a
-// computeStatus() si con eso promociona. Así respeta high_count/max_recovery/low_note
-// de cada esquema. Los TP/labs se dan por cumplidos (todavía se pueden entregar).
+// computeStatus() si con eso promociona. Los TP/labs se dan por cumplidos (todavía se pueden entregar).
 // Solo del lado JS: el backend no calcula sugerencias.
 export function promotionRecoveryCandidates(config, partials) {
   const partialCount = config.partials ?? 2;
-  const highNote = config.promotion?.high_note ?? 8;
   const out = [];
   if (partialCount === 0) return out;
 
@@ -179,7 +144,7 @@ export function promotionRecoveryCandidates(config, partials) {
     const attempts = partials[p] ?? {};
     const a1 = attempts[1] ?? null;
     const a2 = attempts[2] ?? null;
-    if (a1 === null || a1 >= highNote || a2 !== null) continue;
+    if (a1 === null || a1 >= PROMOTION_NOTE || a2 !== null) continue;
     const hypothetical = { ...partials, [p]: { 1: a1, 2: 10 } };
     if (computeStatus(config, hypothetical, [], fullChecklist(config), null) === 'Promocionada') {
       out.push(p);

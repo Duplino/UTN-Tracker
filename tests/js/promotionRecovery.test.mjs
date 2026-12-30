@@ -8,7 +8,7 @@ import { promotionRecoveryCandidates } from '../../public_html/assets/js/statusE
 const cases = JSON.parse(readFileSync(new URL('../fixtures/status-cases.json', import.meta.url), 'utf8'));
 const configOf = (scheme) => cases.find((c) => c.scheme === scheme).config;
 const twoPartials = configOf('2-partials');
-const paradigmas = configOf('paradigmas');
+const threePartials = configOf('3-partials');
 
 test('un 6 con el otro parcial sin cargar no sugiere recuperatorio', () => {
   assert.deepEqual(promotionRecoveryCandidates(twoPartials, { 1: { 1: 6 } }), []);
@@ -38,12 +38,12 @@ test('8 y 8: ya promociona, no sugiere nada', () => {
   assert.deepEqual(promotionRecoveryCandidates(twoPartials, { 1: { 1: 8 }, 2: { 1: 9 } }), []);
 });
 
-test('paradigmas 8 7 7: cualquiera de los dos 7 puede promocionar', () => {
-  assert.deepEqual(promotionRecoveryCandidates(paradigmas, { 1: { 1: 8 }, 2: { 1: 7 }, 3: { 1: 7 } }), [2, 3]);
+test('3 parciales 8 9 7: ofrece recuperar el 7', () => {
+  assert.deepEqual(promotionRecoveryCandidates(threePartials, { 1: { 1: 8 }, 2: { 1: 9 }, 3: { 1: 7 } }), [3]);
 });
 
-test('paradigmas 7 7 7: harían falta dos recuperatorios', () => {
-  assert.deepEqual(promotionRecoveryCandidates(paradigmas, { 1: { 1: 7 }, 2: { 1: 7 }, 3: { 1: 7 } }), []);
+test('3 parciales 8 7 7: harían falta dos recuperatorios', () => {
+  assert.deepEqual(promotionRecoveryCandidates(threePartials, { 1: { 1: 8 }, 2: { 1: 7 }, 3: { 1: 7 } }), []);
 });
 
 test('TP para promoción sin entregar todavía: igual se ofrece', () => {

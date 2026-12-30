@@ -1,6 +1,8 @@
 import { api, writeState, whenWritesIdle } from './apiClient.js';
 import { computeStatus, promotionRecoveryCandidates } from './statusEngine.js';
 import { getEvaluationSchemes } from './evaluationSchemes.js';
+import { mountSchemeEditor } from './schemeEditor.js';
+import { schemeCodeFor, structureOf, sameStructure, DEFAULT_STRUCTURE } from './schemeStructure.js';
 import { getCareers, getCareerCurriculum } from './careers.js';
 import { localGuestStore } from './localGuestStore.js';
 import { apiStore } from './apiStore.js';
@@ -1336,16 +1338,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     wrap.style.minHeight = '180px';
     wrap.style.gap = '12px';
 
-    if (schemes.length > 1){
+    // La PPS no tiene nada que elegir; el resto arma la estructura de su cursada
+    // (parciales, TP y laboratorios), que arranca en 2 parciales.
+    let startEditor = null;
+    if (!isPps){
       const pickerWrap = document.createElement('div');
-      pickerWrap.className = 'mb-2';
-      pickerWrap.style.minWidth = '240px';
+      pickerWrap.className = 'mb-2 w-100';
+      pickerWrap.style.maxWidth = '340px';
       pickerWrap.innerHTML = `
-        <label class="form-label small" for="subject-start-scheme">Esquema de evaluación</label>
-        <select id="subject-start-scheme" class="form-select form-select-sm">
-          ${schemes.map(s => `<option value="${escapeHtml(s.code)}">${escapeHtml(s.name)}</option>`).join('')}
-        </select>`;
+        <div class="fw-semibold mb-1">¿Cómo se evalúa la cursada?</div>
+        <div class="small text-body-secondary mb-3">Si no estás seguro, dejalo así: lo podés cambiar después desde el menú ⋯ de la materia.</div>
+        <div id="subject-start-scheme"></div>`;
       wrap.appendChild(pickerWrap);
+      startEditor = mountSchemeEditor(pickerWrap.querySelector('#subject-start-scheme'), {
+        structure: DEFAULT_STRUCTURE,
+        idPrefix: 'start-scheme',
+      });
     }
 
     const btn = document.createElement('button');
@@ -1359,9 +1367,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     btn.addEventListener('click', async () => {
       let prevAvailable = [];
       try{ prevAvailable = getAvailableSubjectCodes(); }catch(e){}
-      const select = document.getElementById('subject-start-scheme');
-      const defaultScheme = schemes.find(s => s.code === '2-partials') || schemes[0];
-      const schemeCode = select ? select.value : (defaultScheme ? defaultScheme.code : null);
+      const schemeCode = startEditor
+        ? schemeCodeFor(startEditor.getStructure(), allSchemes)
+        : (schemes[0] ? schemes[0].code : null);
       if (!schemeCode){ toastError('No hay esquemas de evaluación configurados'); return; }
       setBusy(btn, true);
       let hydrated;
@@ -2078,7 +2086,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   function bindSubjectSettingsPanel(code, stored){
     const toggleBtn = document.getElementById('subject-settings-toggle');
     const panel = document.getElementById('subject-settings-panel');
-    const schemeSelect = document.getElementById('subject-scheme-select');
+    const schemeWrap = document.getElementById('subject-scheme-wrap');
+    const schemeEditorEl = document.getElementById('subject-scheme-editor');
     const yearInput = document.getElementById('subject-year-input');
     const cursadaInput = document.getElementById('subject-cursada-input');
     const applyBtn = document.getElementById('subject-settings-apply');
@@ -2094,7 +2103,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       openBtn.parentNode.replaceChild(newOpen, openBtn);
       newOpen.addEventListener('click', () => {
         panel.classList.remove('d-none');
-        try{ const sel = document.getElementById('subject-scheme-select'); if (sel) sel.focus(); }catch(e){}
+        try{ const first = panel.querySelector('input, button, select'); if (first) first.focus(); }catch(e){}
       });
     }
     if (cancelBtn){
@@ -2103,11 +2112,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       newCancel.addEventListener('click', () => panel.classList.add('d-none'));
     }
 
+    // La PPS no tiene esquema que configurar; el resto edita la estructura de la
+    // cursada (parciales, TP y laboratorios).
     const isPpsSubject = subjectKind(currentCard) === 'pps';
-    const schemes = (schemesCache.length ? schemesCache : []).filter(s => isPpsSubject ? isPpsScheme(s) : !isPpsScheme(s));
-    if (schemeSelect){
-      schemeSelect.innerHTML = schemes.map(s => `<option value="${escapeHtml(s.code)}">${escapeHtml(s.name)}</option>`).join('');
-      schemeSelect.value = stored.schemeCode || '';
+    const currentStructure = structureOf(stored.schemeConfig || {});
+    let schemeEditor = null;
+    if (schemeWrap) schemeWrap.classList.toggle('d-none', isPpsSubject);
+    if (schemeEditorEl && !isPpsSubject){
+      schemeEditor = mountSchemeEditor(schemeEditorEl, { structure: currentStructure, idPrefix: 'settings-scheme' });
     }
     if (yearInput) yearInput.value = stored.enrollmentYear || new Date().getFullYear();
     // "Cursada I" == recursedCount 0: se muestra/edita en base 1 para que coincida
@@ -2119,19 +2131,24 @@ document.addEventListener('DOMContentLoaded', async () => {
       const newApply = applyBtn.cloneNode(true);
       applyBtn.parentNode.replaceChild(newApply, applyBtn);
       newApply.addEventListener('click', async () => {
-        const newSchemeCode = schemeSelect ? schemeSelect.value : stored.schemeCode;
+        const newStructure = schemeEditor ? schemeEditor.getStructure() : currentStructure;
+        const schemeChanged = !!schemeEditor && !sameStructure(newStructure, currentStructure);
+        const newSchemeCode = schemeChanged ? schemeCodeFor(newStructure, schemesCache) : stored.schemeCode;
         const newYear = yearInput ? parseInt(yearInput.value, 10) : stored.enrollmentYear;
         const newCursadaNumber = cursadaInput ? parseInt(cursadaInput.value, 10) : currentCursadaNumber;
-        const schemeChanged = newSchemeCode && newSchemeCode !== stored.schemeCode;
         const cursadaChanged = Number.isFinite(newCursadaNumber) && newCursadaNumber !== currentCursadaNumber;
         if (schemeChanged){
-          const proceed = await confirmDialog({
-            title: '¿Cambiar el esquema de evaluación?',
-            message: 'Se van a borrar las notas ya cargadas para esta materia.',
-            confirmText: 'Cambiar esquema',
-            danger: true,
-          });
-          if (!proceed) return;
+          // Las notas se conservan; solo se pierden las de lo que el esquema nuevo ya no tiene.
+          const lost = lostResultsOnSchemeChange(stored, newStructure);
+          if (lost.length){
+            const proceed = await confirmDialog({
+              title: '¿Cambiar el esquema de evaluación?',
+              message: `Se van a borrar ${lost.join(' y ')}. El resto de las notas se conserva.`,
+              confirmText: 'Cambiar esquema',
+              danger: true,
+            });
+            if (!proceed) return;
+          }
         }
         setBusy(newApply, true);
         try{
@@ -2183,6 +2200,24 @@ document.addEventListener('DOMContentLoaded', async () => {
         try{ await doUnenroll(code); }finally{ setBusy(newUnenroll, false); }
       });
     }
+  }
+
+  // Qué notas cargadas se pierden al pasar a `structure` (parciales, TP o labs que el
+  // esquema nuevo ya no tiene), en castellano para el diálogo de confirmación.
+  function lostResultsOnSchemeChange(stored, structure){
+    const out = [];
+    const hasValue = (v) => v !== null && v !== undefined && v !== false && v !== '';
+    const lostPartials = Object.keys(stored.partials || {})
+      .map(Number)
+      .filter(p => p > structure.partials && Object.values(stored.partials[p] || {}).some(hasValue))
+      .sort((a, b) => a - b);
+    if (lostPartials.length === 1) out.push(`las notas del parcial ${lostPartials[0]}`);
+    else if (lostPartials.length > 1) out.push(`las notas de los parciales ${lostPartials.join(', ')}`);
+    const lostTp = Object.entries(stored.checklist?.tp || {}).some(([n, v]) => Number(n) > structure.tp && v);
+    const lostLabs = Object.entries(stored.checklist?.lab || {}).some(([n, v]) => Number(n) > structure.labs && v);
+    if (lostTp) out.push('TP marcados como aprobados');
+    if (lostLabs) out.push('laboratorios marcados como aprobados');
+    return out;
   }
 
   // Acción de "recursar": confirma, llama al backend, refresca tarjeta/stats/tablero

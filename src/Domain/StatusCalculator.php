@@ -5,17 +5,30 @@ declare(strict_types=1);
 namespace App\Domain;
 
 /**
- * Calcula el estado de una inscripción a partir del `config` JSON del
- * evaluation_scheme y de los resultados crudos cargados. Generaliza el
- * algoritmo original (fijo a 2 parciales) a N parciales, con requisitos de
- * TP/laboratorios configurables por ítem y reglas de promoción con
- * "high_count" parcial (caso Paradigmas: sólo K de N parciales necesitan la
- * nota alta, el resto alcanza con la nota de regularización).
+ * Calcula el estado de una inscripción a partir de la estructura del esquema
+ * (cuántos parciales, TP y laboratorios, y para qué se piden) y de las notas
+ * cargadas. Las notas y la regla de promoción son fijas en la UTN, iguales para
+ * todas las materias; lo único que cambia de una materia a otra es la estructura
+ * (ver SchemeStructure). Si una cátedra hace algo distinto, está el override.
+ *
+ * Reglas:
+ * - Cada parcial tiene hasta 3 instancias: el original y 2 recuperatorios.
+ * - Regulariza: 6 o más en todos los parciales (en cualquier instancia) y los
+ *   TP/labs que se piden para regularizar.
+ * - Promociona: 8 o más en todos los parciales y los TP/labs que se piden para
+ *   promocionar. Como mucho uno de esos 8 puede venir del primer recuperatorio;
+ *   un 8 en el segundo recuperatorio no cuenta.
+ * - Desaprueba la cursada: algún parcial con las 3 instancias desaprobadas.
+ * - Aprueba: final con 6 o más.
  *
  * Espejo de assets/js/statusEngine.js — mantener ambos sincronizados.
  */
 final class StatusCalculator
 {
+    public const PASS_NOTE = 6;
+    public const PROMOTION_NOTE = 8;
+    public const MAX_PROMOTION_RECOVERIES = 1;
+
     public static function compute(array $config, array $partials, array $finals, array $checklist, ?string $override): string
     {
         if ($override) {
@@ -29,13 +42,6 @@ final class StatusCalculator
         }
 
         $partialCount = (int) ($config['partials'] ?? 2);
-        $regularizationMinNote = (int) ($config['regularization']['min_note'] ?? 6);
-        $approveMinNote = (int) ($config['approve']['min_note'] ?? 6);
-        $promotion = $config['promotion'] ?? [];
-        $highNote = (int) ($promotion['high_note'] ?? 8);
-        $requiredHighCount = $promotion['high_count'] ?? $partialCount;
-        $lowNote = $promotion['low_note'] ?? $regularizationMinNote;
-        $maxRecovery = (int) ($promotion['max_recovery'] ?? 1);
 
         $states = [];
         $allPartialSlotsEntered = true;
@@ -47,93 +53,64 @@ final class StatusCalculator
             $a2 = $attempts[2] ?? null;
             $a3 = $attempts[3] ?? null;
 
-            $entered = $a1 !== null || $a2 !== null || $a3 !== null;
-            if (!$entered) {
+            if ($a1 === null && $a2 === null && $a3 === null) {
                 $allPartialSlotsEntered = false;
             }
 
             $effective = $a3 ?? $a2 ?? $a1;
-            if ($a1 !== null && $a2 !== null && $a3 !== null && $effective < 6) {
+            if ($a1 !== null && $a2 !== null && $a3 !== null && $effective < self::PASS_NOTE) {
                 $hardFail = true;
             }
 
-            $states[$p] = ['first' => $a1, 'second' => $a2, 'effective' => $effective];
+            $states[] = ['first' => $a1, 'second' => $a2, 'effective' => $effective];
         }
 
-        // Si hay parciales, todos tienen que tener al menos una nota cargada
-        // antes de seguir con el resto de los chequeos.
+        // Si hay parciales, todos tienen que tener al menos una nota cargada antes
+        // de seguir con el resto de los chequeos. Sin parciales (libre), hace falta
+        // al menos un final.
         if ($partialCount > 0 && !$allPartialSlotsEntered) {
             return 'Faltan notas';
         }
-
         if ($partialCount === 0) {
-            $allPartialSlotsEntered = false;
+            $anyFinal = false;
             foreach ($finals as $final) {
                 if (($final['grade'] ?? null) !== null) {
-                    $allPartialSlotsEntered = true;
+                    $anyFinal = true;
                     break;
                 }
             }
-        }
-
-        if (!$allPartialSlotsEntered) {
-            return 'Faltan notas';
+            if (!$anyFinal) {
+                return 'Faltan notas';
+            }
         }
 
         $checklistOk = self::checklistGate($config, $checklist);
 
-        // Sin parciales no hay nada que regularizar (no es "vacuously true": es
-        // que la regularización, como la promoción, no existe en un esquema
-        // "libre" — solo el final define el resultado).
-        $allRegularizedByGrades = $partialCount > 0;
+        // Promocionar es "eximirse del final por buenos parciales": sin parciales
+        // (esquema libre) no hay de qué eximirse.
+        $promotionByGrades = $partialCount > 0;
+        $recoveriesUsed = 0;
         foreach ($states as $state) {
-            if ($state['effective'] === null || $state['effective'] < $regularizationMinNote) {
-                $allRegularizedByGrades = false;
-                break;
-            }
-        }
-
-        $highSet = [];
-        $recoveryCandidates = [];
-        foreach ($states as $p => $state) {
-            if ($state['first'] !== null && $state['first'] >= $highNote) {
-                $highSet[$p] = true;
-            } elseif ($state['second'] !== null && $state['second'] >= $highNote) {
-                $recoveryCandidates[] = $p;
-            }
-        }
-        $usedRecovery = min(count($recoveryCandidates), $maxRecovery);
-        for ($i = 0; $i < $usedRecovery; $i++) {
-            $highSet[$recoveryCandidates[$i]] = true;
-        }
-        $totalHigh = count($highSet);
-
-        $remainingOk = true;
-        foreach ($states as $p => $state) {
-            if (isset($highSet[$p])) {
+            if ($state['first'] !== null && $state['first'] >= self::PROMOTION_NOTE) {
                 continue;
             }
-            if ($state['effective'] === null || $state['effective'] < $lowNote) {
-                $remainingOk = false;
-                break;
+            if ($state['second'] !== null && $state['second'] >= self::PROMOTION_NOTE) {
+                $recoveriesUsed++;
+                continue;
             }
+            $promotionByGrades = false;
+        }
+        if ($recoveriesUsed > self::MAX_PROMOTION_RECOVERIES) {
+            $promotionByGrades = false;
         }
 
-        // partialCount > 0: promocionar es "eximirse del final por buenos
-        // parciales" — sin parciales (esquema "libre") no hay de qué eximirse.
-        $promotionEligible = $partialCount > 0
-            && !$hardFail
-            && $totalHigh >= $requiredHighCount
-            && $remainingOk
-            && $checklistOk('promotion');
-
-        if ($promotionEligible) {
+        if ($promotionByGrades && !$hardFail && $checklistOk('promotion')) {
             return 'Promocionada';
         }
 
         foreach ($finals as $final) {
             $grade = $final['grade'] ?? null;
-            if ($grade !== null && $grade >= $approveMinNote) {
+            if ($grade !== null && $grade >= self::PASS_NOTE) {
                 return 'Aprobada';
             }
         }
@@ -142,7 +119,15 @@ final class StatusCalculator
             return 'Desaprobada';
         }
 
-        if ($allRegularizedByGrades && $checklistOk('regularization')) {
+        // Sin parciales no hay nada que regularizar: solo el final define el resultado.
+        $regularizedByGrades = $partialCount > 0;
+        foreach ($states as $state) {
+            if ($state['effective'] === null || $state['effective'] < self::PASS_NOTE) {
+                $regularizedByGrades = false;
+                break;
+            }
+        }
+        if ($regularizedByGrades && $checklistOk('regularization')) {
             return 'Regularizada';
         }
 

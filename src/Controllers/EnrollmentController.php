@@ -36,7 +36,7 @@ final class EnrollmentController
         }
 
         $schemes = new EvaluationSchemeRepository($this->pdo);
-        $scheme = $schemes->findByCode($schemeCode);
+        $scheme = $schemes->resolve($schemeCode);
         if (!$scheme) {
             Response::error('unknown_scheme', 422);
         }
@@ -63,19 +63,18 @@ final class EnrollmentController
             Response::error('not_found', 404);
         }
 
-        $schemeId = null;
+        $scheme = null;
         $schemeCode = $request->input('schemeCode');
         if ($schemeCode !== null) {
             $schemes = new EvaluationSchemeRepository($this->pdo);
-            $scheme = $schemes->findByCode((string) $schemeCode);
+            $scheme = $schemes->resolve((string) $schemeCode);
             if (!$scheme) {
                 Response::error('unknown_scheme', 422);
             }
-            $schemeId = (int) $scheme['id'];
         }
 
         $year = $request->input('enrollmentYear');
-        $repo->updateSchemeAndYear((int) $enrollment['id'], $schemeId, $year !== null ? (int) $year : null);
+        $repo->updateSchemeAndYear((int) $enrollment['id'], $scheme, $year !== null ? (int) $year : null);
 
         Response::json($repo->findHydrated((int) $user['id'], $params['subjectCode']));
     }
