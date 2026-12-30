@@ -1195,7 +1195,7 @@
     "expected": "Promocionada"
   },
   {
-    "name": "labs incompletos",
+    "name": "labs incompletos: regulariza pero no promociona",
     "scheme": "physics-labs",
     "config": {
       "partials": 2,
@@ -1203,7 +1203,6 @@
       "labs": 4,
       "tp_required_for": [],
       "labs_required_for": [
-        "regularization",
         "promotion"
       ],
       "promotion": {
@@ -1236,7 +1235,7 @@
       }
     },
     "override": null,
-    "expected": "No regularizada"
+    "expected": "Regularizada"
   },
   {
     "name": "labs completos",
@@ -1247,7 +1246,6 @@
       "labs": 4,
       "tp_required_for": [],
       "labs_required_for": [
-        "regularization",
         "promotion"
       ],
       "promotion": {

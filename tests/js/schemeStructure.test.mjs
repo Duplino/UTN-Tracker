@@ -30,8 +30,8 @@ test('código canónico: ida y vuelta', () => {
   for (const s of [
     { partials: 0 },
     { partials: 1, tp: 1 },
-    { partials: 2, tp: 3, tpFor: 'promotion', labs: 4, labsFor: 'both' },
-    { partials: 3, labs: 10, labsFor: 'promotion' },
+    { partials: 2, tp: 3, tpFor: 'promotion', labs: 4 },
+    { partials: 3, labs: 10 },
   ]) {
     const code = customCode(s);
     assert.deepEqual(structureFromCode(code), normalizeStructure(s), code);
@@ -40,13 +40,13 @@ test('código canónico: ida y vuelta', () => {
 });
 
 test('códigos no canónicos o fuera de rango no se aceptan', () => {
-  for (const code of ['custom-p4-tp0-lab0', 'custom-p2-tp0r-lab0', 'custom-p2-tp1-lab0', 'custom-p2-tp01r-lab0', 'custom-p0-tp1r-lab0', 'custom-p2-tp11r-lab0', '2-partials', '']) {
+  for (const code of ['custom-p4-tp0-lab0', 'custom-p2-tp0r-lab0', 'custom-p2-tp1-lab0', 'custom-p2-tp01r-lab0', 'custom-p0-tp1r-lab0', 'custom-p2-tp11r-lab0', 'custom-p2-tp0-lab4p', '2-partials', '']) {
     assert.equal(structureFromCode(code), null, code);
   }
 });
 
 test('libre no tiene TP ni laboratorios', () => {
-  assert.deepEqual(normalizeStructure({ partials: 0, tp: 2, labs: 1 }), { partials: 0, tp: 0, tpFor: 'both', labs: 0, labsFor: 'both' });
+  assert.deepEqual(normalizeStructure({ partials: 0, tp: 2, labs: 1 }), { partials: 0, tp: 0, tpFor: 'both', labs: 0 });
 });
 
 test('descripción sin notas', () => {

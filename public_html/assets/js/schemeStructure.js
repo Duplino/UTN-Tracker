@@ -1,10 +1,11 @@
 // Estructura de un esquema de evaluación: lo único que cambia de una materia a
 // otra (las notas y la regla de promoción son fijas, ver statusEngine.js).
 //
-//   { partials: 0..3, tp: 0..10, tpFor, labs: 0..10, labsFor }
+//   { partials: 0..3, tp: 0..10, tpFor, labs: 0..10 }
 //
-// tpFor / labsFor: 'both' (se piden para regularizar y para promocionar) o
-// 'promotion' (solo para promocionar).
+// tpFor: 'both' (los TP se piden para regularizar y para promocionar) o
+// 'promotion' (solo para promocionar). Los laboratorios se piden siempre solo
+// para promocionar, así que no tienen opción.
 //
 // Los esquemas precargados (2-partials, physics-labs, …) siguen existiendo con su
 // código. Cuando el alumno arma una estructura que no coincide con ninguno, el
@@ -16,9 +17,9 @@
 
 export const MAX_PARTIALS = 3;
 export const MAX_ITEMS = 10;
-export const DEFAULT_STRUCTURE = Object.freeze({ partials: 2, tp: 0, tpFor: 'both', labs: 0, labsFor: 'both' });
+export const DEFAULT_STRUCTURE = Object.freeze({ partials: 2, tp: 0, tpFor: 'both', labs: 0 });
 
-const CUSTOM_CODE_RE = /^custom-p(\d)-tp(\d{1,2})([rp]?)-lab(\d{1,2})([rp]?)$/;
+const CUSTOM_CODE_RE = /^custom-p(\d)-tp(\d{1,2})([rp]?)-lab(\d{1,2})$/;
 
 function clampInt(value, min, max, fallback) {
   const n = Number.parseInt(value, 10);
@@ -36,7 +37,6 @@ export function normalizeStructure(s = {}) {
     tp,
     tpFor: tp > 0 && s.tpFor === 'promotion' ? 'promotion' : 'both',
     labs,
-    labsFor: labs > 0 && s.labsFor === 'promotion' ? 'promotion' : 'both',
   };
 }
 
@@ -50,7 +50,6 @@ export function structureOf(config = {}) {
     tp: config.tp ?? 0,
     tpFor: forOf(config.tp_required_for),
     labs: config.labs ?? 0,
-    labsFor: forOf(config.labs_required_for),
   });
 }
 
@@ -61,20 +60,20 @@ export function configFromStructure(structure) {
     tp: s.tp,
     labs: s.labs,
     tp_required_for: s.tp > 0 ? requiredFor(s.tpFor) : [],
-    labs_required_for: s.labs > 0 ? requiredFor(s.labsFor) : [],
+    labs_required_for: s.labs > 0 ? ['promotion'] : [],
   };
 }
 
 export function sameStructure(a, b) {
   const x = normalizeStructure(a);
   const y = normalizeStructure(b);
-  return x.partials === y.partials && x.tp === y.tp && x.tpFor === y.tpFor && x.labs === y.labs && x.labsFor === y.labsFor;
+  return x.partials === y.partials && x.tp === y.tp && x.tpFor === y.tpFor && x.labs === y.labs;
 }
 
 export function customCode(structure) {
   const s = normalizeStructure(structure);
   const letter = (count, forValue) => (count > 0 ? (forValue === 'promotion' ? 'p' : 'r') : '');
-  return `custom-p${s.partials}-tp${s.tp}${letter(s.tp, s.tpFor)}-lab${s.labs}${letter(s.labs, s.labsFor)}`;
+  return `custom-p${s.partials}-tp${s.tp}${letter(s.tp, s.tpFor)}-lab${s.labs}`;
 }
 
 // Estructura de un código "custom-…", o null si no es uno válido y canónico.
@@ -86,19 +85,22 @@ export function structureFromCode(code) {
     tp: m[2],
     tpFor: m[3] === 'p' ? 'promotion' : 'both',
     labs: m[4],
-    labsFor: m[5] === 'p' ? 'promotion' : 'both',
   });
   return customCode(structure) === code ? structure : null;
 }
 
 const isPps = (scheme) => scheme?.config?.kind === 'pps';
+// Esquemas que siguen en la base hasta la limpieza de la etapa 2 (ver migración
+// 0029), pero que ya no se ofrecen.
+const DEPRECATED_CODES = ['paradigmas'];
 
 // Código con el que se guarda una estructura: el del esquema precargado que la
 // tenga (así no se multiplican filas iguales) o, si no hay, el código canónico.
 export function schemeCodeFor(structure, schemes = []) {
-  const preset = (schemes || []).find((s) => !isPps(s) && !String(s.code).startsWith('custom-') && sameStructure(structureOf(s.config), structure));
+  const usable = (schemes || []).filter((s) => !isPps(s) && !DEPRECATED_CODES.includes(s.code));
+  const preset = usable.find((s) => !String(s.code).startsWith('custom-') && sameStructure(structureOf(s.config), structure));
   if (preset) return preset.code;
-  const custom = (schemes || []).find((s) => !isPps(s) && sameStructure(structureOf(s.config), structure));
+  const custom = usable.find((s) => sameStructure(structureOf(s.config), structure));
   return custom ? custom.code : customCode(structure);
 }
 
@@ -120,6 +122,6 @@ export function describeStructure(structure) {
   if (s.partials === 0) return 'Libre (solo final)';
   const parts = [plural(s.partials, 'parcial', 'parciales')];
   if (s.tp > 0) parts.push(plural(s.tp, 'TP', 'TP') + (s.tpFor === 'promotion' ? ' (solo para promocionar)' : ''));
-  if (s.labs > 0) parts.push(plural(s.labs, 'laboratorio', 'laboratorios') + (s.labsFor === 'promotion' ? ' (solo para promocionar)' : ''));
+  if (s.labs > 0) parts.push(plural(s.labs, 'laboratorio', 'laboratorios'));
   return parts.join(' + ');
 }

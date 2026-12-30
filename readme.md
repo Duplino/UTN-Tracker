@@ -10,9 +10,9 @@ La aplicación está disponible en **[utntracker.com.ar](https://utntracker.com.
 
 - Bienvenida para quien entra por primera vez: elige sus carreras (una o más) y su año de ingreso, y ve qué gana con una cuenta y que al crearla acepta los términos. Nadie arranca en una carrera que no eligió; lo elegido como invitado pasa a la cuenta nueva al iniciar sesión.
 - Tablero por módulos/años con las materias de la carrera y sus correlativas.
-- Carga de parciales (con recuperatorios), finales y checklist de TPs/labs, según el esquema de evaluación de cada materia. El alumno arma el esquema con la estructura de su cursada (0 a 3 parciales, cuántos TP y laboratorios, y si se piden para regularizar o solo para promocionar); las notas son fijas para todas las materias:
+- Carga de parciales (con recuperatorios), finales y checklist de TPs/labs, según el esquema de evaluación de cada materia. El alumno arma el esquema con la estructura de su cursada (0 a 3 parciales, cuántos TP y si se piden para regularizar o solo para promocionar, y cuántos laboratorios, que se piden siempre solo para promocionar); las notas son fijas para todas las materias:
   - Cada parcial tiene hasta 3 instancias: el original y 2 recuperatorios.
-  - Regulariza con 6 o más en todos los parciales (en cualquier instancia) y los TP/labs que se piden para regularizar.
+  - Regulariza con 6 o más en todos los parciales (en cualquier instancia) y los TP que se piden para regularizar.
   - Promociona con 8 o más en todos los parciales y los TP/labs que se piden para promocionar. Como mucho uno de esos 8 puede venir del primer recuperatorio; un 8 en el segundo recuperatorio no cuenta.
   - Desaprueba la cursada si algún parcial tiene las 3 instancias desaprobadas, y aprueba con un final de 6 o más.
 - Cálculo automático del estado de cada materia, con opción de forzarlo manualmente.

@@ -8,10 +8,11 @@ namespace App\Domain;
  * Estructura de un esquema de evaluación: lo único que cambia de una materia a
  * otra (las notas y la regla de promoción son fijas, ver StatusCalculator).
  *
- *   ['partials' => 0..3, 'tp' => 0..10, 'tpFor' => ..., 'labs' => 0..10, 'labsFor' => ...]
+ *   ['partials' => 0..3, 'tp' => 0..10, 'tpFor' => ..., 'labs' => 0..10]
  *
- * tpFor / labsFor: 'both' (para regularizar y promocionar) o 'promotion' (solo
- * para promocionar). Una estructura que no coincide con ningún esquema precargado
+ * tpFor: 'both' (los TP se piden para regularizar y promocionar) o 'promotion'
+ * (solo para promocionar). Los laboratorios se piden siempre solo para
+ * promocionar, así que no tienen opción. Una estructura que no coincide con ningún esquema precargado
  * se guarda con un código canónico que la describe ("custom-p3-tp2p-lab0").
  *
  * Espejo de assets/js/schemeStructure.js — mantener ambos sincronizados.
@@ -31,7 +32,6 @@ final class SchemeStructure
             'tp' => $tp,
             'tpFor' => $tp > 0 && ($s['tpFor'] ?? null) === 'promotion' ? 'promotion' : 'both',
             'labs' => $labs,
-            'labsFor' => $labs > 0 && ($s['labsFor'] ?? null) === 'promotion' ? 'promotion' : 'both',
         ];
     }
 
@@ -43,7 +43,6 @@ final class SchemeStructure
             'tp' => $config['tp'] ?? 0,
             'tpFor' => $forOf($config['tp_required_for'] ?? []),
             'labs' => $config['labs'] ?? 0,
-            'labsFor' => $forOf($config['labs_required_for'] ?? []),
         ]);
     }
 
@@ -56,7 +55,7 @@ final class SchemeStructure
             'tp' => $s['tp'],
             'labs' => $s['labs'],
             'tp_required_for' => $s['tp'] > 0 ? $requiredFor($s['tpFor']) : [],
-            'labs_required_for' => $s['labs'] > 0 ? $requiredFor($s['labsFor']) : [],
+            'labs_required_for' => $s['labs'] > 0 ? ['promotion'] : [],
         ];
     }
 
@@ -65,19 +64,18 @@ final class SchemeStructure
         $s = self::normalize($structure);
         $letter = static fn(int $count, string $for): string => $count > 0 ? ($for === 'promotion' ? 'p' : 'r') : '';
         return sprintf(
-            'custom-p%d-tp%d%s-lab%d%s',
+            'custom-p%d-tp%d%s-lab%d',
             $s['partials'],
             $s['tp'],
             $letter($s['tp'], $s['tpFor']),
-            $s['labs'],
-            $letter($s['labs'], $s['labsFor'])
+            $s['labs']
         );
     }
 
     /** Estructura de un código "custom-…", o null si no es válido y canónico. */
     public static function fromCode(string $code): ?array
     {
-        if (!preg_match('/^custom-p(\d)-tp(\d{1,2})([rp]?)-lab(\d{1,2})([rp]?)$/', $code, $m)) {
+        if (!preg_match('/^custom-p(\d)-tp(\d{1,2})([rp]?)-lab(\d{1,2})$/', $code, $m)) {
             return null;
         }
         $structure = self::normalize([
@@ -85,7 +83,6 @@ final class SchemeStructure
             'tp' => $m[2],
             'tpFor' => $m[3] === 'p' ? 'promotion' : 'both',
             'labs' => $m[4],
-            'labsFor' => $m[5] === 'p' ? 'promotion' : 'both',
         ]);
         return self::customCode($structure) === $code ? $structure : null;
     }
@@ -103,7 +100,7 @@ final class SchemeStructure
             $parts[] = $plural($s['tp'], 'TP', 'TP') . ($s['tpFor'] === 'promotion' ? ' (solo para promocionar)' : '');
         }
         if ($s['labs'] > 0) {
-            $parts[] = $plural($s['labs'], 'laboratorio', 'laboratorios') . ($s['labsFor'] === 'promotion' ? ' (solo para promocionar)' : '');
+            $parts[] = $plural($s['labs'], 'laboratorio', 'laboratorios');
         }
         return implode(' + ', $parts);
     }

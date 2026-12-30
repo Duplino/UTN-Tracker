@@ -15,8 +15,8 @@ final class SchemeStructureTest extends TestCase
         foreach ([
             ['partials' => 0],
             ['partials' => 1, 'tp' => 1],
-            ['partials' => 2, 'tp' => 3, 'tpFor' => 'promotion', 'labs' => 4, 'labsFor' => 'both'],
-            ['partials' => 3, 'labs' => 10, 'labsFor' => 'promotion'],
+            ['partials' => 2, 'tp' => 3, 'tpFor' => 'promotion', 'labs' => 4],
+            ['partials' => 3, 'labs' => 10],
         ] as $s) {
             $code = SchemeStructure::customCode($s);
             $this->assertSame(SchemeStructure::normalize($s), SchemeStructure::fromCode($code), $code);
@@ -35,7 +35,7 @@ final class SchemeStructureTest extends TestCase
 
     public function testRejectsInvalidCodes(): void
     {
-        foreach (['custom-p4-tp0-lab0', 'custom-p2-tp0r-lab0', 'custom-p2-tp1-lab0', 'custom-p2-tp01r-lab0', 'custom-p0-tp1r-lab0', 'custom-p2-tp11r-lab0', '2-partials', ''] as $code) {
+        foreach (['custom-p4-tp0-lab0', 'custom-p2-tp0r-lab0', 'custom-p2-tp1-lab0', 'custom-p2-tp01r-lab0', 'custom-p0-tp1r-lab0', 'custom-p2-tp11r-lab0', 'custom-p2-tp0-lab4p', '2-partials', ''] as $code) {
             $this->assertNull(SchemeStructure::fromCode($code), $code);
         }
     }

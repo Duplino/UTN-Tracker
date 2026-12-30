@@ -1,5 +1,6 @@
 // Editor de la estructura del esquema de evaluación: cuántos parciales, TP y
-// laboratorios tiene la materia, y para qué se piden los TP/labs. Reemplaza a la
+// laboratorios tiene la materia, y para qué se piden los TP (los laboratorios se
+// piden siempre solo para promocionar). Reemplaza a la
 // lista de esquemas precargados: las notas y la regla de promoción son fijas (ver
 // statusEngine.js), así que no hace falta mostrarlas ni elegirlas.
 //
@@ -16,7 +17,7 @@ const PARTIAL_OPTIONS = [
 
 const ITEMS = [
   { key: 'tp', forKey: 'tpFor', label: 'Trabajos prácticos', icon: 'bi-journal-check' },
-  { key: 'labs', forKey: 'labsFor', label: 'Laboratorios', icon: 'bi-eyedropper' },
+  { key: 'labs', forKey: null, label: 'Laboratorios', icon: 'bi-eyedropper' },
 ];
 
 // Monta el editor en `container` y devuelve { getStructure, setStructure }.
@@ -24,7 +25,7 @@ const ITEMS = [
 export function mountSchemeEditor(container, { structure = DEFAULT_STRUCTURE, idPrefix = 'scheme', onChange } = {}) {
   let state = normalizeStructure(structure);
   // Si el alumno elige "Ninguno" y vuelve, se le devuelven los TP/labs que tenía.
-  let lastItems = { tp: state.tp, tpFor: state.tpFor, labs: state.labs, labsFor: state.labsFor };
+  let lastItems = { tp: state.tp, tpFor: state.tpFor, labs: state.labs };
 
   container.innerHTML = `
     <div class="scheme-editor">
@@ -47,12 +48,12 @@ export function mountSchemeEditor(container, { structure = DEFAULT_STRUCTURE, id
                 <button type="button" class="btn btn-outline-secondary" data-step="1" aria-label="Uno más"><i class="bi bi-plus" aria-hidden="true"></i></button>
               </div>
             </div>
-            <div class="scheme-editor-for mt-1">
+            ${item.forKey ? `<div class="scheme-editor-for mt-1">
               <select class="form-select form-select-sm" aria-label="${item.label}: para qué se piden">
                 <option value="both">Se piden para regularizar y promocionar</option>
                 <option value="promotion">Se piden solo para promocionar</option>
               </select>
-            </div>
+            </div>` : ''}
           </div>`).join('')}
       </div>
       <div class="small text-body-secondary mt-3 d-flex gap-1">
@@ -76,8 +77,10 @@ export function mountSchemeEditor(container, { structure = DEFAULT_STRUCTURE, id
       row.querySelector('[data-count]').textContent = String(count);
       row.querySelector('[data-step="-1"]').disabled = count <= 0;
       row.querySelector('[data-step="1"]').disabled = count >= MAX_ITEMS;
-      row.querySelector('.scheme-editor-for').classList.toggle('d-none', count === 0);
-      row.querySelector('select').value = state[item.forKey];
+      if (item.forKey){
+        row.querySelector('.scheme-editor-for').classList.toggle('d-none', count === 0);
+        row.querySelector('select').value = state[item.forKey];
+      }
     }
     summaryEl.textContent = state.partials === 0
       ? 'Sin cursada: solo se carga la nota del final.'
@@ -86,7 +89,7 @@ export function mountSchemeEditor(container, { structure = DEFAULT_STRUCTURE, id
 
   function update(patch) {
     state = normalizeStructure({ ...state, ...patch });
-    if (state.partials > 0) lastItems = { tp: state.tp, tpFor: state.tpFor, labs: state.labs, labsFor: state.labsFor };
+    if (state.partials > 0) lastItems = { tp: state.tp, tpFor: state.tpFor, labs: state.labs };
     render();
     if (typeof onChange === 'function') onChange({ ...state });
   }
@@ -102,7 +105,7 @@ export function mountSchemeEditor(container, { structure = DEFAULT_STRUCTURE, id
     row.querySelectorAll('[data-step]').forEach((btn) => {
       btn.addEventListener('click', () => update({ [item.key]: state[item.key] + Number(btn.dataset.step) }));
     });
-    row.querySelector('select').addEventListener('change', (e) => update({ [item.forKey]: e.target.value }));
+    if (item.forKey) row.querySelector('select').addEventListener('change', (e) => update({ [item.forKey]: e.target.value }));
   }
 
   render();
@@ -110,7 +113,7 @@ export function mountSchemeEditor(container, { structure = DEFAULT_STRUCTURE, id
     getStructure: () => ({ ...state }),
     setStructure(next) {
       state = normalizeStructure(next);
-      lastItems = { tp: state.tp, tpFor: state.tpFor, labs: state.labs, labsFor: state.labsFor };
+      lastItems = { tp: state.tp, tpFor: state.tpFor, labs: state.labs };
       render();
     },
   };
