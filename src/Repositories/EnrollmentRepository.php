@@ -54,12 +54,21 @@ final class EnrollmentRepository
         return (int) $this->pdo->lastInsertId();
     }
 
-    public function updateSchemeAndYear(int $enrollmentId, ?int $schemeId, ?int $year): void
+    // Cambiar el esquema conserva las notas: solo se descartan las de parciales, TP o
+    // laboratorios que el esquema nuevo ya no tiene (ej. de 3 a 2 parciales se borra
+    // el tercero). Los finales no dependen del esquema y quedan siempre.
+    public function updateSchemeAndYear(int $enrollmentId, ?array $scheme, ?int $year): void
     {
-        if ($schemeId !== null) {
-            $this->clearResults($enrollmentId);
+        if ($scheme !== null) {
+            $config = $scheme['config'] ?? [];
+            $this->pdo->prepare('DELETE FROM enrollment_partials WHERE enrollment_id = :id AND partial_number > :n')
+                ->execute(['id' => $enrollmentId, 'n' => (int) ($config['partials'] ?? 2)]);
+            foreach (['tp' => 'tp', 'lab' => 'labs'] as $type => $countKey) {
+                $this->pdo->prepare('DELETE FROM enrollment_checklist WHERE enrollment_id = :id AND item_type = :type AND item_number > :n')
+                    ->execute(['id' => $enrollmentId, 'type' => $type, 'n' => (int) ($config[$countKey] ?? 0)]);
+            }
             $this->pdo->prepare('UPDATE enrollments SET evaluation_scheme_id = :scheme WHERE id = :id')
-                ->execute(['scheme' => $schemeId, 'id' => $enrollmentId]);
+                ->execute(['scheme' => (int) $scheme['id'], 'id' => $enrollmentId]);
         }
         if ($year !== null) {
             $this->pdo->prepare('UPDATE enrollments SET enrollment_year = :year WHERE id = :id')
@@ -330,7 +339,7 @@ final class EnrollmentRepository
         $schemeCode = (string) ($entry['schemeCode'] ?? '2-partials');
 
         $schemes = new EvaluationSchemeRepository($this->pdo);
-        $scheme = $schemes->findByCode($schemeCode) ?? $schemes->findByCode('2-partials');
+        $scheme = $schemes->resolve($schemeCode) ?? $schemes->findByCode('2-partials');
 
         $subjectId = $this->subjectIdByCode($subjectCode);
         if ($subjectId === null) {
