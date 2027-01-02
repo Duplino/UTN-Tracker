@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { slugify, splitName, buildModel } from '../../tools/site/build-careers.mjs';
+import { slugify, splitName, buildModel, llmsTxt } from '../../tools/site/build-careers.mjs';
 
 const load = (code) => JSON.parse(readFileSync(new URL(`../../tools/site/data/${code}.json`, import.meta.url), 'utf8'));
 
@@ -25,4 +25,12 @@ test('"Es correlativa de" es la inversa de las correlativas para cursar', () => 
 	}
 	// Las electivas no se listan como "habilitadas" por cada materia.
 	assert.ok(!m.unlocks.get('ASI').some(c => m.electives.some(e => e.code === c)));
+});
+
+test('llms.txt tiene el título, el link al sitio y cada carrera', () => {
+	const m = buildModel({ code: 'sistemas', name: 'Ingeniería en Sistemas de Información - K23', curriculum: load('sistemas') });
+	const txt = llmsTxt([m]);
+	assert.match(txt, /^# UTN Tracker\n\n> /);
+	assert.ok(txt.includes('https://utntracker.com.ar/'));
+	assert.ok(txt.includes('(https://utntracker.com.ar/carreras/ingenieria-en-sistemas-de-informacion-k23/)'));
 });
