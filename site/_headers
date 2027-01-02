@@ -5,3 +5,6 @@
 
 /assets/*
   Cache-Control: public, max-age=86400, s-maxage=604800
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
